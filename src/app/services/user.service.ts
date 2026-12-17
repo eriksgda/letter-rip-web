@@ -9,7 +9,7 @@ import { MatchHistoryDTO } from '../types/dto/match-historyDTO.type';
 })
 export class UserService {
 
-  private apiUrl: string = "http://localhost:8080/cat/account";
+  private apiUrl: string = "http://localhost:8080/user/account";
 
   constructor(private httpClient: HttpClient, private authService: AuthService) { }
 

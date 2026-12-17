@@ -14,16 +14,16 @@ describe('AppComponent', () => {
     expect(app).toBeTruthy();
   });
 
-  it(`should have the 'guessCatUI' title`, () => {
+  it(`should have the 'letter-rip-web' title`, () => {
     const fixture = TestBed.createComponent(AppComponent);
     const app = fixture.componentInstance;
-    expect(app.title).toEqual('guessCatUI');
+    expect(app.title).toEqual('letter-rip-web');
   });
 
   it('should render title', () => {
     const fixture = TestBed.createComponent(AppComponent);
     fixture.detectChanges();
     const compiled = fixture.nativeElement as HTMLElement;
-    expect(compiled.querySelector('h1')?.textContent).toContain('Hello, guessCatUI');
+    expect(compiled.querySelector('h1')?.textContent).toContain('Hello, letter-rip-web');
   });
 });

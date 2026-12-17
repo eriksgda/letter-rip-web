@@ -13,7 +13,7 @@ export class UserAsidebarComponent implements OnInit{
 
   @Input() isGameStarted: boolean = false;
 
-  username: string = "GUESSCATGAME";
+  username: string = "LETTERRIP";
 
   constructor(private authService: AuthService) {
   }

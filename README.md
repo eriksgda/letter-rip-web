@@ -1,4 +1,4 @@
-# GuessCAT Game [WEB]
+# Letter Rip Game [WEB]
 
 ![status](https://img.shields.io/badge/status-in%20development-orange?sty)
 [![Portuguese](https://img.shields.io/badge/lang-pt-brightgreen?style=flat-square)](translations/README-ptBR.md)
@@ -7,7 +7,7 @@
 ## Description
 
 This project is a reimagining of the site [Termo](https://term.ooo/). It provides a frontend built with Angular and styled with SCSS.
-It consumes the backend API [GuessCat](https://github.com/eriksgda/API-guesscat) via Angular Services, using HttpClient to fetch and send user and game data.
+It consumes the backend API [Letter Rip](https://github.com/eriksgda/letter-rip-api) via Angular Services, using HttpClient to fetch and send user and game data.
 Routing is secured with Guards, which blocks unauthorized users to the login/sign-up screen.
 
 
@@ -27,7 +27,7 @@ A random word is selected, and the player has a number of attempts equal to the 
 
 1.  Clone the repository:
     ```bash
-    git clone https://github.com/eriksgda/WEB-guesscat.git
+    git clone https://github.com/eriksgda/letter-rip-web.git
     ```
 2. Install dependencies:
     ```bash
