@@ -1,0 +1,211 @@
+@use "../../../styles/variables.scss" as var;
+
+main {
+    display: flex;
+    flex-direction: row;
+
+    height: 100vh;
+
+    color: var.$text-color;
+
+    .auth-section {
+        height: 100vh;
+        width: 22vw;
+
+        padding: 2.5vh 1vw 5.5vh;
+
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+
+        background-color: var.$bg-color;
+
+        img {
+            width: 100%;
+        }
+
+        h2 {
+            font-size: 1.4rem;
+            margin-top: 1rem;
+        }
+
+        .btn-wrapper {
+            display: flex;
+            flex-direction: column;
+
+            width: 100%;
+            gap: 1.5rem;
+
+            .divider {
+                display: flex;
+                align-items: center;
+
+                width: 100%;
+                gap: 1rem;
+
+                color: var.$bg-secondary-color;
+
+                font-weight: bold;
+                text-transform: uppercase;
+
+                div {
+                    width: 100%;
+                    height: 2px;
+                    background-color: var.$bg-secondary-color;
+                }
+            }
+
+            button {
+                width: 100%;
+                padding: 0.6rem;
+
+                background: transparent;
+
+                border: none;
+                border-radius: 8px;
+
+                cursor: pointer;
+
+                transition: all 0.2s ease-in-out;
+
+                &:disabled {
+                    opacity: 0.5;
+                    cursor: not-allowed;
+                }
+
+                &.btn-primary {
+                    background-color: var.$primary-color;
+                    color: var.$text-color;
+
+                    box-shadow: 0 8px 12px rgba(148, 64, 255, 0.2);
+                }
+
+                &.btn-secondary {
+                    border: 1px solid var.$primary-color;
+                    color: var.$primary-color;
+                }
+
+                &:not(:disabled):hover {
+                  transform: scale(1.02);
+                }
+            }
+        }
+
+    }
+
+    .main-section {
+        display: flex;
+        align-items: center;
+        justify-content: space-evenly;
+
+        width: 78vw;
+
+        background-color: var.$bg-secondary-color;
+        color: var.$text-color;
+
+        .content-wrapper {
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+
+          line-height: 1.6;
+
+          width: 80%;
+          height: 90%;
+          max-height: 90%;
+
+          padding: 2rem;
+
+          background-color: var.$bg-color;
+          border-radius: 8px;
+          box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+
+          h2{
+            font-size: 1.5rem;
+          }
+
+          .about-wrapper{
+            padding: 2rem;
+
+            p {
+              text-indent: 1.5em;
+            }
+          }
+
+          .text-wrapper {
+            width: 100%;
+            padding: 2rem 0 2rem 2rem;
+            line-height: 1;
+
+            .title-wrapper {
+              display: flex;
+              align-items: center;
+
+              gap: 0.5rem;
+              margin-bottom: 0.5rem;
+            }
+
+            p {
+              display: flex;
+              align-items: center;
+
+              text-indent: 1.5em;
+
+              span {
+                width: 0.2rem;
+              }
+            }
+          }
+        }
+
+        .buttons-wrapper {
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+
+          gap: 1rem;
+
+          height: 100%;
+
+          padding-top: 2rem;
+          margin-left: 2rem;
+
+          button{
+            background-color: transparent;
+            border: none;
+            cursor: pointer;
+
+            color: var.$text-color;
+            opacity: 0.6;
+
+            transition: all 0.2s ease-in-out;
+
+            &:hover {
+              transform: scale(1.05);
+              opacity: 1;
+            }
+          }
+        }
+    }
+
+    .overlay {
+      opacity: 0;
+      pointer-events: none;
+
+      position: fixed;
+      background-color: rgba(0, 0, 0, 0.7);
+      z-index: 999;
+
+      height: 100%;
+      width: 100%;
+
+      cursor: pointer;
+
+      transition: all 0.3s ease;
+
+      &.open {
+        opacity: 1;
+        pointer-events: all;
+      }
+    }
+}

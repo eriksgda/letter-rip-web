@@ -1,0 +1,25 @@
+@use "../../../styles/variables.scss" as var;
+
+main {
+  display: flex;
+  flex-direction: row;
+  overflow: hidden;
+
+  height: 100vh;
+  width: 100vw;
+
+  color: var.$text-color;
+
+  .main-section {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    overflow-y: auto;
+
+    width: 78vw;
+
+    background-color: var.$bg-secondary-color;
+  }
+}

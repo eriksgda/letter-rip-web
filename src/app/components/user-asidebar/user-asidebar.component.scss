@@ -1,0 +1,94 @@
+@use "../../../styles/variables.scss" as var;
+
+:host {
+  width: 22vw;
+}
+
+.user-details-section {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+
+    height: 100%;
+    padding: 1.5rem;
+
+    background-color: var.$bg-color;
+
+    h1 {
+        font-size: 1.4rem;
+    }
+
+    .btn-wrapper {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+
+        width: 100%;
+        gap: 1.5rem;
+
+        .divider {
+            display: flex;
+            align-items: center;
+
+            width: 100%;
+            gap: 1rem;
+
+            color: var.$bg-secondary-color;
+
+            font-weight: bold;
+            text-transform: uppercase;
+
+            div {
+                width: 100%;
+                height: 2px;
+                background-color: var.$bg-secondary-color;
+            }
+        }
+    }
+
+    button {
+      width: 100%;
+      padding: 0.6rem;
+
+      background: transparent;
+
+      border: none;
+      border-radius: 8px;
+
+      cursor: pointer;
+
+      transition: all 0.2s ease-in-out;
+
+      &.btn-start-game {
+        background-color: var.$primary-color;
+        color: var.$text-color;
+
+        box-shadow: 0 8px 12px rgba(148, 64, 255, 0.2);
+
+        &:disabled {
+          opacity: 0.5;
+          cursor: not-allowed;
+        }
+      }
+
+      &.btn-match-history {
+            border: 3px solid var.$primary-color;
+            color: var.$primary-color;
+        }
+
+      &.btn-logout {
+        border: 1px solid red;
+        color: red;
+      }
+
+      &:not(:disabled):hover {
+        transform: scale(1.02);
+      }
+    }
+}
+
+.btn-logout-container {
+    width: 100%;
+}
