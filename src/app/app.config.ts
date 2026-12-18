@@ -6,6 +6,7 @@ import { provideHttpClient, withFetch, withInterceptors } from '@angular/common/
 import { provideToastr } from 'ngx-toastr';
 import { provideAnimations } from '@angular/platform-browser/animations';
 import {
+  ArrowLeft,
   ArrowRight,
   BookOpen,
   Check,
@@ -55,7 +56,7 @@ export const appConfig: ApplicationConfig = {
     }),
     provideAnimations(),
     importProvidersFrom(LucideAngularModule.pick({
-      ArrowRight, BookOpen, Check, CircleHelp, CircleQuestionMark, Clock, CornerDownLeft, Delete,
+      ArrowLeft, ArrowRight, BookOpen, Check, CircleHelp, CircleQuestionMark, Clock, CornerDownLeft, Delete,
       Ellipsis, Eye, EyeOff, Flag, Gamepad2, History, Info, Keyboard, Languages, LockKeyhole, LogOut,
       Mail, Medal, Menu, Play, RotateCcw, ShieldCheck, Sparkles, Star, Target, Trophy, User,
       UserRound, X

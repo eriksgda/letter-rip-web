@@ -2,8 +2,10 @@
   <app-user-asidebar
     (newGameEvent)="startGame()"
     (newHistoryEvent)="getMatchHistory()"
+    (leaderboardEvent)="openLeaderboard()"
     (learnEvent)="openLearnModal()"
     [isGameStarted]="this.newGameButtonFLag"
+    [status]="playerStatus"
   >
   </app-user-asidebar>
 
@@ -15,6 +17,7 @@
           <h2>
             @switch (this.contentFlag) {
               @case (ContentFlag.HISTORY) { {{ i18n.t('game.matchHistory') }} }
+              @case (ContentFlag.LEADERBOARD) { {{ i18n.t('game.leaderboard') }} }
               @default { {{ i18n.t('game.welcome') }} }
             }
           </h2>
@@ -85,6 +88,25 @@
                 </div>
               </div>
 
+              <div class="distribution-card">
+                <h3>{{ i18n.t('game.distributionTitle') }}</h3>
+                @if (historyDistribution.length === 0) {
+                  <p class="empty-note">{{ i18n.t('game.distributionEmpty') }}</p>
+                } @else {
+                  <div class="distribution-list">
+                    @for (item of historyDistribution; track item.tries) {
+                      <div class="distribution-row">
+                        <span class="distribution-label">{{ item.tries }} {{ i18n.t('game.tries') }}</span>
+                        <div class="distribution-track">
+                          <div class="distribution-fill" [style.width.%]="item.percent"></div>
+                        </div>
+                        <span class="distribution-count">{{ item.count }}</span>
+                      </div>
+                    }
+                  </div>
+                }
+              </div>
+
               <div class="history-list">
                 @for (entry of historyEntries; track entry.id) {
                   <article class="history-card">
@@ -121,6 +143,72 @@
                     </div>
                   </article>
                 }
+              </div>
+            </div>
+          }
+        }
+        @case (ContentFlag.LEADERBOARD) {
+          @if (isLeaderboardLoading) {
+            <div class="state-card">
+              <div class="spinner"></div>
+              <p>{{ i18n.t('game.leaderboardLoading') }}</p>
+            </div>
+          } @else if (leaderboardError) {
+            <div class="state-card">
+              <div class="state-icon"><lucide-icon name="info" [size]="26"></lucide-icon></div>
+              <h3>{{ i18n.t('game.leaderboardError') }}</h3>
+              <p>{{ i18n.t('game.historyErrorBody') }}</p>
+              <button class="btn-primary" type="button" (click)="openLeaderboard()">
+                <lucide-icon name="rotate-ccw" [size]="16"></lucide-icon>
+                {{ i18n.t('game.retry') }}
+              </button>
+            </div>
+          } @else if (!leaderboard || leaderboard.leaderboard.length === 0) {
+            <div class="state-card">
+              <div class="state-icon"><lucide-icon name="trophy" [size]="26"></lucide-icon></div>
+              <p>{{ i18n.t('game.leaderboardEmpty') }}</p>
+            </div>
+          } @else {
+            <div class="leaderboard-container">
+              <div class="leaderboard-card">
+                <div class="leaderboard-head">
+                  <span class="col-rank">{{ i18n.t('sidebar.rank') }}</span>
+                  <span class="col-player">{{ i18n.t('game.leaderboardPlayer') }}</span>
+                  <span class="col-points">{{ i18n.t('sidebar.points') }}</span>
+                  <span class="col-games">{{ i18n.t('sidebar.games') }}</span>
+                  <span class="col-wins">{{ i18n.t('game.leaderboardWins') }}</span>
+                  <span class="col-rate">{{ i18n.t('game.leaderboardWinRate') }}</span>
+                </div>
+                @for (entry of leaderboard.leaderboard; track entry.playerName) {
+                  <div class="leaderboard-row" [class.is-me]="isCurrentPlayer(entry.playerName)">
+                    <span class="col-rank">
+                      <span class="rank-badge" [class.top]="entry.position <= 3">#{{ entry.position }}</span>
+                    </span>
+                    <span class="col-player">
+                      {{ entry.playerName }}
+                      @if (isCurrentPlayer(entry.playerName)) {
+                        <em class="you-tag">{{ i18n.t('game.you') }}</em>
+                      }
+                    </span>
+                    <span class="col-points">{{ entry.totalPoints }}</span>
+                    <span class="col-games">{{ entry.totalGames }}</span>
+                    <span class="col-wins">{{ entry.wonGames }}</span>
+                    <span class="col-rate">{{ entry.winRate }}%</span>
+                  </div>
+                }
+              </div>
+              <div class="pagination">
+                <button type="button" (click)="previousLeaderboardPage()" [disabled]="!leaderboard.pagination.hasPrevious">
+                  <lucide-icon name="arrow-left" [size]="15"></lucide-icon>
+                  {{ i18n.t('game.previous') }}
+                </button>
+                <span class="page-info">
+                  {{ i18n.t('game.page') }} {{ leaderboard.pagination.currentPage + 1 }} / {{ leaderboard.pagination.totalPages }}
+                </span>
+                <button type="button" (click)="nextLeaderboardPage()" [disabled]="!leaderboard.pagination.hasNext">
+                  {{ i18n.t('game.next') }}
+                  <lucide-icon name="arrow-right" [size]="15"></lucide-icon>
+                </button>
               </div>
             </div>
           }

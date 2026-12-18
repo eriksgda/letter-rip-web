@@ -12,6 +12,15 @@ import { MatchHistoryDTO } from '../../types/dto/match-historyDTO.type';
 import { GameResponseDTO } from '../../types/dto/game-responseDTO.type';
 import { I18nService } from '../../services/i18n.service';
 import { GameService } from '../../services/game/game.service';
+import { PlayerStatusDTO } from '../../types/dto/player-statusDTO.type';
+import { LeaderboardPageDTO } from '../../types/dto/leaderboardDTO.type';
+import { AuthService } from '../../services/auth.service';
+
+interface DistributionEntry {
+  tries: number;
+  count: number;
+  percent: number;
+}
 
 @Component({
   selector: 'app-game',
@@ -30,7 +39,8 @@ export class GameComponent implements OnInit {
     private userService: UserService,
     private toastrService: ToastrService,
     public i18n: I18nService,
-    private gameService: GameService
+    private gameService: GameService,
+    private authService: AuthService
   ) { }
 
   public contentFlag?: ContentFlag;
@@ -41,13 +51,23 @@ export class GameComponent implements OnInit {
   public gameSession: number = 0;
   public resumeGame: boolean = false;
 
+  public playerStatus?: PlayerStatusDTO;
+
   public history?: MatchHistoryDTO;
   public isHistoryLoading: boolean = false;
   public historyError: boolean = false;
+  public historyDistribution: DistributionEntry[] = [];
+
+  public leaderboard?: LeaderboardPageDTO;
+  public isLeaderboardLoading: boolean = false;
+  public leaderboardError: boolean = false;
+  public readonly leaderboardPageSize: number = 10;
 
   public isLearnModalOpen: boolean = false;
 
   ngOnInit(): void {
+    this.loadPlayerStatus();
+
     this.gameService.getActiveSession().subscribe({
       next: (session) => {
         if (!session) return;
@@ -66,10 +86,21 @@ export class GameComponent implements OnInit {
     this.newGameButtonFLag = true;
     this.contentFlag = ContentFlag.GAME;
     this.gameSession++;
+    this.loadPlayerStatus();
   }
 
   onGameFinished() {
     this.newGameButtonFLag = false;
+    this.loadPlayerStatus();
+  }
+
+  loadPlayerStatus(): void {
+    this.userService.getUserStatus().subscribe({
+      next: (status) => {
+        this.playerStatus = status;
+      },
+      error: () => {}
+    });
   }
 
   getMatchHistory() {
@@ -77,10 +108,12 @@ export class GameComponent implements OnInit {
     this.contentFlag = ContentFlag.HISTORY;
     this.isHistoryLoading = true;
     this.historyError = false;
+    this.loadPlayerStatus();
 
     this.userService.getUserMatchHistory().subscribe({
       next: (data) => {
         this.history = data;
+        this.historyDistribution = this.buildDistribution(data.matchHistory);
         this.isHistoryLoading = false;
       },
       error: () => {
@@ -89,6 +122,65 @@ export class GameComponent implements OnInit {
         this.toastrService.error(this.i18n.t('game.historyFetchError'));
       }
     });
+  }
+
+  openLeaderboard() {
+    this.newGameButtonFLag = false;
+    this.contentFlag = ContentFlag.LEADERBOARD;
+    this.loadLeaderboard(0);
+  }
+
+  loadLeaderboard(page: number): void {
+    this.isLeaderboardLoading = true;
+    this.leaderboardError = false;
+
+    this.userService.getLeaderboard(page, this.leaderboardPageSize).subscribe({
+      next: (data) => {
+        this.leaderboard = data;
+        this.isLeaderboardLoading = false;
+      },
+      error: () => {
+        this.isLeaderboardLoading = false;
+        this.leaderboardError = true;
+        this.toastrService.error(this.i18n.t('game.leaderboardError'));
+      }
+    });
+  }
+
+  previousLeaderboardPage(): void {
+    const pagination = this.leaderboard?.pagination;
+    if (!pagination || !pagination.hasPrevious) return;
+    this.loadLeaderboard(pagination.currentPage - 1);
+  }
+
+  nextLeaderboardPage(): void {
+    const pagination = this.leaderboard?.pagination;
+    if (!pagination || !pagination.hasNext) return;
+    this.loadLeaderboard(pagination.currentPage + 1);
+  }
+
+  isCurrentPlayer(playerName: string): boolean {
+    return playerName === this.authService.getUsername();
+  }
+
+  private buildDistribution(entries: GameResponseDTO[]): DistributionEntry[] {
+    const wins = entries.filter((entry) => entry.status === 'WIN');
+    if (wins.length === 0) return [];
+
+    const counts = new Map<number, number>();
+    wins.forEach((entry) => {
+      const tries = Math.max(1, entry.tries ?? 1);
+      counts.set(tries, (counts.get(tries) ?? 0) + 1);
+    });
+
+    const max = Math.max(...counts.values());
+    return [...counts.entries()]
+      .sort(([a], [b]) => a - b)
+      .map(([tries, count]) => ({
+        tries,
+        count,
+        percent: Math.round((count / max) * 100)
+      }));
   }
 
   get historyEntries(): GameResponseDTO[] {

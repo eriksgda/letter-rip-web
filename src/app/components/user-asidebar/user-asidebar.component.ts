@@ -2,6 +2,7 @@ import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { LucideAngularModule } from 'lucide-angular';
 import { AuthService } from '../../services/auth.service';
 import { I18nService } from '../../services/i18n.service';
+import { PlayerStatusDTO } from '../../types/dto/player-statusDTO.type';
 
 @Component({
   selector: 'app-user-asidebar',
@@ -12,9 +13,11 @@ import { I18nService } from '../../services/i18n.service';
 export class UserAsidebarComponent implements OnInit {
   @Output() newGameEvent = new EventEmitter<void>();
   @Output() newHistoryEvent = new EventEmitter<void>();
+  @Output() leaderboardEvent = new EventEmitter<void>();
   @Output() learnEvent = new EventEmitter<void>();
 
   @Input() isGameStarted: boolean = false;
+  @Input() status?: PlayerStatusDTO;
 
   username: string = "PLAYER";
 
@@ -42,6 +45,10 @@ export class UserAsidebarComponent implements OnInit {
 
   viewMatchHistory(): void {
     this.newHistoryEvent.emit();
+  }
+
+  openLeaderboard(): void {
+    this.leaderboardEvent.emit();
   }
 
   openLearn(): void {

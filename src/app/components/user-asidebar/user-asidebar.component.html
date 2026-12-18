@@ -17,6 +17,25 @@
         <strong>{{ username }}</strong>
       </div>
     </div>
+
+    <div class="stats-card">
+      <div class="stat-item">
+        <span>{{ i18n.t('sidebar.points') }}</span>
+        <strong>{{ status?.totalPoints ?? '—' }}</strong>
+      </div>
+      <div class="stat-item">
+        <span>{{ i18n.t('sidebar.rank') }}</span>
+        <strong>{{ status ? ('#' + status.currentRanking) : '—' }}</strong>
+      </div>
+      <div class="stat-item">
+        <span>{{ i18n.t('sidebar.winRate') }}</span>
+        <strong>{{ status ? (status.winRate + '%') : '—' }}</strong>
+      </div>
+      <div class="stat-item">
+        <span>{{ i18n.t('sidebar.games') }}</span>
+        <strong>{{ status?.totalGames ?? '—' }}</strong>
+      </div>
+    </div>
   </div>
 
   <nav class="nav-actions">
@@ -32,6 +51,10 @@
     <button class="btn-match-history" type="button" (click)="viewMatchHistory()">
       <lucide-icon name="history" [size]="18"></lucide-icon>
       {{ i18n.t('sidebar.matchHistory') }}
+    </button>
+    <button class="btn-leaderboard" type="button" (click)="openLeaderboard()">
+      <lucide-icon name="trophy" [size]="18"></lucide-icon>
+      {{ i18n.t('sidebar.leaderboard') }}
     </button>
     <button class="btn-learn" type="button" (click)="openLearn()">
       <lucide-icon name="book-open" [size]="18"></lucide-icon>

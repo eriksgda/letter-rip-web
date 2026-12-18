@@ -10,9 +10,10 @@
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 1.5rem;
+  gap: 1.25rem;
   height: 100%;
   padding: 1.5rem 1.25rem;
+  overflow-y: auto;
   background: linear-gradient(180deg, #141631, #0f1124);
   border-right: 1px solid var.$border-color;
 }
@@ -99,10 +100,44 @@
   }
 }
 
+.stats-card {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+  width: 100%;
+  margin-top: 0.75rem;
+  padding: 0.7rem;
+  border-radius: var.$radius-md;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var.$border-color;
+
+  .stat-item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.1rem;
+    padding: 0.4rem 0.5rem;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.03);
+
+    span {
+      font-size: 0.62rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var.$text-muted;
+    }
+
+    strong {
+      font-family: "Outfit", "Poppins", sans-serif;
+      font-size: 1.05rem;
+      color: var.$text-color;
+    }
+  }
+}
+
 .nav-actions {
   display: flex;
   flex-direction: column;
-  gap: 0.65rem;
+  gap: 0.55rem;
   flex: 1;
 }
 
@@ -135,6 +170,7 @@ button {
   }
 
   &.btn-match-history,
+  &.btn-leaderboard,
   &.btn-learn,
   &.btn-language {
     background: rgba(255, 255, 255, 0.04);
