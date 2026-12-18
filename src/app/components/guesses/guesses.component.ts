@@ -1,15 +1,26 @@
-import { Component, EventEmitter, HostListener, Output } from '@angular/core';
+import {
+  Component,
+  ElementRef,
+  EventEmitter,
+  HostListener,
+  Input,
+  OnInit,
+  Output,
+  QueryList,
+  ViewChildren
+} from '@angular/core';
 import { ToastrService } from 'ngx-toastr';
 import { GameService } from '../../services/game/game.service';
 import { KeyActionService } from '../../services/game/key-action.service';
 import { KeyAction } from '../../types/enums/key-action.enum';
 import { LetterState } from '../../types/enums/letter-state.enum';
-import { GameResultDTO, GameStatus } from '../../types/dto/game-resultDTO.type';
 import { ModalType } from '../../types/enums/modal-type.enum';
 import { GameResponseDTO } from '../../types/dto/game-responseDTO.type';
+import { GameSessionDTO, GuessResultDTO } from '../../types/dto/game-sessionDTO.type';
 import { ModalComponent } from '../modal/modal.component';
 import { LucideAngularModule } from 'lucide-angular';
 import { I18nService } from '../../services/i18n.service';
+import { ACTIVE_SESSION_KEY, PARTIAL_ROW_KEY } from '../../services/game/game-session-storage';
 
 interface Guess {
   letters: Letter[];
@@ -29,10 +40,11 @@ interface Letter {
   templateUrl: './guesses.component.html',
   styleUrl: './guesses.component.scss'
 })
-export class GuessesComponent {
+export class GuessesComponent implements OnInit {
   @Output() gameFinished = new EventEmitter<void>();
   @Output() newGameRequested = new EventEmitter<void>();
   @Output() historyRequested = new EventEmitter<void>();
+  @Input() resume: boolean = false;
 
   public possibleContent?: GameResponseDTO;
   private isGameFinished: boolean = false;
@@ -46,22 +58,30 @@ export class GuessesComponent {
 
   isLoading: boolean = false;
   loadError: boolean = false;
+  shakeRowIndex: number | null = null;
+  isSubmitting: boolean = false;
 
-  private word: string = "";
+  private sessionId: string | null = null;
+  private wordLengthValue: number = 0;
   private currentLetterIndex = 0;
   private currentLineIndex = 0;
+  private shakeTimeoutId: ReturnType<typeof setTimeout> | null = null;
+
+  @ViewChildren('guessRow') guessRows!: QueryList<ElementRef<HTMLElement>>;
 
   constructor(
     private keyActionService: KeyActionService,
     private gameService: GameService,
     private toastrService: ToastrService,
     public i18n: I18nService
-  ) {
-    this.startNewGame();
+  ) { }
+
+  ngOnInit(): void {
+    this.initializeGame();
   }
 
   get wordLength(): number {
-    return this.word.length;
+    return this.wordLengthValue;
   }
 
   get attemptsTotal(): number {
@@ -91,17 +111,47 @@ export class GuessesComponent {
       && letterIndex === this.currentLetterIndex;
   }
 
-  startNewGame(): void {
+  private initializeGame(): void {
     this.isLoading = true;
     this.loadError = false;
     this.isGameFinished = false;
 
-    this.gameService.startGame().subscribe({
-      next: (data) => {
-        this.word = data.word;
-        this.resetGameState();
-        this.isLoading = false;
+    if (!this.resume) {
+      this.startNewGameRequest();
+      return;
+    }
+
+    const storedId = sessionStorage.getItem(ACTIVE_SESSION_KEY);
+    if (storedId) {
+      this.gameService.getSession(storedId).subscribe({
+        next: (session) => this.restoreSession(session),
+        error: () => {
+          sessionStorage.removeItem(ACTIVE_SESSION_KEY);
+          this.loadActiveOrStart();
+        }
+      });
+      return;
+    }
+
+    this.loadActiveOrStart();
+  }
+
+  private loadActiveOrStart(): void {
+    this.gameService.getActiveSession().subscribe({
+      next: (session) => {
+        if (session) {
+          this.restoreSession(session);
+        } else {
+          this.startNewGameRequest();
+        }
       },
+      error: () => this.startNewGameRequest()
+    });
+  }
+
+  private startNewGameRequest(): void {
+    this.gameService.startGame().subscribe({
+      next: (session) => this.restoreSession(session),
       error: () => {
         this.isLoading = false;
         this.loadError = true;
@@ -109,26 +159,110 @@ export class GuessesComponent {
     });
   }
 
-  private resetGameState() {
+  retryStart(): void {
+    this.isLoading = true;
+    this.loadError = false;
+    this.startNewGameRequest();
+  }
+
+  private restoreSession(session: GameSessionDTO): void {
+    const previousStoredId = sessionStorage.getItem(ACTIVE_SESSION_KEY);
+    const hasStoredPartial = previousStoredId === session.sessionId;
+
+    this.sessionId = session.sessionId;
+    sessionStorage.setItem(ACTIVE_SESSION_KEY, session.sessionId);
+    if (!hasStoredPartial) {
+      sessionStorage.removeItem(PARTIAL_ROW_KEY);
+    }
+
+    this.wordLengthValue = session.wordLength;
     this.guesses.length = 0;
     this.currentLetterIndex = 0;
     this.currentLineIndex = 0;
     this.possibleContent = undefined;
     this.isGameFinished = false;
+    this.isLoading = false;
+    this.loadError = false;
 
-    for (let i = 0; i < this.word.length; i++) {
+    const totalAttempts = Math.max(session.attemptsTotal, session.wordLength);
+    for (let i = 0; i < totalAttempts; i++) {
       const letters: Letter[] = [];
-      for (let j = 0; j < this.word.length; j++) {
+      for (let j = 0; j < session.wordLength; j++) {
         letters.push({ char: "", state: LetterState.PENDING });
       }
       this.guesses.push({ letters: letters });
     }
+
+    session.guesses.forEach((submitted, rowIndex) => {
+      if (rowIndex >= this.guesses.length) return;
+
+      const row = this.guesses[rowIndex];
+      for (let j = 0; j < row.letters.length; j++) {
+        row.letters[j].char = submitted.guess[j]?.toLowerCase() ?? '';
+        row.letters[j].state = submitted.letters[j] ?? LetterState.PENDING;
+      }
+    });
+
+    this.currentLineIndex = Math.min(session.guesses.length, this.guesses.length);
+
+    if (this.currentLineIndex >= this.guesses.length) {
+      this.isGameFinished = true;
+    } else if (hasStoredPartial) {
+      this.restorePartialRow();
+    }
+
+    this.scrollActiveRowIntoView();
+  }
+
+  private restorePartialRow(): void {
+    const raw = sessionStorage.getItem(PARTIAL_ROW_KEY);
+    if (!raw) return;
+
+    try {
+      const data = JSON.parse(raw) as { chars?: string[]; cursor?: number };
+      const row = this.guesses[this.currentLineIndex];
+      if (!row || !Array.isArray(data.chars)) return;
+
+      data.chars.slice(0, row.letters.length).forEach((char, index) => {
+        row.letters[index].char = typeof char === 'string' ? char.toLowerCase().slice(0, 1) : '';
+      });
+
+      const cursor = typeof data.cursor === 'number' ? data.cursor : data.chars.length;
+      this.currentLetterIndex = Math.max(0, Math.min(cursor, row.letters.length));
+    } catch {
+      sessionStorage.removeItem(PARTIAL_ROW_KEY);
+    }
+  }
+
+  private savePartialRow(): void {
+    if (this.isGameFinished || this.isLoading || !this.sessionId) return;
+
+    const row = this.guesses[this.currentLineIndex];
+    if (!row) return;
+
+    sessionStorage.setItem(PARTIAL_ROW_KEY, JSON.stringify({
+      chars: row.letters.map(letter => letter.char),
+      cursor: this.currentLetterIndex
+    }));
+  }
+
+  private clearStoredGame(): void {
+    sessionStorage.removeItem(ACTIVE_SESSION_KEY);
+    sessionStorage.removeItem(PARTIAL_ROW_KEY);
+    this.sessionId = null;
   }
 
   @HostListener('window:keydown', ['$event'])
   handleKeyboardEvent(event: KeyboardEvent) {
     if (event.ctrlKey || event.metaKey || event.altKey) return;
-    if (this.isModalOpen) return;
+
+    if (this.isModalOpen) {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        this.onModalClosed();
+      }
+      return;
+    }
 
     const key = event.key;
     const action = this.keyActionService.getKeyAction(key);
@@ -140,11 +274,11 @@ export class GuessesComponent {
   }
 
   private handleKeyAction(type: KeyAction, key: string) {
-    if (this.isGameFinished || this.isLoading || this.loadError) return;
+    if (this.isGameFinished || this.isLoading || this.loadError || this.isSubmitting) return;
 
     switch (type) {
       case KeyAction.SPACE:
-        if (this.currentLetterIndex < this.word.length - 1) {
+        if (this.currentLetterIndex < this.wordLengthValue - 1) {
           this.currentLetterIndex++;
         }
         break;
@@ -160,33 +294,19 @@ export class GuessesComponent {
 
         if (!isComplete) {
           this.toastrService.warning(this.i18n.t('guesses.completeWord'));
+          this.triggerShake(this.currentLineIndex);
           return;
         }
 
-        this.validateGuess(guessToSubmit);
-
-        if (guessToSubmit.letters.every(letter => letter.state === LetterState.CORRECT)) {
-          this.isGameFinished = true;
-          this.submitGameResults(ModalType.WIN);
-          return;
-        }
-
-        this.currentLineIndex++;
-        this.currentLetterIndex = 0;
-
-        if (this.currentLineIndex >= this.guesses.length) {
-          this.isGameFinished = true;
-          this.submitGameResults(ModalType.DEFEAT);
-          return;
-        }
-        break;
+        this.submitGuess(guessToSubmit);
+        return;
       case KeyAction.ARROW_LEFT:
         if (this.currentLetterIndex > 0) {
           this.currentLetterIndex--;
         }
         break;
       case KeyAction.ARROW_RIGHT:
-        if (this.currentLetterIndex < this.word.length - 1) {
+        if (this.currentLetterIndex < this.wordLengthValue - 1) {
           this.currentLetterIndex++;
         }
         break;
@@ -202,62 +322,92 @@ export class GuessesComponent {
       default:
         break;
     }
+
+    this.savePartialRow();
   }
 
-  private validateGuess(guess: Guess) {
-    const wordArray = this.word.split("");
-    const guessArray = guess.letters.map(letter => letter.char);
+  private submitGuess(guess: Guess): void {
+    if (!this.sessionId || this.isSubmitting) return;
 
-    for (let i = 0; i < this.word.length; i++) {
-      if (guessArray[i] === wordArray[i]) {
-        guess.letters[i].state = LetterState.CORRECT;
-        wordArray[i] = null!;
-        guessArray[i] = null!;
-      }
-    }
+    const guessString = guess.letters.map(letter => letter.char).join('');
+    this.isSubmitting = true;
 
-    for (let i = 0; i < this.word.length; i++) {
-      if (guessArray[i] && wordArray.includes(guessArray[i])) {
-        guess.letters[i].state = LetterState.PARTIAL_CORRECT;
-        const index = wordArray.indexOf(guessArray[i]);
-        wordArray[index] = null!;
-      } else if (guessArray[i]) {
-        guess.letters[i].state = LetterState.WRONG;
-      }
-    }
-  }
+    this.gameService.submitGuess(this.sessionId, guessString).subscribe({
+      next: (response: GuessResultDTO) => {
+        this.isSubmitting = false;
 
-  private submitGameResults(result: ModalType, giveUp: boolean = false) {
-    const now = new Date();
-    const status: GameStatus = giveUp ? 'GIVE_UP' : (result === ModalType.WIN ? 'WIN' : 'DEFEAT');
-
-    const tries = giveUp
-      ? this.currentLineIndex
-      : (result === ModalType.WIN ? this.currentLineIndex + 1 : this.guesses.length);
-
-    const validGuesses: string[] = this.guesses.slice(0, tries)
-      .map(guess => guess.letters.map(letter => letter.char).join(""));
-
-    const payload: GameResultDTO = {
-      word: this.word,
-      status,
-      tries,
-      guesses: validGuesses,
-      playedIn: now.toISOString()
-    };
-
-    this.gameService.postResult(payload).subscribe({
-      next: (response: GameResponseDTO) => {
-        this.possibleContent = response;
-        this.openModal(result);
-      },
-      error: () => {
-        if (giveUp) {
-          this.isGameFinished = false;
+        for (let i = 0; i < guess.letters.length; i++) {
+          if (response.guess[i]) {
+            guess.letters[i].char = response.guess[i];
+          }
+          if (response.letters[i]) {
+            guess.letters[i].state = response.letters[i];
+          }
         }
-        this.toastrService.error(this.i18n.t('guesses.submitError'));
+
+        if (response.finished && response.result) {
+          this.isGameFinished = true;
+          this.possibleContent = response.result;
+          this.clearStoredGame();
+          this.openModal(response.result.status === 'WIN' ? ModalType.WIN : ModalType.DEFEAT);
+        } else {
+          this.currentLineIndex++;
+          this.currentLetterIndex = 0;
+          sessionStorage.removeItem(PARTIAL_ROW_KEY);
+          this.scrollActiveRowIntoView();
+        }
+      },
+      error: (error) => {
+        this.isSubmitting = false;
+
+        if (error.status === 400) {
+          this.toastrService.error(this.i18n.t('guesses.invalidWord'));
+        } else {
+          this.toastrService.error(this.i18n.t('guesses.guessError'));
+        }
+        this.triggerShake(this.currentLineIndex);
       }
     });
+  }
+
+  private triggerShake(rowIndex: number): void {
+    if (this.shakeTimeoutId) {
+      clearTimeout(this.shakeTimeoutId);
+    }
+    this.shakeRowIndex = rowIndex;
+    this.shakeTimeoutId = setTimeout(() => {
+      this.shakeRowIndex = null;
+      this.shakeTimeoutId = null;
+    }, 450);
+  }
+
+  private scrollActiveRowIntoView(): void {
+    setTimeout(() => {
+      const rows = this.guessRows?.toArray();
+      if (!rows || rows.length === 0) return;
+
+      const index = this.isGameFinished
+        ? rows.length - 1
+        : Math.min(this.currentLineIndex, rows.length - 1);
+
+      rows[index]?.nativeElement.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    });
+  }
+
+  letterAriaLabel(letter: Letter): string {
+    if (!letter.char) {
+      return this.i18n.t('guesses.emptyCell');
+    }
+
+    const stateLabel = letter.state === LetterState.CORRECT
+      ? this.i18n.t('guesses.correctLetter')
+      : letter.state === LetterState.PARTIAL_CORRECT
+        ? this.i18n.t('guesses.presentLetter')
+        : letter.state === LetterState.WRONG
+          ? this.i18n.t('guesses.absentLetter')
+          : '';
+
+    return `${letter.char.toUpperCase()}${stateLabel ? ', ' + stateLabel : ''}`;
   }
 
   getKeyState(letter: string): LetterState | null {
@@ -311,15 +461,30 @@ export class GuessesComponent {
   }
 
   openGiveUpConfirm() {
-    if (this.isGameFinished || this.isLoading || this.loadError) return;
+    if (this.isGameFinished || this.isLoading || this.loadError || this.isSubmitting) return;
     this.openModal(ModalType.CONFIRM_GIVE_UP);
   }
 
   confirmGiveUp() {
-    if (this.isGameFinished) return;
+    if (this.isGameFinished || !this.sessionId || this.isSubmitting) return;
+
     this.isModalOpen = false;
     this.isGameFinished = true;
-    this.submitGameResults(ModalType.DEFEAT, true);
+    this.isSubmitting = true;
+
+    this.gameService.giveUp(this.sessionId).subscribe({
+      next: (result) => {
+        this.isSubmitting = false;
+        this.possibleContent = result;
+        this.clearStoredGame();
+        this.openModal(ModalType.DEFEAT);
+      },
+      error: () => {
+        this.isSubmitting = false;
+        this.isGameFinished = false;
+        this.toastrService.error(this.i18n.t('guesses.giveUpError'));
+      }
+    });
   }
 
   viewResult() {
@@ -329,11 +494,13 @@ export class GuessesComponent {
 
   onPlayAgain() {
     this.isModalOpen = false;
+    this.clearStoredGame();
     this.newGameRequested.emit();
   }
 
   onViewHistory() {
     this.isModalOpen = false;
+    this.clearStoredGame();
     this.historyRequested.emit();
   }
 

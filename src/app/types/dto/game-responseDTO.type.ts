@@ -1,4 +1,4 @@
-import { GameStatus } from './game-resultDTO.type';
+import { GameStatus } from './game-status.type';
 
 export type GameResponseDTO = {
   id: string;

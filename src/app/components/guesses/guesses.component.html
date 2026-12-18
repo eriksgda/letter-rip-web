@@ -7,7 +7,7 @@
   <div class="board-state">
     <h3>{{ i18n.t('guesses.errorTitle') }}</h3>
     <p>{{ i18n.t('guesses.errorBody') }}</p>
-    <button class="btn-retry" type="button" (click)="startNewGame()">
+    <button class="btn-retry" type="button" (click)="retryStart()">
       <lucide-icon name="rotate-ccw" [size]="16"></lucide-icon>
       {{ i18n.t('guesses.retry') }}
     </button>
@@ -35,12 +35,20 @@
   </div>
 
   <div class="board-scroll">
-    <div class="board" [style.--tile-size]="tileSize">
+    <div class="board" role="grid" [attr.aria-label]="i18n.t('guesses.board')" [attr.aria-busy]="isSubmitting">
       @for (guess of this.guesses; let rowIndex = $index; track rowIndex) {
-        <div class="guess-wrapper" [class.active-row]="isActiveRow(rowIndex)">
+        <div
+          #guessRow
+          class="guess-wrapper"
+          role="row"
+          [class.active-row]="isActiveRow(rowIndex)"
+          [class.shake]="shakeRowIndex === rowIndex"
+        >
           @for (letter of guess.letters; let colIndex = $index; track colIndex) {
             <div
               class="letter-wrapper"
+              role="gridcell"
+              [attr.aria-label]="letterAriaLabel(letter)"
               [class.correct]="letter.state === LetterState.CORRECT"
               [class.present]="letter.state === LetterState.PARTIAL_CORRECT"
               [class.absent]="letter.state === LetterState.WRONG"
@@ -76,6 +84,7 @@
           <button
             class="key"
             type="button"
+            [attr.aria-label]="key"
             (click)="onLetterClick(key)"
             [class.correct]="getKeyState(key) === LetterState.CORRECT"
             [class.present]="getKeyState(key) === LetterState.PARTIAL_CORRECT"

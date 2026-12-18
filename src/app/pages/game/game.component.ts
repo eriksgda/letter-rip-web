@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { LucideAngularModule } from 'lucide-angular';
 import { ToastrService } from 'ngx-toastr';
@@ -11,6 +11,7 @@ import { UserService } from '../../services/user.service';
 import { MatchHistoryDTO } from '../../types/dto/match-historyDTO.type';
 import { GameResponseDTO } from '../../types/dto/game-responseDTO.type';
 import { I18nService } from '../../services/i18n.service';
+import { GameService } from '../../services/game/game.service';
 
 @Component({
   selector: 'app-game',
@@ -24,11 +25,12 @@ import { I18nService } from '../../services/i18n.service';
   templateUrl: './game.component.html',
   styleUrl: './game.component.scss'
 })
-export class GameComponent {
+export class GameComponent implements OnInit {
   constructor(
     private userService: UserService,
     private toastrService: ToastrService,
-    public i18n: I18nService
+    public i18n: I18nService,
+    private gameService: GameService
   ) { }
 
   public contentFlag?: ContentFlag;
@@ -37,6 +39,7 @@ export class GameComponent {
 
   public newGameButtonFLag: boolean = false;
   public gameSession: number = 0;
+  public resumeGame: boolean = false;
 
   public history?: MatchHistoryDTO;
   public isHistoryLoading: boolean = false;
@@ -44,7 +47,22 @@ export class GameComponent {
 
   public isLearnModalOpen: boolean = false;
 
+  ngOnInit(): void {
+    this.gameService.getActiveSession().subscribe({
+      next: (session) => {
+        if (!session) return;
+
+        this.resumeGame = true;
+        this.newGameButtonFLag = true;
+        this.contentFlag = ContentFlag.GAME;
+        this.gameSession++;
+      },
+      error: () => {}
+    });
+  }
+
   startGame() {
+    this.resumeGame = false;
     this.newGameButtonFLag = true;
     this.contentFlag = ContentFlag.GAME;
     this.gameSession++;

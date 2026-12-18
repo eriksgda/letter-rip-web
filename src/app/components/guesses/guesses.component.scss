@@ -152,7 +152,12 @@
   transition: background 0.2s ease;
 
   &.active-row {
-    background: rgba(124, 92, 255, 0.07);
+    background: rgba(124, 92, 255, 0.09);
+    box-shadow: 0 0 0 1px rgba(124, 92, 255, 0.18);
+  }
+
+  &.shake {
+    animation: shake 0.4s ease;
   }
 
   .letter-wrapper {
@@ -202,6 +207,12 @@
       background: rgba(255, 255, 255, 0.04);
       border-color: rgba(255, 255, 255, 0.16);
       color: var.$text-muted;
+    }
+
+    &.correct,
+    &.present,
+    &.absent {
+      animation: flip 0.4s ease;
     }
   }
 }
@@ -324,6 +335,30 @@
   0% { transform: scale(0.9); }
   60% { transform: scale(1.06); }
   100% { transform: scale(1); }
+}
+
+@keyframes flip {
+  0% { transform: rotateX(0); }
+  50% { transform: rotateX(90deg); }
+  100% { transform: rotateX(0); }
+}
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-6px); }
+  40% { transform: translateX(6px); }
+  60% { transform: translateX(-4px); }
+  80% { transform: translateX(4px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .guess-wrapper,
+  .letter-wrapper,
+  .key,
+  .spinner {
+    animation: none !important;
+    transition: none !important;
+  }
 }
 
 @media (max-width: 720px) {

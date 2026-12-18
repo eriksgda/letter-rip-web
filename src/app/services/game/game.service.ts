@@ -1,7 +1,8 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
-import { GameResultDTO } from '../../types/dto/game-resultDTO.type';
+import { GameResponseDTO } from '../../types/dto/game-responseDTO.type';
+import { GameSessionDTO, GuessResultDTO } from '../../types/dto/game-sessionDTO.type';
 
 @Injectable({
   providedIn: 'root'
@@ -12,11 +13,23 @@ export class GameService {
 
   constructor(private httpClient: HttpClient) { }
 
-  startGame(): Observable<{ word: string, wordLength: number, guessesLength: number }> {
-    return this.httpClient.get<{ word: string, wordLength: number, guessesLength: number }>(`${this.apiUrl}/start`);
+  startGame(): Observable<GameSessionDTO> {
+    return this.httpClient.post<GameSessionDTO>(`${this.apiUrl}/start`, {});
   }
 
-  postResult(dto: GameResultDTO): Observable<any> {
-    return this.httpClient.post(`${this.apiUrl}/done`, dto);
+  getActiveSession(): Observable<GameSessionDTO | null> {
+    return this.httpClient.get<GameSessionDTO | null>(`${this.apiUrl}/active`);
+  }
+
+  getSession(sessionId: string): Observable<GameSessionDTO> {
+    return this.httpClient.get<GameSessionDTO>(`${this.apiUrl}/sessions/${sessionId}`);
+  }
+
+  submitGuess(sessionId: string, guess: string): Observable<GuessResultDTO> {
+    return this.httpClient.post<GuessResultDTO>(`${this.apiUrl}/sessions/${sessionId}/guess`, { guess });
+  }
+
+  giveUp(sessionId: string): Observable<GameResponseDTO> {
+    return this.httpClient.post<GameResponseDTO>(`${this.apiUrl}/sessions/${sessionId}/give-up`, {});
   }
 }

@@ -31,6 +31,7 @@
         @case (ContentFlag.GAME) {
           @for (session of [gameSession]; track session) {
             <app-guesses
+              [resume]="resumeGame"
               (gameFinished)="onGameFinished()"
               (newGameRequested)="startGame()"
               (historyRequested)="getMatchHistory()"
