@@ -102,13 +102,16 @@
             </div>
           </div>
         }
-        <button class="modal-action" type="button" (click)="onClose()">{{ i18n.t('modal.closeButton') }}</button>
+        <div class="result-actions">
+          <button class="modal-action" type="button" (click)="onPlayAgain()">{{ i18n.t('modal.result.playAgain') }}</button>
+          <button class="modal-action secondary" type="button" (click)="onViewHistory()">{{ i18n.t('modal.result.viewHistory') }}</button>
+        </div>
       }
       @case (ModalType.DEFEAT) {
-        <span class="modal-eyebrow danger">{{ i18n.t('modal.defeat.eyebrow') }}</span>
-        <h2>{{ i18n.t('modal.defeat.title') }}</h2>
+        <span class="modal-eyebrow danger">{{ i18n.t(possibleContent?.status === 'GIVE_UP' ? 'modal.giveUp.eyebrow' : 'modal.defeat.eyebrow') }}</span>
+        <h2>{{ i18n.t(possibleContent?.status === 'GIVE_UP' ? 'modal.giveUp.title' : 'modal.defeat.title') }}</h2>
         @if (possibleContent) {
-          <p>{{ i18n.t('modal.defeat.body') }}</p>
+          <p>{{ i18n.t(possibleContent.status === 'GIVE_UP' ? 'modal.giveUp.body' : 'modal.defeat.body') }}</p>
           <div class="result-word">
             @for (letter of possibleContent.word.split(''); track $index) {
               <span class="result-tile">{{ letter }}</span>
@@ -125,7 +128,19 @@
             </div>
           </div>
         }
-        <button class="modal-action" type="button" (click)="onClose()">{{ i18n.t('modal.closeButton') }}</button>
+        <div class="result-actions">
+          <button class="modal-action" type="button" (click)="onPlayAgain()">{{ i18n.t('modal.result.playAgain') }}</button>
+          <button class="modal-action secondary" type="button" (click)="onViewHistory()">{{ i18n.t('modal.result.viewHistory') }}</button>
+        </div>
+      }
+      @case (ModalType.CONFIRM_GIVE_UP) {
+        <span class="modal-eyebrow danger">{{ i18n.t('modal.giveUpConfirm.eyebrow') }}</span>
+        <h2>{{ i18n.t('modal.giveUpConfirm.title') }}</h2>
+        <p>{{ i18n.t('modal.giveUpConfirm.body') }}</p>
+        <div class="confirm-actions">
+          <button class="btn-cancel" type="button" (click)="onClose()">{{ i18n.t('modal.giveUpConfirm.cancel') }}</button>
+          <button class="btn-confirm" type="button" (click)="onConfirm()">{{ i18n.t('modal.giveUpConfirm.confirm') }}</button>
+        </div>
       }
     }
   </div>

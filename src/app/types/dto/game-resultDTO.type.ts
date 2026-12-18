@@ -1,4 +1,4 @@
-export type GameStatus = 'WIN' | 'DEFEAT';
+export type GameStatus = 'WIN' | 'DEFEAT' | 'GIVE_UP';
 
 export type GameResultDTO = {
   word: string;

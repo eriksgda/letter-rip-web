@@ -17,6 +17,7 @@ import {
   Ellipsis,
   Eye,
   EyeOff,
+  Flag,
   Gamepad2,
   History,
   Info,
@@ -55,7 +56,7 @@ export const appConfig: ApplicationConfig = {
     provideAnimations(),
     importProvidersFrom(LucideAngularModule.pick({
       ArrowRight, BookOpen, Check, CircleHelp, CircleQuestionMark, Clock, CornerDownLeft, Delete,
-      Ellipsis, Eye, EyeOff, Gamepad2, History, Info, Keyboard, Languages, LockKeyhole, LogOut,
+      Ellipsis, Eye, EyeOff, Flag, Gamepad2, History, Info, Keyboard, Languages, LockKeyhole, LogOut,
       Mail, Medal, Menu, Play, RotateCcw, ShieldCheck, Sparkles, Star, Target, Trophy, User,
       UserRound, X
     }))

@@ -15,6 +15,9 @@ import { I18nService } from '../../services/i18n.service';
 export class ModalComponent {
   @Input() type!: ModalType;
   @Output() closed = new EventEmitter();
+  @Output() confirmed = new EventEmitter();
+  @Output() playAgain = new EventEmitter();
+  @Output() viewHistory = new EventEmitter();
 
   @Input() possibleContent?: GameResponseDTO;
 
@@ -22,6 +25,18 @@ export class ModalComponent {
 
   onClose() {
     this.closed.emit();
+  }
+
+  onConfirm() {
+    this.confirmed.emit();
+  }
+
+  onPlayAgain() {
+    this.playAgain.emit();
+  }
+
+  onViewHistory() {
+    this.viewHistory.emit();
   }
 
   protected readonly ModalType = ModalType;

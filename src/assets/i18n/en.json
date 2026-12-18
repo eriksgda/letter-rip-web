@@ -71,6 +71,7 @@
   "game.statsPoints": "Total points",
   "game.victory": "Victory",
   "game.defeat": "Defeat",
+  "game.gaveUp": "Gave up",
   "game.tries": "tries",
   "game.historyFetchError": "Could not load match history.",
 
@@ -81,6 +82,8 @@
   "guesses.letters": "letters",
   "guesses.tries": "tries",
   "guesses.try": "Try",
+  "guesses.giveUp": "Give up",
+  "guesses.viewResult": "View result",
   "guesses.completeWord": "Complete the word before submitting.",
   "guesses.submitError": "Error submitting game result.",
   "guesses.submitGuess": "Submit guess",
@@ -117,5 +120,15 @@
   "modal.defeat.title": "Not this time",
   "modal.defeat.body": "Your tries ran out. The secret word was:",
   "modal.defeat.guesses": "Guesses",
+  "modal.giveUp.eyebrow": "Given up",
+  "modal.giveUp.title": "You gave up",
+  "modal.giveUp.body": "The secret word was:",
+  "modal.giveUpConfirm.eyebrow": "Give up",
+  "modal.giveUpConfirm.title": "Give up this match?",
+  "modal.giveUpConfirm.body": "The secret word will be revealed and the match will count as a loss.",
+  "modal.giveUpConfirm.cancel": "Keep playing",
+  "modal.giveUpConfirm.confirm": "Give up",
+  "modal.result.playAgain": "Play again",
+  "modal.result.viewHistory": "Match history",
   "modal.closeButton": "Close"
 }

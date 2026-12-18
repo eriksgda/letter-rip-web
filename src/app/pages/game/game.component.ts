@@ -82,7 +82,7 @@ export class GameComponent {
   }
 
   get historyLosses(): number {
-    return this.historyEntries.filter((entry) => entry.status === 'DEFEAT').length;
+    return this.historyEntries.filter((entry) => entry.status !== 'WIN').length;
   }
 
   get historyWinRate(): number {

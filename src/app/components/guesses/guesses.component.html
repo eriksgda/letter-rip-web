@@ -14,38 +14,55 @@
   </div>
 } @else {
   <div class="game-toolbar">
-    <span class="toolbar-chip">
-      <lucide-icon name="target" [size]="15"></lucide-icon>
-      {{ wordLength }} {{ i18n.t('guesses.letters') }}
-    </span>
-    <span class="toolbar-chip">
-      <lucide-icon name="keyboard" [size]="15"></lucide-icon>
-      {{ attemptsTotal }} {{ i18n.t('guesses.tries') }}
-    </span>
-    <span class="toolbar-chip accent">
-      <lucide-icon name="clock" [size]="15"></lucide-icon>
-      {{ i18n.t('guesses.try') }} {{ currentAttempt }} / {{ attemptsTotal }}
-    </span>
+    <div class="toolbar-chips">
+      <span class="toolbar-chip">
+        <lucide-icon name="target" [size]="15"></lucide-icon>
+        {{ wordLength }} {{ i18n.t('guesses.letters') }}
+      </span>
+      <span class="toolbar-chip">
+        <lucide-icon name="keyboard" [size]="15"></lucide-icon>
+        {{ attemptsTotal }} {{ i18n.t('guesses.tries') }}
+      </span>
+      <span class="toolbar-chip accent">
+        <lucide-icon name="clock" [size]="15"></lucide-icon>
+        {{ i18n.t('guesses.try') }} {{ currentAttempt }} / {{ attemptsTotal }}
+      </span>
+    </div>
+    <button class="give-up-btn" type="button" (click)="openGiveUpConfirm()">
+      <lucide-icon name="flag" [size]="15"></lucide-icon>
+      {{ i18n.t('guesses.giveUp') }}
+    </button>
   </div>
 
-  <div class="board" [style.--tile-size]="tileSize">
-    @for (guess of this.guesses; let rowIndex = $index; track rowIndex) {
-      <div class="guess-wrapper" [class.active-row]="isActiveRow(rowIndex)">
-        @for (letter of guess.letters; let colIndex = $index; track colIndex) {
-          <div
-            class="letter-wrapper"
-            [class.correct]="letter.state === LetterState.CORRECT"
-            [class.present]="letter.state === LetterState.PARTIAL_CORRECT"
-            [class.absent]="letter.state === LetterState.WRONG"
-            [class.filled]="letter.char !== ''"
-            [class.cursor]="isCursor(rowIndex, colIndex)"
-          >
-            {{ letter.char }}
-          </div>
-        }
-      </div>
-    }
+  <div class="board-scroll">
+    <div class="board" [style.--tile-size]="tileSize">
+      @for (guess of this.guesses; let rowIndex = $index; track rowIndex) {
+        <div class="guess-wrapper" [class.active-row]="isActiveRow(rowIndex)">
+          @for (letter of guess.letters; let colIndex = $index; track colIndex) {
+            <div
+              class="letter-wrapper"
+              [class.correct]="letter.state === LetterState.CORRECT"
+              [class.present]="letter.state === LetterState.PARTIAL_CORRECT"
+              [class.absent]="letter.state === LetterState.WRONG"
+              [class.filled]="letter.char !== ''"
+              [class.cursor]="isCursor(rowIndex, colIndex)"
+            >
+              {{ letter.char }}
+            </div>
+          }
+        </div>
+      }
+    </div>
   </div>
+
+  @if (hasResult) {
+    <div class="result-bar">
+      <button class="view-result-btn" type="button" (click)="viewResult()">
+        <lucide-icon name="trophy" [size]="15"></lucide-icon>
+        {{ i18n.t('guesses.viewResult') }}
+      </button>
+    </div>
+  }
 
   <div class="keyboard">
     @for (row of keyboardRows; let rowIndex = $index; track rowIndex) {
@@ -81,6 +98,9 @@
   [class.open]="isModalOpen"
   [type]="type"
   [possibleContent]="possibleContent"
-  (closed)="closeModal()"
+  (closed)="onModalClosed()"
+  (confirmed)="confirmGiveUp()"
+  (playAgain)="onPlayAgain()"
+  (viewHistory)="onViewHistory()"
 ></app-modal>
-<div class="overlay" [class.open]="isModalOpen" (click)="closeModal()"></div>
+<div class="overlay" [class.open]="isModalOpen" (click)="onModalClosed()"></div>

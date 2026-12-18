@@ -31,6 +31,8 @@ interface Letter {
 })
 export class GuessesComponent {
   @Output() gameFinished = new EventEmitter<void>();
+  @Output() newGameRequested = new EventEmitter<void>();
+  @Output() historyRequested = new EventEmitter<void>();
 
   public possibleContent?: GameResponseDTO;
   private isGameFinished: boolean = false;
@@ -70,8 +72,12 @@ export class GuessesComponent {
     return Math.min(this.currentLineIndex + 1, this.guesses.length);
   }
 
+  get hasResult(): boolean {
+    return this.isGameFinished && !!this.possibleContent;
+  }
+
   get tileSize(): string {
-    const size = Math.max(2.1, Math.min(3.7, 30 / Math.max(this.wordLength, 5)));
+    const size = Math.max(1.9, Math.min(3.5, 30 / Math.max(this.wordLength, 5)));
     return `${size.toFixed(2)}rem`;
   }
 
@@ -88,6 +94,7 @@ export class GuessesComponent {
   startNewGame(): void {
     this.isLoading = true;
     this.loadError = false;
+    this.isGameFinished = false;
 
     this.gameService.startGame().subscribe({
       next: (data) => {
@@ -121,6 +128,7 @@ export class GuessesComponent {
   @HostListener('window:keydown', ['$event'])
   handleKeyboardEvent(event: KeyboardEvent) {
     if (event.ctrlKey || event.metaKey || event.altKey) return;
+    if (this.isModalOpen) return;
 
     const key = event.key;
     const action = this.keyActionService.getKeyAction(key);
@@ -219,10 +227,13 @@ export class GuessesComponent {
     }
   }
 
-  private submitGameResults(result: ModalType) {
+  private submitGameResults(result: ModalType, giveUp: boolean = false) {
     const now = new Date();
-    const status: GameStatus = result === ModalType.WIN ? 'WIN' : 'DEFEAT';
-    const tries = result === ModalType.WIN ? this.currentLineIndex + 1 : this.guesses.length;
+    const status: GameStatus = giveUp ? 'GIVE_UP' : (result === ModalType.WIN ? 'WIN' : 'DEFEAT');
+
+    const tries = giveUp
+      ? this.currentLineIndex
+      : (result === ModalType.WIN ? this.currentLineIndex + 1 : this.guesses.length);
 
     const validGuesses: string[] = this.guesses.slice(0, tries)
       .map(guess => guess.letters.map(letter => letter.char).join(""));
@@ -241,6 +252,9 @@ export class GuessesComponent {
         this.openModal(result);
       },
       error: () => {
+        if (giveUp) {
+          this.isGameFinished = false;
+        }
         this.toastrService.error(this.i18n.t('guesses.submitError'));
       }
     });
@@ -288,9 +302,39 @@ export class GuessesComponent {
     this.isModalOpen = true;
   }
 
-  closeModal() {
+  onModalClosed() {
+    const wasResult = this.type === ModalType.WIN || this.type === ModalType.DEFEAT;
     this.isModalOpen = false;
-    this.gameFinished.emit();
+    if (wasResult) {
+      this.gameFinished.emit();
+    }
+  }
+
+  openGiveUpConfirm() {
+    if (this.isGameFinished || this.isLoading || this.loadError) return;
+    this.openModal(ModalType.CONFIRM_GIVE_UP);
+  }
+
+  confirmGiveUp() {
+    if (this.isGameFinished) return;
+    this.isModalOpen = false;
+    this.isGameFinished = true;
+    this.submitGameResults(ModalType.DEFEAT, true);
+  }
+
+  viewResult() {
+    if (!this.possibleContent) return;
+    this.openModal(this.possibleContent.status === 'WIN' ? ModalType.WIN : ModalType.DEFEAT);
+  }
+
+  onPlayAgain() {
+    this.isModalOpen = false;
+    this.newGameRequested.emit();
+  }
+
+  onViewHistory() {
+    this.isModalOpen = false;
+    this.historyRequested.emit();
   }
 
   protected readonly ModalType = ModalType;

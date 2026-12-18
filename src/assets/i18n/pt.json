@@ -71,6 +71,7 @@
   "game.statsPoints": "Pontos totais",
   "game.victory": "Vitória",
   "game.defeat": "Derrota",
+  "game.gaveUp": "Desistiu",
   "game.tries": "tentativas",
   "game.historyFetchError": "Não foi possível carregar o histórico de partidas.",
 
@@ -81,6 +82,8 @@
   "guesses.letters": "letras",
   "guesses.tries": "tentativas",
   "guesses.try": "Tentativa",
+  "guesses.giveUp": "Desistir",
+  "guesses.viewResult": "Ver resultado",
   "guesses.completeWord": "Complete a palavra antes de enviar.",
   "guesses.submitError": "Erro ao enviar o resultado da partida.",
   "guesses.submitGuess": "Enviar palpite",
@@ -117,5 +120,15 @@
   "modal.defeat.title": "Não foi dessa vez",
   "modal.defeat.body": "Suas tentativas acabaram. A palavra secreta era:",
   "modal.defeat.guesses": "Palpites",
+  "modal.giveUp.eyebrow": "Desistência",
+  "modal.giveUp.title": "Você desistiu",
+  "modal.giveUp.body": "A palavra secreta era:",
+  "modal.giveUpConfirm.eyebrow": "Desistir",
+  "modal.giveUpConfirm.title": "Desistir desta partida?",
+  "modal.giveUpConfirm.body": "A palavra secreta será revelada e a partida contará como derrota.",
+  "modal.giveUpConfirm.cancel": "Continuar jogando",
+  "modal.giveUpConfirm.confirm": "Desistir",
+  "modal.result.playAgain": "Jogar novamente",
+  "modal.result.viewHistory": "Histórico de partidas",
   "modal.closeButton": "Fechar"
 }

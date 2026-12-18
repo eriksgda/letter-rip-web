@@ -2,12 +2,13 @@
 
 :host {
   display: block;
-  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
 }
 
 main {
   display: flex;
-  height: 100vh;
+  height: 100dvh;
   width: 100%;
   overflow: hidden;
   color: var.$text-color;
@@ -22,6 +23,7 @@ main {
   flex-direction: column;
   flex: 1;
   min-width: 0;
+  min-height: 0;
   overflow: hidden;
 }
 
@@ -71,9 +73,15 @@ main {
   overflow-y: auto;
   padding: clamp(1rem, 2.5vw, 2rem) clamp(1.25rem, 3vw, 2.5rem) clamp(1.5rem, 3vw, 2.5rem);
 
-  ::ng-deep app-guesses {
-    flex: 1 0 auto;
-    width: 100%;
+  &.game-mode {
+    overflow: hidden;
+    padding: 0.75rem clamp(0.75rem, 2.5vw, 2rem) 0.9rem;
+
+    ::ng-deep app-guesses {
+      flex: 1 1 0;
+      min-height: 0;
+      width: 100%;
+    }
   }
 }
 
@@ -290,6 +298,12 @@ main {
     background: rgba(239, 68, 68, 0.14);
     border: 1px solid rgba(239, 68, 68, 0.32);
   }
+
+  &.give-up {
+    color: #fcd34d;
+    background: rgba(234, 179, 8, 0.14);
+    border: 1px solid rgba(234, 179, 8, 0.32);
+  }
 }
 
 .history-meta {
@@ -346,23 +360,25 @@ main {
 
 @media (max-width: 900px) {
   :host {
-    height: auto;
-    min-height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
   }
 
   main {
     flex-direction: column;
-    height: auto;
-    min-height: 100vh;
-    overflow: visible;
+    height: 100dvh;
+    overflow: hidden;
   }
 
   .main-section {
-    overflow: visible;
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
   }
 
   .content-area {
-    overflow: visible;
+    flex: 1;
+    min-height: 0;
   }
 
   .game-header {
