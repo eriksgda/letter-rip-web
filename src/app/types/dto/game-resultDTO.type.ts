@@ -1,5 +1,9 @@
+export type GameStatus = 'WIN' | 'DEFEAT';
+
 export type GameResultDTO = {
-    word: string,
-    guesses: string[],
-    playedIn: string
+  word: string;
+  status: GameStatus;
+  tries: number;
+  guesses: string[];
+  playedIn: string;
 }

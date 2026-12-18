@@ -2,20 +2,62 @@ import {ApplicationConfig, importProvidersFrom, provideZoneChangeDetection} from
 import { provideRouter } from '@angular/router';
 
 import { routes } from './app.routes';
-import { provideHttpClient, withFetch } from '@angular/common/http';
+import { provideHttpClient, withFetch, withInterceptors } from '@angular/common/http';
 import { provideToastr } from 'ngx-toastr';
 import { provideAnimations } from '@angular/platform-browser/animations';
-import {CircleQuestionMark, Ellipsis, Languages, LockKeyhole, LucideAngularModule, Menu, User, X} from 'lucide-angular';
+import {
+  ArrowRight,
+  BookOpen,
+  Check,
+  CircleHelp,
+  CircleQuestionMark,
+  Clock,
+  CornerDownLeft,
+  Delete,
+  Ellipsis,
+  Eye,
+  EyeOff,
+  Gamepad2,
+  History,
+  Info,
+  Keyboard,
+  Languages,
+  LockKeyhole,
+  LogOut,
+  LucideAngularModule,
+  Mail,
+  Medal,
+  Menu,
+  Play,
+  RotateCcw,
+  ShieldCheck,
+  Sparkles,
+  Star,
+  Target,
+  Trophy,
+  User,
+  UserRound,
+  X
+} from 'lucide-angular';
+import { authInterceptor } from './interceptors/auth.interceptor';
 
 export const appConfig: ApplicationConfig = {
   providers: [
     provideZoneChangeDetection({ eventCoalescing: true }),
     provideRouter(routes),
-    provideHttpClient(withFetch()),
-    provideToastr(),
+    provideHttpClient(withFetch(), withInterceptors([authInterceptor])),
+    provideToastr({
+      positionClass: 'toast-bottom-right',
+      progressBar: true,
+      timeOut: 3000,
+      preventDuplicates: true
+    }),
     provideAnimations(),
-    importProvidersFrom(LucideAngularModule.pick(
-      { Languages, X, Menu, CircleQuestionMark, Ellipsis, LockKeyhole, User  }
-    ))
+    importProvidersFrom(LucideAngularModule.pick({
+      ArrowRight, BookOpen, Check, CircleHelp, CircleQuestionMark, Clock, CornerDownLeft, Delete,
+      Ellipsis, Eye, EyeOff, Gamepad2, History, Info, Keyboard, Languages, LockKeyhole, LogOut,
+      Mail, Medal, Menu, Play, RotateCcw, ShieldCheck, Sparkles, Star, Target, Trophy, User,
+      UserRound, X
+    }))
   ]
 };

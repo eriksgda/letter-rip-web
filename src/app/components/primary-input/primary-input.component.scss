@@ -1,40 +1,77 @@
-@import "../../../styles/variables.scss";
+@use "../../../styles/variables.scss" as var;
+
+:host {
+    display: block;
+    width: 100%;
+}
 
 .input-wrapper {
-    color: $text-color;
-    text-align: start;
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+    width: 100%;
 
-    label{
-      display: block;
-      margin-bottom: 8px;
+    label {
+        font-size: 0.82rem;
+        font-weight: 500;
+        color: rgba(244, 245, 255, 0.85);
     }
 
     .input-content {
         display: flex;
-        width: 20vw;
-        border-radius: 8px;
+        align-items: center;
+        gap: 0.6rem;
+        width: 100%;
+        padding: 0 0.9rem;
+        border-radius: 14px;
+        background: rgba(255, 255, 255, 0.045);
+        border: 1px solid var.$border-color;
+        transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
 
         &:focus-within {
-          outline: 1px solid $primary-color
+            border-color: var.$primary-color;
+            background: rgba(255, 255, 255, 0.06);
+            box-shadow: 0 0 0 4px rgba(124, 92, 255, 0.18);
         }
 
-      input {
-        border: none;
-        border-radius: 8px 0 0 8px;
-
-        background-color: $bg-secondary-color;
-
-        width: 20vw;
-        padding: 12px 0 12px 20px;
-
-        font-size: 0.8rem;
-        color: $text-color;
-
-        &:focus{
-          outline: none;
+        .input-icon {
+            display: inline-flex;
+            align-items: center;
+            color: var.$text-muted;
+            flex-shrink: 0;
+            line-height: 1;
         }
-      }
 
+        input {
+            flex: 1;
+            min-width: 0;
+            padding: 0.85rem 0;
+            border: none;
+            outline: none;
+            background: transparent;
+            color: var.$text-color;
+            font-size: 0.92rem;
 
+            &::placeholder {
+                color: rgba(165, 169, 201, 0.65);
+            }
+        }
+
+        .toggle-visibility {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0.25rem;
+            border: none;
+            background: transparent;
+            color: var.$text-muted;
+            cursor: pointer;
+            flex-shrink: 0;
+            transition: color 0.2s ease;
+
+            &:hover {
+                color: var.$text-color;
+            }
+        }
     }
 }

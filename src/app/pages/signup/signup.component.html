@@ -1,48 +1,59 @@
 <app-auth-layout
-mainTitle="Sing up and start today!"
-primaryBtnText="Sign up now!"
-secondaryBtnText="Login now!"
-[disablePrimaryBtn]="!signupForm.valid"
-(submit)="submit()"
-(navigate)="navigate()"
+  [mainTitle]="i18n.t('signup.title')"
+  [subtitle]="i18n.t('signup.subtitle')"
+  [primaryBtnText]="i18n.t('signup.primary')"
+  [secondaryBtnText]="i18n.t('signup.secondary')"
+  [disablePrimaryBtn]="!signupForm.valid"
+  (submit)="submit()"
+  (navigate)="navigate()"
 >
-     <form [formGroup]="signupForm" class="signup-form">
-        <app-primary-input
-            formControlName="username"
-            inputName="username"
-            type="text"
-            autoComplete="username"
-            label="Your username"
-            placeholder="Type your username here!"
-        >
-            <div class="icon">
-                <lucide-icon name="user" color="black"></lucide-icon>
-            </div>
-        </app-primary-input>
-        <app-primary-input
-            formControlName="password"
-            inputName="password"
-            type="password"
-            autoComplete="new-password"
-            label="Your password"
-            placeholder="Confirm your password here!"
-        >
-            <div class="icon">
-                <lucide-icon name="lock-keyhole" color="black"></lucide-icon>
-            </div>
-        </app-primary-input>
+  <form [formGroup]="signupForm" class="signup-form">
+    <div class="field">
+      <app-primary-input
+        formControlName="username"
+        inputName="username"
+        type="text"
+        autoComplete="username"
+        [label]="i18n.t('signup.usernameLabel')"
+        [placeholder]="i18n.t('signup.usernamePlaceholder')"
+      >
+        <lucide-icon name="user" [size]="18"></lucide-icon>
+      </app-primary-input>
+      @if (signupForm.get('username')?.touched && signupForm.get('username')?.invalid) {
+        <p class="field-error">{{ i18n.t('validation.username') }}</p>
+      }
+    </div>
 
-        <app-primary-input
-            formControlName="passwordConfirm"
-            inputName="passwordConfirm"
-            type="password"
-            autoComplete="new-password"
-            label="Confirm your password"
-            placeholder="Confirm your password here!"
-        >
-            <div class="icon">
-                <lucide-icon name="lock-keyhole" color="black"></lucide-icon>
-            </div>
-        </app-primary-input>
-    </form>
+    <div class="field">
+      <app-primary-input
+        formControlName="password"
+        inputName="password"
+        type="password"
+        autoComplete="new-password"
+        [label]="i18n.t('signup.passwordLabel')"
+        [placeholder]="i18n.t('signup.passwordPlaceholder')"
+      >
+        <lucide-icon name="lock-keyhole" [size]="18"></lucide-icon>
+      </app-primary-input>
+      @if (signupForm.get('password')?.touched && signupForm.get('password')?.invalid) {
+        <p class="field-error">{{ i18n.t('validation.password') }}</p>
+      }
+    </div>
+
+    <div class="field">
+      <app-primary-input
+        formControlName="passwordConfirm"
+        inputName="passwordConfirm"
+        type="password"
+        autoComplete="new-password"
+        [label]="i18n.t('signup.confirmLabel')"
+        [placeholder]="i18n.t('signup.confirmPlaceholder')"
+      >
+        <lucide-icon name="lock-keyhole" [size]="18"></lucide-icon>
+      </app-primary-input>
+      @if (signupForm.hasError('passwordsMismatch') && signupForm.get('passwordConfirm')?.touched) {
+        <p class="field-error">{{ i18n.t('validation.passwordMismatch') }}</p>
+      }
+    </div>
+  </form>
 </app-auth-layout>

@@ -1,35 +1,43 @@
 <app-auth-layout
-mainTitle="Login into yout account!"
-primaryBtnText="Login now!"
-secondaryBtnText="Sign up now!"
-[disablePrimaryBtn]="!loginForm.valid"
-(submit)="submit()"
-(navigate)="navigate()"
+  [mainTitle]="i18n.t('login.title')"
+  [subtitle]="i18n.t('login.subtitle')"
+  [primaryBtnText]="i18n.t('login.primary')"
+  [secondaryBtnText]="i18n.t('login.secondary')"
+  [disablePrimaryBtn]="!loginForm.valid"
+  (submit)="submit()"
+  (navigate)="navigate()"
 >
-     <form [formGroup]="loginForm" class="login-form">
-        <app-primary-input
-            formControlName="username"
-            inputName="username"
-            type="text"
-            autoComplete="username"
-            label="Your username"
-            placeholder="Type your username here!"
-        >
-            <div class="icon">
-                <lucide-icon name="user" color="black"></lucide-icon>
-            </div>
-        </app-primary-input>
-        <app-primary-input
-            formControlName="password"
-            inputName="password"
-            type="password"
-            autoComplete="current-password"
-            label="Your password"
-            placeholder="Type your password here!"
-        >
-            <div class="icon">
-                <lucide-icon name="lock-keyhole" color="black"></lucide-icon>
-            </div>
-        </app-primary-input>
-    </form>
+  <form [formGroup]="loginForm" class="login-form">
+    <div class="field">
+      <app-primary-input
+        formControlName="username"
+        inputName="username"
+        type="text"
+        autoComplete="username"
+        [label]="i18n.t('login.usernameLabel')"
+        [placeholder]="i18n.t('login.usernamePlaceholder')"
+      >
+        <lucide-icon name="user" [size]="18"></lucide-icon>
+      </app-primary-input>
+      @if (loginForm.get('username')?.touched && loginForm.get('username')?.invalid) {
+        <p class="field-error">{{ i18n.t('validation.username') }}</p>
+      }
+    </div>
+
+    <div class="field">
+      <app-primary-input
+        formControlName="password"
+        inputName="password"
+        type="password"
+        autoComplete="current-password"
+        [label]="i18n.t('login.passwordLabel')"
+        [placeholder]="i18n.t('login.passwordPlaceholder')"
+      >
+        <lucide-icon name="lock-keyhole" [size]="18"></lucide-icon>
+      </app-primary-input>
+      @if (loginForm.get('password')?.touched && loginForm.get('password')?.invalid) {
+        <p class="field-error">{{ i18n.t('validation.password') }}</p>
+      }
+    </div>
+  </form>
 </app-auth-layout>

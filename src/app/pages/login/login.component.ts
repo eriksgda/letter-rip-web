@@ -7,7 +7,8 @@ import { LoginService } from '../../services/login.service';
 import { ToastrService } from 'ngx-toastr';
 
 import { LoginForm } from '../../types/models/login-form.model';
-import {LucideAngularModule} from 'lucide-angular';
+import { LucideAngularModule } from 'lucide-angular';
+import { I18nService } from '../../services/i18n.service';
 
 @Component({
   selector: 'app-login',
@@ -29,7 +30,8 @@ export class LoginComponent {
   constructor(
     private router: Router,
     private loginService: LoginService,
-    private toastrService: ToastrService
+    private toastrService: ToastrService,
+    public i18n: I18nService
   ) {
     this.loginForm = new FormGroup({
       username: new FormControl('', [Validators.required, Validators.minLength(6)]),
@@ -40,10 +42,15 @@ export class LoginComponent {
   submit() {
     this.loginService.login(this.loginForm.value.username, this.loginForm.value.password).subscribe({
       next: () => {
-        this.toastrService.success("Successful login!");
+        this.toastrService.success(this.i18n.t('login.success'));
         this.router.navigate(["game"]);
       },
-      error: () => this.toastrService.error("Authentication error!")
+      error: (error) => {
+        const message = typeof error.error === 'string' && error.error.length > 0
+          ? error.error
+          : this.i18n.t('login.error');
+        this.toastrService.error(message);
+      }
     });
   }
 

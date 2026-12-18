@@ -1,26 +1,58 @@
 <section class="user-details-section">
-    <div class="btn-wrapper">
-        <h1>USER: {{this.username}} </h1>
+  <div class="sidebar-top">
+    <div class="brand">
+      <div class="brand-logo">
+        <img src="assets/logo.svg" alt="Letter Rip" />
+      </div>
+      <div>
+        <h1>Letter Rip</h1>
+        <p>{{ i18n.t('sidebar.tagline') }}</p>
+      </div>
+    </div>
 
-        <button
-          class="btn-start-game"
-          (click)="startGame()"
-          [disabled]="isGameStarted"
-        >
-            New game
-        </button>
-        <div class="divider">
-            <div></div>
-            <span>or</span>
-            <div></div>
-        </div>
-        <button class="btn-match-history" (click)="viewMatchHistory()">
-            Match history
-        </button>
+    <div class="user-card">
+      <div class="avatar">{{ initial }}</div>
+      <div class="user-info">
+        <span class="label">{{ i18n.t('sidebar.signedInAs') }}</span>
+        <strong>{{ username }}</strong>
+      </div>
     </div>
-    <div class="btn-logout-container">
-        <button class="btn-logout" (click)="logout()">
-            Log out
-        </button>
-    </div>
+  </div>
+
+  <nav class="nav-actions">
+    <button
+      class="btn-start-game"
+      type="button"
+      (click)="startGame()"
+      [disabled]="isGameStarted"
+    >
+      <lucide-icon name="play" [size]="18"></lucide-icon>
+      {{ i18n.t('sidebar.newGame') }}
+    </button>
+    <button class="btn-match-history" type="button" (click)="viewMatchHistory()">
+      <lucide-icon name="history" [size]="18"></lucide-icon>
+      {{ i18n.t('sidebar.matchHistory') }}
+    </button>
+    <button class="btn-learn" type="button" (click)="openLearn()">
+      <lucide-icon name="book-open" [size]="18"></lucide-icon>
+      {{ i18n.t('sidebar.howToPlay') }}
+    </button>
+    <button
+      class="btn-language"
+      type="button"
+      (click)="i18n.toggleLanguage()"
+      [attr.aria-label]="i18n.t('common.language')"
+      [title]="i18n.t('common.language')"
+    >
+      <lucide-icon name="languages" [size]="18"></lucide-icon>
+      {{ i18n.language() === 'pt' ? 'Português' : 'English' }}
+    </button>
+  </nav>
+
+  <div class="btn-logout-container">
+    <button class="btn-logout" type="button" (click)="logout()">
+      <lucide-icon name="log-out" [size]="18"></lucide-icon>
+      {{ i18n.t('sidebar.logout') }}
+    </button>
+  </div>
 </section>

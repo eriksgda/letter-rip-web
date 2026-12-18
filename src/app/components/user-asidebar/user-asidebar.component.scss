@@ -1,94 +1,203 @@
 @use "../../../styles/variables.scss" as var;
 
 :host {
-  width: 22vw;
+  display: block;
+  width: 280px;
+  flex-shrink: 0;
 }
 
 .user-details-section {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 1.5rem;
+  height: 100%;
+  padding: 1.5rem 1.25rem;
+  background: linear-gradient(180deg, #141631, #0f1124);
+  border-right: 1px solid var.$border-color;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+
+  .brand-logo {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    padding: 5px;
+    border-radius: 13px;
+    background: #fff;
+    box-shadow: 0 8px 20px rgba(124, 92, 255, 0.25);
+
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+  }
+
+  h1 {
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var.$text-color;
+    line-height: 1.1;
+  }
+
+  p {
+    font-size: 0.7rem;
+    color: var.$text-muted;
+    margin-top: 0.15rem;
+  }
+}
+
+.user-card {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 1.4rem;
+  padding: 0.75rem;
+  border-radius: var.$radius-md;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var.$border-color;
+
+  .avatar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    border-radius: 12px;
+    font-family: "Outfit", "Poppins", sans-serif;
+    font-weight: 700;
+    color: #fff;
+    background: linear-gradient(135deg, var.$primary-color, #4f46e5);
+  }
+
+  .user-info {
     display: flex;
     flex-direction: column;
-    align-items: center;
-    justify-content: space-between;
+    min-width: 0;
 
-    height: 100%;
-    padding: 1.5rem;
-
-    background-color: var.$bg-color;
-
-    h1 {
-        font-size: 1.4rem;
+    .label {
+      font-size: 0.66rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var.$text-muted;
     }
 
-    .btn-wrapper {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-
-        width: 100%;
-        gap: 1.5rem;
-
-        .divider {
-            display: flex;
-            align-items: center;
-
-            width: 100%;
-            gap: 1rem;
-
-            color: var.$bg-secondary-color;
-
-            font-weight: bold;
-            text-transform: uppercase;
-
-            div {
-                width: 100%;
-                height: 2px;
-                background-color: var.$bg-secondary-color;
-            }
-        }
+    strong {
+      font-size: 0.9rem;
+      color: var.$text-color;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
+  }
+}
 
-    button {
-      width: 100%;
-      padding: 0.6rem;
+.nav-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  flex: 1;
+}
 
-      background: transparent;
+button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  width: 100%;
+  padding: 0.72rem 0.9rem;
+  border-radius: 12px;
+  border: 1px solid transparent;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 0.88rem;
+  color: var.$text-color;
+  background: transparent;
+  transition: transform 0.15s ease, background 0.2s ease, border-color 0.2s ease, opacity 0.2s ease;
 
-      border: none;
-      border-radius: 8px;
+  &.btn-start-game {
+    color: #fff;
+    background: linear-gradient(135deg, var.$primary-color, var.$primary-hover);
+    box-shadow: 0 10px 24px rgba(124, 92, 255, 0.3);
 
-      cursor: pointer;
-
-      transition: all 0.2s ease-in-out;
-
-      &.btn-start-game {
-        background-color: var.$primary-color;
-        color: var.$text-color;
-
-        box-shadow: 0 8px 12px rgba(148, 64, 255, 0.2);
-
-        &:disabled {
-          opacity: 0.5;
-          cursor: not-allowed;
-        }
-      }
-
-      &.btn-match-history {
-            border: 3px solid var.$primary-color;
-            color: var.$primary-color;
-        }
-
-      &.btn-logout {
-        border: 1px solid red;
-        color: red;
-      }
-
-      &:not(:disabled):hover {
-        transform: scale(1.02);
-      }
+    &:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      box-shadow: none;
     }
+  }
+
+  &.btn-match-history,
+  &.btn-learn,
+  &.btn-language {
+    background: rgba(255, 255, 255, 0.04);
+    border-color: var.$border-color;
+
+    &:hover {
+      background: rgba(255, 255, 255, 0.08);
+      border-color: rgba(255, 255, 255, 0.18);
+    }
+  }
+
+  &.btn-logout {
+    color: #fca5a5;
+    border-color: rgba(239, 68, 68, 0.35);
+    background: rgba(239, 68, 68, 0.08);
+
+    &:hover {
+      background: rgba(239, 68, 68, 0.16);
+    }
+  }
+
+  &:not(:disabled):hover {
+    transform: translateY(-1px);
+  }
 }
 
 .btn-logout-container {
+  width: 100%;
+}
+
+@media (max-width: 900px) {
+  :host {
     width: 100%;
+  }
+
+  .user-details-section {
+    height: auto;
+    border-right: none;
+    border-bottom: 1px solid var.$border-color;
+    padding: 1rem 1.25rem;
+    gap: 1rem;
+  }
+
+  .sidebar-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+
+  .user-card {
+    margin-top: 0;
+  }
+
+  .nav-actions {
+    flex-direction: row;
+    flex-wrap: wrap;
+
+    button {
+      flex: 1;
+      min-width: 130px;
+      width: auto;
+    }
+  }
 }

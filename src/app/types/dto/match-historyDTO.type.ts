@@ -1,9 +1,6 @@
+import { GameResponseDTO } from './game-responseDTO.type';
+
 export type MatchHistoryDTO = {
-    username: string;
-    matchHistory:{
-        id: string;
-        word: string;
-        guesses: string[];
-        playedIn: string;
-    }[];
+  username: string;
+  matchHistory: GameResponseDTO[];
 }

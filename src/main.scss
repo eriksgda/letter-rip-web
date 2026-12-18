@@ -1,9 +1,91 @@
-@import "ngx-toastr/toastr";
-
 * {
     margin: 0;
     padding: 0;
     box-sizing: border-box;
     font-family: "Poppins", sans-serif;
     font-size: 16px;
+}
+
+:root {
+    color-scheme: dark;
+}
+
+html,
+body {
+    min-height: 100%;
+    background-color: #0f1020;
+}
+
+body {
+    color: #f4f5ff;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+}
+
+h1,
+h2,
+h3,
+h4 {
+    font-family: "Outfit", "Poppins", sans-serif;
+    line-height: 1.15;
+}
+
+button,
+input,
+a {
+    font-family: inherit;
+}
+
+button {
+    -webkit-tap-highlight-color: transparent;
+}
+
+::selection {
+    background: rgba(124, 92, 255, 0.45);
+    color: #fff;
+}
+
+::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+}
+
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.14);
+    border-radius: 999px;
+    border: 2px solid transparent;
+    background-clip: content-box;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: rgba(255, 255, 255, 0.24);
+    border: 2px solid transparent;
+    background-clip: content-box;
+}
+
+.toast-container .ngx-toastr {
+    border-radius: 12px;
+    padding: 14px 16px;
+    font-size: 0.88rem;
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.toast-container .ngx-toastr.toast-success {
+    background-color: #166534;
+    background-image: none;
+}
+
+.toast-container .ngx-toastr.toast-error {
+    background-color: #991b1b;
+    background-image: none;
+}
+
+.toast-container .ngx-toastr.toast-warning {
+    background-color: #854d0e;
+    background-image: none;
 }

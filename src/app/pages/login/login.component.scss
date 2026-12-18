@@ -1,26 +1,20 @@
 @use "../../../styles/variables.scss" as var;
 
-.login-form{
+.login-form {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  justify-content: flex-start;
-
-  height: 100%;
-  width: 20vw;
-
-  gap: 5rem;
-  padding-top: 5rem;
+  gap: 1.05rem;
+  width: 100%;
 }
 
-.icon {
-  padding: 0 12px;
-  background-color: var.$primary-color;
-  border-radius: 0 8px 8px 0;
-
-  line-height: 1;
-
+.field {
   display: flex;
-  align-items: center;
-  justify-content: center;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.field-error {
+  color: #fca5a5;
+  font-size: 0.78rem;
+  padding-left: 0.15rem;
 }

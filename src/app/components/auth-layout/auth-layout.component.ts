@@ -1,7 +1,8 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { ModalType } from '../../types/enums/modal-type.enum';
-import {ModalComponent} from '../modal/modal.component';
-import {LucideAngularModule} from 'lucide-angular';
+import { ModalComponent } from '../modal/modal.component';
+import { LucideAngularModule } from 'lucide-angular';
+import { I18nService } from '../../services/i18n.service';
 
 @Component({
   selector: 'app-auth-layout',
@@ -14,12 +15,15 @@ import {LucideAngularModule} from 'lucide-angular';
 })
 export class AuthLayoutComponent {
   @Input() mainTitle: string = "";
+  @Input() subtitle: string = "";
   @Input() primaryBtnText: string = "";
   @Input() secondaryBtnText: string = "";
   @Input() disablePrimaryBtn: boolean = true;
 
   @Output("submit") onSubmit = new EventEmitter();
   @Output("navigate") onNavigate = new EventEmitter();
+
+  constructor(public i18n: I18nService) { }
 
   submit() {
     this.onSubmit.emit();
@@ -34,7 +38,7 @@ export class AuthLayoutComponent {
 
   toggleModal(type: ModalType) {
     this.type = type;
-    this.isModalOpen = !this.isModalOpen;
+    this.isModalOpen = type !== ModalType.CLOSE;
   }
 
   protected readonly ModalType = ModalType;

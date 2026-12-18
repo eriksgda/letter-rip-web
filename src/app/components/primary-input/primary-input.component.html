@@ -1,15 +1,28 @@
 <div class="input-wrapper">
     <label [for]="inputName">{{ label }}</label>
     <div class="input-content">
+        <span class="input-icon">
+            <ng-content></ng-content>
+        </span>
         <input
             [id]="inputName"
             [name]="inputName"
-            [type]="type"
+            [type]="inputType"
             [autocomplete]="autoComplete"
             [placeholder]="placeholder"
             [value]="value"
             (input)="onInput($event)"
+            (blur)="onBlur()"
         >
-        <ng-content></ng-content>
+        @if (type === "password") {
+            <button
+                type="button"
+                class="toggle-visibility"
+                (click)="togglePasswordVisibility()"
+                [attr.aria-label]="i18n.t(showPassword ? 'common.hidePassword' : 'common.showPassword')"
+            >
+                <lucide-icon [name]="showPassword ? 'eye-off' : 'eye'" [size]="18"></lucide-icon>
+            </button>
+        }
     </div>
 </div>

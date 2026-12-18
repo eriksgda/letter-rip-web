@@ -1,21 +1,27 @@
-import {Component, EventEmitter, Input, OnInit, Output} from '@angular/core';
+import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { LucideAngularModule } from 'lucide-angular';
 import { AuthService } from '../../services/auth.service';
+import { I18nService } from '../../services/i18n.service';
 
 @Component({
   selector: 'app-user-asidebar',
-  imports: [],
+  imports: [LucideAngularModule],
   templateUrl: './user-asidebar.component.html',
   styleUrl: './user-asidebar.component.scss'
 })
-export class UserAsidebarComponent implements OnInit{
+export class UserAsidebarComponent implements OnInit {
   @Output() newGameEvent = new EventEmitter<void>();
   @Output() newHistoryEvent = new EventEmitter<void>();
+  @Output() learnEvent = new EventEmitter<void>();
 
   @Input() isGameStarted: boolean = false;
 
-  username: string = "LETTERRIP";
+  username: string = "PLAYER";
 
-  constructor(private authService: AuthService) {
+  constructor(
+    private authService: AuthService,
+    public i18n: I18nService
+  ) {
   }
 
   ngOnInit(): void {
@@ -26,12 +32,20 @@ export class UserAsidebarComponent implements OnInit{
     this.username = aux;
   }
 
+  get initial(): string {
+    return this.username.charAt(0).toUpperCase();
+  }
+
   startGame(): void {
     this.newGameEvent.emit();
   }
 
   viewMatchHistory(): void {
     this.newHistoryEvent.emit();
+  }
+
+  openLearn(): void {
+    this.learnEvent.emit();
   }
 
   logout(): void {

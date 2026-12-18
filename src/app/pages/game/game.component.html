@@ -2,23 +2,138 @@
   <app-user-asidebar
     (newGameEvent)="startGame()"
     (newHistoryEvent)="getMatchHistory()"
+    (learnEvent)="openLearnModal()"
     [isGameStarted]="this.newGameButtonFLag"
   >
   </app-user-asidebar>
 
   <section class="main-section">
-    @switch (this.contentFlag) {
-      @case(ContentFlag.GAME) {
-        <app-guesses
-          (gameFinished)="onGameFinished()"
-        ></app-guesses>
+    <header class="game-header">
+      <div>
+        <p class="eyebrow">Letter Rip</p>
+        <h2>
+          @switch (this.contentFlag) {
+            @case (ContentFlag.GAME) { {{ i18n.t('game.newGame') }} }
+            @case (ContentFlag.HISTORY) { {{ i18n.t('game.matchHistory') }} }
+            @default { {{ i18n.t('game.welcome') }} }
+          }
+        </h2>
+      </div>
+      <span class="header-note">
+        <lucide-icon name="sparkles" [size]="16"></lucide-icon>
+        {{ i18n.t('game.headerNote') }}
+      </span>
+    </header>
+
+    <div class="content-area">
+      @switch (this.contentFlag) {
+        @case (ContentFlag.GAME) {
+          @for (session of [gameSession]; track session) {
+            <app-guesses (gameFinished)="onGameFinished()"></app-guesses>
+          }
+        }
+        @case (ContentFlag.HISTORY) {
+          @if (isHistoryLoading) {
+            <div class="state-card">
+              <div class="spinner"></div>
+              <p>{{ i18n.t('game.loadingHistory') }}</p>
+            </div>
+          } @else if (historyError) {
+            <div class="state-card">
+              <div class="state-icon"><lucide-icon name="info" [size]="26"></lucide-icon></div>
+              <h3>{{ i18n.t('game.historyErrorTitle') }}</h3>
+              <p>{{ i18n.t('game.historyErrorBody') }}</p>
+              <button class="btn-primary" type="button" (click)="getMatchHistory()">
+                <lucide-icon name="rotate-ccw" [size]="16"></lucide-icon>
+                {{ i18n.t('game.retry') }}
+              </button>
+            </div>
+          } @else if (historyEntries.length === 0) {
+            <div class="state-card">
+              <div class="state-icon"><lucide-icon name="history" [size]="26"></lucide-icon></div>
+              <h3>{{ i18n.t('game.noGamesTitle') }}</h3>
+              <p>{{ i18n.t('game.noGamesBody') }}</p>
+            </div>
+          } @else {
+            <div class="history-container">
+              <div class="stats-grid">
+                <div class="stat-card">
+                  <span>{{ i18n.t('game.statsGames') }}</span>
+                  <strong>{{ historyEntries.length }}</strong>
+                </div>
+                <div class="stat-card">
+                  <span>{{ i18n.t('game.statsWins') }}</span>
+                  <strong>{{ historyWins }}</strong>
+                </div>
+                <div class="stat-card">
+                  <span>{{ i18n.t('game.statsLosses') }}</span>
+                  <strong>{{ historyLosses }}</strong>
+                </div>
+                <div class="stat-card">
+                  <span>{{ i18n.t('game.statsWinRate') }}</span>
+                  <strong>{{ historyWinRate }}%</strong>
+                </div>
+                <div class="stat-card accent">
+                  <span>{{ i18n.t('game.statsPoints') }}</span>
+                  <strong>{{ historyTotalPoints }}</strong>
+                </div>
+              </div>
+
+              <div class="history-list">
+                @for (entry of historyEntries; track entry.id) {
+                  <article class="history-card">
+                    <div class="history-card-head">
+                      <div class="word-tiles">
+                        @for (letter of entry.word.split(''); track $index) {
+                          <span class="mini-tile">{{ letter }}</span>
+                        }
+                      </div>
+                      <span class="status-badge" [class.win]="entry.status === 'WIN'" [class.loss]="entry.status === 'DEFEAT'">
+                        {{ entry.status === 'WIN' ? i18n.t('game.victory') : i18n.t('game.defeat') }}
+                      </span>
+                    </div>
+                    <div class="history-meta">
+                      <span><lucide-icon name="target" [size]="14"></lucide-icon> {{ entry.tries }} {{ i18n.t('game.tries') }}</span>
+                      <span><lucide-icon name="star" [size]="14"></lucide-icon> {{ entry.points }} pts</span>
+                      <span><lucide-icon name="clock" [size]="14"></lucide-icon> {{ entry.playedIn | date:'dd/MM/yyyy HH:mm' }}</span>
+                    </div>
+                    <div class="history-guesses">
+                      @for (guess of entry.guesses; track $index) {
+                        <span class="guess-chip">{{ guess.toUpperCase() }}</span>
+                      }
+                    </div>
+                  </article>
+                }
+              </div>
+            </div>
+          }
+        }
+        @default {
+          <div class="welcome-card">
+            <div class="welcome-icon">
+              <lucide-icon name="gamepad-2" [size]="30"></lucide-icon>
+            </div>
+            <h2>{{ i18n.t('game.welcomeTitle') }}</h2>
+            <p>
+              {{ i18n.t('game.welcomeBodyBefore') }}
+              <strong>{{ i18n.t('game.newGame') }}</strong>
+              {{ i18n.t('game.welcomeBodyAfter') }}
+            </p>
+            <div class="welcome-tips">
+              <span><i class="dot correct"></i> {{ i18n.t('game.tipCorrect') }}</span>
+              <span><i class="dot present"></i> {{ i18n.t('game.tipPresent') }}</span>
+              <span><i class="dot absent"></i> {{ i18n.t('game.tipAbsent') }}</span>
+            </div>
+          </div>
+        }
       }
-      @case(ContentFlag.HISTORY) {
-        <p>HISTORY</p>
-      }
-      @default {
-        <p>Please click start a new game or click to view your match history.</p>
-      }
-    }
+    </div>
   </section>
+
+  <app-modal
+    [class.open]="isLearnModalOpen"
+    [type]="ModalType.LEARN"
+    (closed)="closeLearnModal()"
+  ></app-modal>
+  <div class="overlay" [class.open]="isLearnModalOpen" (click)="closeLearnModal()"></div>
 </main>

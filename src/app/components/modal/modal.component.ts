@@ -1,7 +1,8 @@
-import {Component, EventEmitter, Input, Output} from '@angular/core';
-import {ModalType} from '../../types/enums/modal-type.enum';
-import {LucideAngularModule} from 'lucide-angular';
-import {GameResponseDTO} from '../../types/dto/game-responseDTO.type';
+import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { ModalType } from '../../types/enums/modal-type.enum';
+import { LucideAngularModule } from 'lucide-angular';
+import { GameResponseDTO } from '../../types/dto/game-responseDTO.type';
+import { I18nService } from '../../services/i18n.service';
 
 @Component({
   selector: 'app-modal',
@@ -16,6 +17,8 @@ export class ModalComponent {
   @Output() closed = new EventEmitter();
 
   @Input() possibleContent?: GameResponseDTO;
+
+  constructor(public i18n: I18nService) { }
 
   onClose() {
     this.closed.emit();

@@ -1,12 +1,15 @@
-import {Component, EventEmitter, HostListener, Output} from '@angular/core';
-import {GameService} from '../../services/game/game.service';
-import {KeyActionService} from '../../services/game/key-action.service';
-import {KeyAction} from '../../types/enums/key-action.enum';
-import {LetterState} from '../../types/enums/letter-state.enum';
-import {GameResultDTO} from '../../types/dto/game-resultDTO.type';
-import {ModalType} from '../../types/enums/modal-type.enum';
-import {GameResponseDTO} from '../../types/dto/game-responseDTO.type';
-import {ModalComponent} from '../modal/modal.component';
+import { Component, EventEmitter, HostListener, Output } from '@angular/core';
+import { ToastrService } from 'ngx-toastr';
+import { GameService } from '../../services/game/game.service';
+import { KeyActionService } from '../../services/game/key-action.service';
+import { KeyAction } from '../../types/enums/key-action.enum';
+import { LetterState } from '../../types/enums/letter-state.enum';
+import { GameResultDTO, GameStatus } from '../../types/dto/game-resultDTO.type';
+import { ModalType } from '../../types/enums/modal-type.enum';
+import { GameResponseDTO } from '../../types/dto/game-responseDTO.type';
+import { ModalComponent } from '../modal/modal.component';
+import { LucideAngularModule } from 'lucide-angular';
+import { I18nService } from '../../services/i18n.service';
 
 interface Guess {
   letters: Letter[];
@@ -20,34 +23,81 @@ interface Letter {
 @Component({
   selector: 'app-guesses',
   imports: [
-    ModalComponent
+    ModalComponent,
+    LucideAngularModule
   ],
   templateUrl: './guesses.component.html',
   styleUrl: './guesses.component.scss'
 })
 export class GuessesComponent {
   @Output() gameFinished = new EventEmitter<void>();
+
   public possibleContent?: GameResponseDTO;
   private isGameFinished: boolean = false;
 
   readonly guesses: Guess[] = [];
+  readonly keyboardRows: string[][] = [
+    ['Q', 'W', 'E', 'R', 'T', 'Y', 'U', 'I', 'O', 'P'],
+    ['A', 'S', 'D', 'F', 'G', 'H', 'J', 'K', 'L'],
+    ['Z', 'X', 'C', 'V', 'B', 'N', 'M']
+  ];
+
+  isLoading: boolean = false;
+  loadError: boolean = false;
 
   private word: string = "";
   private currentLetterIndex = 0;
   private currentLineIndex = 0;
 
+  constructor(
+    private keyActionService: KeyActionService,
+    private gameService: GameService,
+    private toastrService: ToastrService,
+    public i18n: I18nService
+  ) {
+    this.startNewGame();
+  }
 
-  constructor(private keyActionService: KeyActionService, private gameService: GameService) {
+  get wordLength(): number {
+    return this.word.length;
+  }
+
+  get attemptsTotal(): number {
+    return this.guesses.length;
+  }
+
+  get currentAttempt(): number {
+    return Math.min(this.currentLineIndex + 1, this.guesses.length);
+  }
+
+  get tileSize(): string {
+    const size = Math.max(2.1, Math.min(3.7, 30 / Math.max(this.wordLength, 5)));
+    return `${size.toFixed(2)}rem`;
+  }
+
+  isActiveRow(rowIndex: number): boolean {
+    return !this.isGameFinished && rowIndex === this.currentLineIndex;
+  }
+
+  isCursor(rowIndex: number, letterIndex: number): boolean {
+    return !this.isGameFinished
+      && rowIndex === this.currentLineIndex
+      && letterIndex === this.currentLetterIndex;
+  }
+
+  startNewGame(): void {
+    this.isLoading = true;
+    this.loadError = false;
+
     this.gameService.startGame().subscribe({
       next: (data) => {
         this.word = data.word;
         this.resetGameState();
+        this.isLoading = false;
       },
       error: () => {
-        console.error("Error starting game.");
-      },
-      complete: () => {
-        console.log("Game started.");
+        this.isLoading = false;
+        this.loadError = true;
       }
     });
   }
@@ -62,14 +112,16 @@ export class GuessesComponent {
     for (let i = 0; i < this.word.length; i++) {
       const letters: Letter[] = [];
       for (let j = 0; j < this.word.length; j++) {
-        letters.push({char: "", state: LetterState.PENDING});
+        letters.push({ char: "", state: LetterState.PENDING });
       }
-      this.guesses.push({letters: letters});
+      this.guesses.push({ letters: letters });
     }
   }
 
   @HostListener('window:keydown', ['$event'])
   handleKeyboardEvent(event: KeyboardEvent) {
+    if (event.ctrlKey || event.metaKey || event.altKey) return;
+
     const key = event.key;
     const action = this.keyActionService.getKeyAction(key);
 
@@ -80,8 +132,7 @@ export class GuessesComponent {
   }
 
   private handleKeyAction(type: KeyAction, key: string) {
-    console.log("type: " + type + ", key: " + key);
-    if (this.isGameFinished) return;
+    if (this.isGameFinished || this.isLoading || this.loadError) return;
 
     switch (type) {
       case KeyAction.SPACE:
@@ -90,22 +141,22 @@ export class GuessesComponent {
         }
         break;
       case KeyAction.BACKSPACE:
-         if (this.currentLetterIndex > 0) {
-           this.currentLetterIndex--;
-           this.guesses[this.currentLineIndex].letters[this.currentLetterIndex].char = "";
-         }
+        if (this.currentLetterIndex > 0) {
+          this.currentLetterIndex--;
+          this.guesses[this.currentLineIndex].letters[this.currentLetterIndex].char = "";
+        }
         break;
       case KeyAction.ENTER:
         const guessToSubmit = this.guesses[this.currentLineIndex];
         const isComplete = guessToSubmit.letters.every(letter => letter.char !== "");
 
         if (!isComplete) {
-          return; // error message
+          this.toastrService.warning(this.i18n.t('guesses.completeWord'));
+          return;
         }
 
         this.validateGuess(guessToSubmit);
 
-        // win
         if (guessToSubmit.letters.every(letter => letter.state === LetterState.CORRECT)) {
           this.isGameFinished = true;
           this.submitGameResults(ModalType.WIN);
@@ -115,7 +166,6 @@ export class GuessesComponent {
         this.currentLineIndex++;
         this.currentLetterIndex = 0;
 
-        // defeat
         if (this.currentLineIndex >= this.guesses.length) {
           this.isGameFinished = true;
           this.submitGameResults(ModalType.DEFEAT);
@@ -138,7 +188,7 @@ export class GuessesComponent {
         const currentGuess = this.guesses[this.currentLineIndex];
         if (this.currentLetterIndex >= currentGuess.letters.length) return;
 
-        currentGuess.letters[this.currentLetterIndex].char = key;
+        currentGuess.letters[this.currentLetterIndex].char = key.toLowerCase();
         this.currentLetterIndex++;
         break;
       default:
@@ -171,39 +221,76 @@ export class GuessesComponent {
 
   private submitGameResults(result: ModalType) {
     const now = new Date();
+    const status: GameStatus = result === ModalType.WIN ? 'WIN' : 'DEFEAT';
+    const tries = result === ModalType.WIN ? this.currentLineIndex + 1 : this.guesses.length;
 
-    const validGuesses: string[] = this.guesses.slice(0, this.currentLineIndex + 1)
+    const validGuesses: string[] = this.guesses.slice(0, tries)
       .map(guess => guess.letters.map(letter => letter.char).join(""));
 
     const payload: GameResultDTO = {
       word: this.word,
+      status,
+      tries,
       guesses: validGuesses,
       playedIn: now.toISOString()
-    }
+    };
 
     this.gameService.postResult(payload).subscribe({
       next: (response: GameResponseDTO) => {
-        console.log("Game result submitted.");
         this.possibleContent = response;
-
-        this.toggleModal(result);
+        this.openModal(result);
       },
       error: () => {
-        console.error("Error submitting game result.");
+        this.toastrService.error(this.i18n.t('guesses.submitError'));
       }
     });
+  }
+
+  getKeyState(letter: string): LetterState | null {
+    let state: LetterState | null = null;
+
+    for (const guess of this.guesses) {
+      for (const item of guess.letters) {
+        if (item.state === LetterState.PENDING || item.char.toUpperCase() !== letter) {
+          continue;
+        }
+        if (item.state === LetterState.CORRECT) {
+          return LetterState.CORRECT;
+        }
+        if (item.state === LetterState.PARTIAL_CORRECT) {
+          state = LetterState.PARTIAL_CORRECT;
+        } else if (state === null) {
+          state = LetterState.WRONG;
+        }
+      }
+    }
+
+    return state;
+  }
+
+  onLetterClick(letter: string): void {
+    this.handleKeyAction(KeyAction.LETTER, letter.toLowerCase());
+  }
+
+  onBackspaceClick(): void {
+    this.handleKeyAction(KeyAction.BACKSPACE, KeyAction.BACKSPACE);
+  }
+
+  onEnterClick(): void {
+    this.handleKeyAction(KeyAction.ENTER, KeyAction.ENTER);
   }
 
   isModalOpen: boolean = false;
   type: ModalType = ModalType.CLOSE;
 
-  toggleModal(type: ModalType) {
+  openModal(type: ModalType) {
     this.type = type;
-    this.isModalOpen = !this.isModalOpen;
+    this.isModalOpen = true;
+  }
 
-    if (type === ModalType.CLOSE) {
-      this.gameFinished.emit();
-    }
+  closeModal() {
+    this.isModalOpen = false;
+    this.gameFinished.emit();
   }
 
   protected readonly ModalType = ModalType;

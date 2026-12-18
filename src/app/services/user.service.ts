@@ -1,6 +1,5 @@
-import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-import { AuthService } from './auth.service';
 import { Observable } from 'rxjs';
 import { MatchHistoryDTO } from '../types/dto/match-historyDTO.type';
 
@@ -11,20 +10,9 @@ export class UserService {
 
   private apiUrl: string = "http://localhost:8080/user/account";
 
-  constructor(private httpClient: HttpClient, private authService: AuthService) { }
+  constructor(private httpClient: HttpClient) { }
 
-  getUserMatchHistory(): Observable<MatchHistoryDTO>{
-    const token: string | null = this.authService.getToken();
-
-    if (!token) {
-      console.error("Need authentication to continue.");
-      return new Observable(observer => observer.error("No authentication token."));;
-    }
-
-    const headers = new HttpHeaders({
-      "Authorization": `Bearer ${token}`
-    });
-
-    return this.httpClient.get<MatchHistoryDTO>(`${this.apiUrl}/history`, {headers: headers});
+  getUserMatchHistory(): Observable<MatchHistoryDTO> {
+    return this.httpClient.get<MatchHistoryDTO>(`${this.apiUrl}/history`);
   }
 }

@@ -1,67 +1,131 @@
 <div class="close-btn-wrapper">
-  <button (click)="onClose()">
-    <lucide-icon name="x" size=32></lucide-icon>
+  <button type="button" (click)="onClose()" [attr.aria-label]="i18n.t('modal.closeAria')">
+    <lucide-icon name="x" [size]="24"></lucide-icon>
   </button>
 </div>
 <div class="content-container">
   <div class="content-wrapper">
-    @switch (type){
-      @case (ModalType.LEARN){
-        <h2>Como Jogar?</h2>
+    @switch (type) {
+      @case (ModalType.LEARN) {
+        <span class="modal-eyebrow">{{ i18n.t('modal.learn.eyebrow') }}</span>
+        <h2>{{ i18n.t('modal.learn.title') }}</h2>
         <p>
-          Uma palavra aleatória será escolhida no início de cada partida, e seu objetivo será adivinhá-la antes que seus palpites acabem.
-          Mas quantos palpites terei? Cinco? Seis?
-          <strong>NÃO!</strong> A quantidade de tentativas dependerá do tamanho da palavra secreta....Como assim?
+          {{ i18n.t('modal.learn.introBefore') }}
+          <strong>{{ i18n.t('modal.learn.introStrong') }}</strong>.
         </p>
-        <p>
-          Por exemplo:
-          <span><strong>gato</strong></span> → 4 letras = 4 tentativas; ou <span><strong>caleidoscópio</strong></span> → 13 letras = 13 tentativas;
-        </p>
-        <h3>Regras importantes:</h3>
-        <p>
-          - Palpite <strong>APENAS</strong> palavras da língua portuguesa (pt-BR).
-          <br>- Verbos e suas conjugações são permitidos (e recomendados para palpites, rs).
-          <br>Por exemplo: <em>miar</em>, <em>miava</em>, <em>miávamos</em>...
-          <br>- As palavras aleatórias não terão acentos ou caracteres especiais. Por isso, <strong>não use acentos</strong> (`, ´, ~, ^) e substitua letras como "Ç" por "C".
-          <br>Por exemplo: <em>ação</em> → <strong>acao</strong>, <em>caleidoscópio</em> → <strong>caleidoscopio</strong> ...
-        </p>
-        <h3>Dica de Cores:</h3>
-        <div class="colors-wrapper">
-          <img src="assets/palpite-placeholder.jpg" alt=""/>
-          <p>
-            <br>🟩 Letra correta na posição correta
-            <br>🟨 Letra presente na palavra, mas em posição diferente
-            <br>⬜ Letra que não está na palavra
-          </p>
+        <div class="info-card">
+          <p>{{ i18n.t('modal.learn.example') }}</p>
+        </div>
+        <h3>{{ i18n.t('modal.learn.rulesTitle') }}</h3>
+        <ul class="rules-list">
+          <li>{{ i18n.t('modal.learn.rule1') }}</li>
+          <li>{{ i18n.t('modal.learn.rule2') }}</li>
+          <li>{{ i18n.t('modal.learn.rule3') }}</li>
+        </ul>
+        <h3>{{ i18n.t('modal.learn.colorsTitle') }}</h3>
+        <div class="legend">
+          <div class="legend-item">
+            <div class="demo-tiles">
+              <span class="demo-tile correct">C</span>
+              <span class="demo-tile">A</span>
+              <span class="demo-tile">S</span>
+              <span class="demo-tile">A</span>
+            </div>
+            <span>{{ i18n.t('modal.learn.legendCorrect') }}</span>
+          </div>
+          <div class="legend-item">
+            <div class="demo-tiles">
+              <span class="demo-tile">C</span>
+              <span class="demo-tile present">A</span>
+              <span class="demo-tile">S</span>
+              <span class="demo-tile">A</span>
+            </div>
+            <span>{{ i18n.t('modal.learn.legendPresent') }}</span>
+          </div>
+          <div class="legend-item">
+            <div class="demo-tiles">
+              <span class="demo-tile">C</span>
+              <span class="demo-tile">A</span>
+              <span class="demo-tile absent">S</span>
+              <span class="demo-tile">A</span>
+            </div>
+            <span>{{ i18n.t('modal.learn.legendAbsent') }}</span>
+          </div>
         </div>
       }
-      @case (ModalType.LANGUAGE){
-        <p>
-          TESTE DE LANGUAGE
-        </p>
+      @case (ModalType.LANGUAGE) {
+        <span class="modal-eyebrow">{{ i18n.t('modal.language.eyebrow') }}</span>
+        <h2>{{ i18n.t('modal.language.title') }}</h2>
+        <p>{{ i18n.t('modal.language.body') }}</p>
+        <div class="language-options">
+          <button type="button" [class.active]="i18n.language() === 'en'" (click)="i18n.setLanguage('en')">
+            {{ i18n.t('modal.language.english') }}
+          </button>
+          <button type="button" [class.active]="i18n.language() === 'pt'" (click)="i18n.setLanguage('pt')">
+            {{ i18n.t('modal.language.portuguese') }}
+          </button>
+        </div>
       }
-      @case (ModalType.CONTACTS){
-        <p>
-          TESTE DE CONTACTS
-        </p>
+      @case (ModalType.CONTACTS) {
+        <span class="modal-eyebrow">{{ i18n.t('modal.contact.eyebrow') }}</span>
+        <h2>{{ i18n.t('modal.contact.title') }}</h2>
+        <p>{{ i18n.t('modal.contact.body') }}</p>
+        <div class="contact-links">
+          <a href="https://github.com/eriksgda/letter-rip-api" target="_blank" rel="noopener">
+            <lucide-icon name="book-open" [size]="16"></lucide-icon>
+            letter-rip-api
+          </a>
+          <a href="https://github.com/eriksgda/letter-rip-web" target="_blank" rel="noopener">
+            <lucide-icon name="book-open" [size]="16"></lucide-icon>
+            letter-rip-web
+          </a>
+        </div>
       }
       @case (ModalType.WIN) {
-        <p>
-          TESTE DE WIN
-        </p>
-        <p>{{ this.possibleContent?.id }}</p>
-        <p>{{ this.possibleContent?.guesses }}</p>
-        <p>{{ this.possibleContent?.word }}</p>
-        <p>{{ this.possibleContent?.playedIn }}</p>
+        <span class="modal-eyebrow success">{{ i18n.t('modal.win.eyebrow') }}</span>
+        <h2>{{ i18n.t('modal.win.title') }}</h2>
+        @if (possibleContent) {
+          <p>{{ i18n.t('modal.win.body') }}</p>
+          <div class="result-word">
+            @for (letter of possibleContent.word.split(''); track $index) {
+              <span class="result-tile">{{ letter }}</span>
+            }
+          </div>
+          <div class="result-stats">
+            <div>
+              <span>{{ i18n.t('modal.win.points') }}</span>
+              <strong>{{ possibleContent.points }}</strong>
+            </div>
+            <div>
+              <span>{{ i18n.t('modal.win.tries') }}</span>
+              <strong>{{ possibleContent.tries }}</strong>
+            </div>
+          </div>
+        }
+        <button class="modal-action" type="button" (click)="onClose()">{{ i18n.t('modal.closeButton') }}</button>
       }
       @case (ModalType.DEFEAT) {
-        <p>
-          TESTE DE DEFEAT
-        </p>
-        <p>{{ this.possibleContent?.id }}</p>
-        <p>{{ this.possibleContent?.guesses }}</p>
-        <p>{{ this.possibleContent?.word }}</p>
-        <p>{{ this.possibleContent?.playedIn }}</p>
+        <span class="modal-eyebrow danger">{{ i18n.t('modal.defeat.eyebrow') }}</span>
+        <h2>{{ i18n.t('modal.defeat.title') }}</h2>
+        @if (possibleContent) {
+          <p>{{ i18n.t('modal.defeat.body') }}</p>
+          <div class="result-word">
+            @for (letter of possibleContent.word.split(''); track $index) {
+              <span class="result-tile">{{ letter }}</span>
+            }
+          </div>
+          <div class="result-stats">
+            <div>
+              <span>{{ i18n.t('modal.win.tries') }}</span>
+              <strong>{{ possibleContent.tries }}</strong>
+            </div>
+            <div>
+              <span>{{ i18n.t('modal.defeat.guesses') }}</span>
+              <strong>{{ possibleContent.guesses.length }}</strong>
+            </div>
+          </div>
+        }
+        <button class="modal-action" type="button" (click)="onClose()">{{ i18n.t('modal.closeButton') }}</button>
       }
     }
   </div>
