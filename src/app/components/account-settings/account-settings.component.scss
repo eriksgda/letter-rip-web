@@ -1,0 +1,180 @@
+@use "../../../styles/variables.scss" as var;
+
+.settings-container {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  width: min(620px, 100%);
+}
+
+.settings-card {
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+  padding: 1.5rem;
+  border-radius: var.$radius-lg;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var.$border-color;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.25);
+
+  header {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+
+    .eyebrow {
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var.$primary-hover;
+
+      &.danger {
+        color: #fca5a5;
+      }
+    }
+
+    h3 {
+      font-size: 1.35rem;
+      color: var.$text-color;
+    }
+
+    p {
+      font-size: 0.86rem;
+      line-height: 1.55;
+      color: var.$text-muted;
+    }
+  }
+
+  &.danger-card {
+    border-color: rgba(239, 68, 68, 0.25);
+    background: rgba(239, 68, 68, 0.04);
+  }
+}
+
+.settings-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+
+  .field-error {
+    color: #fca5a5;
+    font-size: 0.78rem;
+    padding-left: 0.15rem;
+  }
+
+  .btn-save {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    align-self: flex-start;
+    padding: 0.75rem 1.3rem;
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 0.9rem;
+    color: #fff;
+    background: linear-gradient(135deg, var.$primary-color, var.$primary-hover);
+    box-shadow: 0 10px 24px rgba(124, 92, 255, 0.3);
+    transition: transform 0.18s ease, opacity 0.18s ease;
+
+    &:hover:not(:disabled) {
+      transform: translateY(-1px);
+    }
+
+    &:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+  }
+}
+
+.btn-delete {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  align-self: flex-start;
+  padding: 0.7rem 1.2rem;
+  border-radius: 12px;
+  border: 1px solid rgba(239, 68, 68, 0.4);
+  background: rgba(239, 68, 68, 0.1);
+  color: #fca5a5;
+  font-weight: 600;
+  font-size: 0.88rem;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.18s ease;
+
+  &:hover:not(:disabled) {
+    background: rgba(239, 68, 68, 0.2);
+    transform: translateY(-1px);
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  &.confirm {
+    color: #fff;
+    border-color: transparent;
+    background: linear-gradient(135deg, #ef4444, #dc2626);
+    box-shadow: 0 10px 24px rgba(239, 68, 68, 0.3);
+  }
+}
+
+.confirm-box {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding: 1rem;
+  border-radius: var.$radius-md;
+  background: rgba(239, 68, 68, 0.08);
+  border: 1px solid rgba(239, 68, 68, 0.3);
+
+  strong {
+    color: #fecaca;
+    font-size: 0.95rem;
+  }
+
+  p {
+    color: var.$text-muted;
+    font-size: 0.85rem;
+  }
+
+  .confirm-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin-top: 0.2rem;
+
+    .btn-cancel {
+      padding: 0.65rem 1.1rem;
+      border-radius: 12px;
+      border: 1px solid var.$border-color;
+      background: rgba(255, 255, 255, 0.05);
+      color: var.$text-color;
+      font-weight: 600;
+      font-size: 0.85rem;
+      cursor: pointer;
+
+      &:hover:not(:disabled) {
+        background: rgba(255, 255, 255, 0.1);
+      }
+    }
+
+    .btn-delete {
+      padding: 0.65rem 1.1rem;
+      font-size: 0.85rem;
+    }
+  }
+}

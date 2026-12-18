@@ -3,6 +3,7 @@
     (newGameEvent)="startGame()"
     (newHistoryEvent)="getMatchHistory()"
     (leaderboardEvent)="openLeaderboard()"
+    (settingsEvent)="openSettings()"
     (learnEvent)="openLearnModal()"
     [isGameStarted]="this.newGameButtonFLag"
     [status]="playerStatus"
@@ -18,6 +19,7 @@
             @switch (this.contentFlag) {
               @case (ContentFlag.HISTORY) { {{ i18n.t('game.matchHistory') }} }
               @case (ContentFlag.LEADERBOARD) { {{ i18n.t('game.leaderboard') }} }
+              @case (ContentFlag.SETTINGS) { {{ i18n.t('game.settings') }} }
               @default { {{ i18n.t('game.welcome') }} }
             }
           </h2>
@@ -212,6 +214,9 @@
               </div>
             </div>
           }
+        }
+        @case (ContentFlag.SETTINGS) {
+          <app-account-settings (updated)="onAccountUpdated()"></app-account-settings>
         }
         @default {
           <div class="welcome-card">

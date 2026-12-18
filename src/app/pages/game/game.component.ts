@@ -15,6 +15,7 @@ import { GameService } from '../../services/game/game.service';
 import { PlayerStatusDTO } from '../../types/dto/player-statusDTO.type';
 import { LeaderboardPageDTO } from '../../types/dto/leaderboardDTO.type';
 import { AuthService } from '../../services/auth.service';
+import { AccountSettingsComponent } from '../../components/account-settings/account-settings.component';
 
 interface DistributionEntry {
   tries: number;
@@ -28,6 +29,7 @@ interface DistributionEntry {
     UserAsidebarComponent,
     GuessesComponent,
     ModalComponent,
+    AccountSettingsComponent,
     LucideAngularModule,
     DatePipe
   ],
@@ -128,6 +130,15 @@ export class GameComponent implements OnInit {
     this.newGameButtonFLag = false;
     this.contentFlag = ContentFlag.LEADERBOARD;
     this.loadLeaderboard(0);
+  }
+
+  openSettings() {
+    this.newGameButtonFLag = false;
+    this.contentFlag = ContentFlag.SETTINGS;
+  }
+
+  onAccountUpdated() {
+    this.loadPlayerStatus();
   }
 
   loadLeaderboard(page: number): void {

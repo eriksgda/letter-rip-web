@@ -32,10 +32,12 @@ import {
   Menu,
   Play,
   RotateCcw,
+  Settings,
   ShieldCheck,
   Sparkles,
   Star,
   Target,
+  Trash2,
   Trophy,
   User,
   UserRound,
@@ -58,7 +60,7 @@ export const appConfig: ApplicationConfig = {
     importProvidersFrom(LucideAngularModule.pick({
       ArrowLeft, ArrowRight, BookOpen, Check, CircleHelp, CircleQuestionMark, Clock, CornerDownLeft, Delete,
       Ellipsis, Eye, EyeOff, Flag, Gamepad2, History, Info, Keyboard, Languages, LockKeyhole, LogOut,
-      Mail, Medal, Menu, Play, RotateCcw, ShieldCheck, Sparkles, Star, Target, Trophy, User,
+      Mail, Medal, Menu, Play, RotateCcw, Settings, ShieldCheck, Sparkles, Star, Target, Trash2, Trophy, User,
       UserRound, X
     }))
   ]

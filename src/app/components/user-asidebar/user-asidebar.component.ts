@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { LucideAngularModule } from 'lucide-angular';
 import { AuthService } from '../../services/auth.service';
 import { I18nService } from '../../services/i18n.service';
@@ -10,16 +10,15 @@ import { PlayerStatusDTO } from '../../types/dto/player-statusDTO.type';
   templateUrl: './user-asidebar.component.html',
   styleUrl: './user-asidebar.component.scss'
 })
-export class UserAsidebarComponent implements OnInit {
+export class UserAsidebarComponent {
   @Output() newGameEvent = new EventEmitter<void>();
   @Output() newHistoryEvent = new EventEmitter<void>();
   @Output() leaderboardEvent = new EventEmitter<void>();
+  @Output() settingsEvent = new EventEmitter<void>();
   @Output() learnEvent = new EventEmitter<void>();
 
   @Input() isGameStarted: boolean = false;
   @Input() status?: PlayerStatusDTO;
-
-  username: string = "PLAYER";
 
   constructor(
     private authService: AuthService,
@@ -27,12 +26,8 @@ export class UserAsidebarComponent implements OnInit {
   ) {
   }
 
-  ngOnInit(): void {
-    const aux = this.authService.getUsername();
-
-    if (!aux) return;
-
-    this.username = aux;
+  get username(): string {
+    return this.authService.getUsername() ?? "PLAYER";
   }
 
   get initial(): string {
@@ -49,6 +44,10 @@ export class UserAsidebarComponent implements OnInit {
 
   openLeaderboard(): void {
     this.leaderboardEvent.emit();
+  }
+
+  openSettings(): void {
+    this.settingsEvent.emit();
   }
 
   openLearn(): void {

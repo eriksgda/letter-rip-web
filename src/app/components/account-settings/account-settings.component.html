@@ -1,0 +1,91 @@
+<div class="settings-container">
+  <section class="settings-card">
+    <header>
+      <span class="eyebrow">{{ i18n.t('settings.eyebrow') }}</span>
+      <h3>{{ i18n.t('settings.profileTitle') }}</h3>
+      <p>{{ i18n.t('settings.profileBody') }}</p>
+    </header>
+
+    <form [formGroup]="accountForm" class="settings-form">
+      <div class="field">
+        <app-primary-input
+          formControlName="username"
+          inputName="settings-username"
+          type="text"
+          autoComplete="username"
+          [label]="i18n.t('settings.usernameLabel')"
+          [placeholder]="i18n.t('settings.usernamePlaceholder')"
+        >
+          <lucide-icon name="user" [size]="18"></lucide-icon>
+        </app-primary-input>
+        @if (accountForm.get('username')?.touched && accountForm.get('username')?.invalid) {
+          <p class="field-error">{{ i18n.t('settings.usernameError') }}</p>
+        }
+      </div>
+
+      <div class="field">
+        <app-primary-input
+          formControlName="password"
+          inputName="settings-password"
+          type="password"
+          autoComplete="new-password"
+          [label]="i18n.t('settings.passwordLabel')"
+          [placeholder]="i18n.t('settings.passwordPlaceholder')"
+        >
+          <lucide-icon name="lock-keyhole" [size]="18"></lucide-icon>
+        </app-primary-input>
+        @if (accountForm.get('password')?.touched && accountForm.get('password')?.invalid) {
+          <p class="field-error">{{ i18n.t('settings.passwordError') }}</p>
+        }
+      </div>
+
+      <div class="field">
+        <app-primary-input
+          formControlName="passwordConfirm"
+          inputName="settings-password-confirm"
+          type="password"
+          autoComplete="new-password"
+          [label]="i18n.t('settings.confirmLabel')"
+          [placeholder]="i18n.t('settings.confirmPlaceholder')"
+        >
+          <lucide-icon name="lock-keyhole" [size]="18"></lucide-icon>
+        </app-primary-input>
+        @if (accountForm.hasError('passwordsMismatch') && accountForm.get('passwordConfirm')?.touched) {
+          <p class="field-error">{{ i18n.t('settings.passwordMismatch') }}</p>
+        }
+      </div>
+
+      <button class="btn-save" type="button" (click)="submit()" [disabled]="accountForm.invalid || isSaving">
+        <lucide-icon name="shield-check" [size]="17"></lucide-icon>
+        {{ isSaving ? i18n.t('settings.saving') : i18n.t('settings.save') }}
+      </button>
+    </form>
+  </section>
+
+  <section class="settings-card danger-card">
+    <header>
+      <span class="eyebrow danger">{{ i18n.t('settings.dangerTitle') }}</span>
+      <p>{{ i18n.t('settings.dangerBody') }}</p>
+    </header>
+
+    @if (!confirmDelete) {
+      <button class="btn-delete" type="button" (click)="requestDelete()">
+        <lucide-icon name="trash-2" [size]="17"></lucide-icon>
+        {{ i18n.t('settings.delete') }}
+      </button>
+    } @else {
+      <div class="confirm-box">
+        <strong>{{ i18n.t('settings.deleteConfirmTitle') }}</strong>
+        <p>{{ i18n.t('settings.deleteConfirmBody') }}</p>
+        <div class="confirm-actions">
+          <button class="btn-cancel" type="button" (click)="cancelDelete()" [disabled]="isDeleting">
+            {{ i18n.t('settings.cancel') }}
+          </button>
+          <button class="btn-delete confirm" type="button" (click)="deleteAccount()" [disabled]="isDeleting">
+            {{ isDeleting ? i18n.t('settings.deleting') : i18n.t('settings.deleteConfirm') }}
+          </button>
+        </div>
+      </div>
+    }
+  </section>
+</div>

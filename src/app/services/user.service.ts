@@ -4,6 +4,7 @@ import { Observable } from 'rxjs';
 import { MatchHistoryDTO } from '../types/dto/match-historyDTO.type';
 import { PlayerStatusDTO } from '../types/dto/player-statusDTO.type';
 import { LeaderboardPageDTO } from '../types/dto/leaderboardDTO.type';
+import { DeleteAccountResponseDTO, UpdateAccountResponseDTO } from '../types/dto/accountDTO.type';
 
 @Injectable({
   providedIn: 'root'
@@ -30,5 +31,16 @@ export class UserService {
         size: size.toString()
       }
     });
+  }
+
+  updateAccount(newUsername: string, newPassword: string): Observable<UpdateAccountResponseDTO> {
+    return this.httpClient.patch<UpdateAccountResponseDTO>(`${this.apiUrl}/update`, {
+      newUsername,
+      newPassword
+    });
+  }
+
+  deleteAccount(): Observable<DeleteAccountResponseDTO> {
+    return this.httpClient.delete<DeleteAccountResponseDTO>(`${this.apiUrl}/delete`);
   }
 }
