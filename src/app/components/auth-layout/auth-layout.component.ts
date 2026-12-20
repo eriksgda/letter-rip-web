@@ -3,6 +3,7 @@ import { ModalType } from '../../types/enums/modal-type.enum';
 import { ModalComponent } from '../modal/modal.component';
 import { LucideAngularModule } from 'lucide-angular';
 import { I18nService } from '../../services/i18n.service';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-auth-layout',
@@ -23,7 +24,7 @@ export class AuthLayoutComponent {
   @Output("submit") onSubmit = new EventEmitter();
   @Output("navigate") onNavigate = new EventEmitter();
 
-  constructor(public i18n: I18nService) { }
+  constructor(public i18n: I18nService, private router: Router) { }
 
   submit() {
     this.onSubmit.emit();
@@ -31,6 +32,10 @@ export class AuthLayoutComponent {
 
   navigate() {
     this.onNavigate.emit();
+  }
+
+  playAsGuest() {
+    this.router.navigate(['/game']);
   }
 
   isModalOpen: boolean = false;

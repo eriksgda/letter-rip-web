@@ -95,6 +95,10 @@
         <button class="btn-secondary" type="button" (click)="navigate()">
           {{ secondaryBtnText }}
         </button>
+        <button class="btn-guest" type="button" (click)="playAsGuest()">
+          <lucide-icon name="play" [size]="15"></lucide-icon>
+          {{ i18n.t('auth.playAsGuest') }}
+        </button>
       </div>
     </section>
   </div>

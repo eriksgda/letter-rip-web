@@ -110,7 +110,6 @@ main {
   }
 }
 
-.welcome-card,
 .state-card {
   display: flex;
   flex-direction: column;
@@ -145,41 +144,7 @@ main {
 }
 
 .state-icon,
-.welcome-icon {
-  display: grid;
-  place-items: center;
-  width: 54px;
-  height: 54px;
-  border-radius: 16px;
-  color: #d9d0ff;
-  background: rgba(124, 92, 255, 0.14);
-  border: 1px solid rgba(124, 92, 255, 0.3);
-}
-
-.welcome-tips {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 0.55rem 0.9rem;
-  margin-top: 0.35rem;
-  font-size: 0.76rem;
-  color: var.$text-muted;
-
-  .dot {
-    display: inline-block;
-    width: 9px;
-    height: 9px;
-    border-radius: 3px;
-    margin-right: 0.3rem;
-
-    &.correct { background: var.$success-color; }
-    &.present { background: var.$warning-color; }
-    &.absent { background: rgba(255, 255, 255, 0.2); }
-  }
-}
-
-.btn-primary,
-.btn-retry {
+.btn-primary {
   display: inline-flex;
   align-items: center;
   gap: 0.45rem;
@@ -578,12 +543,37 @@ main {
   border-radius: 14px;
   background: rgba(255, 255, 255, 0.025);
   border: 1px solid var.$border-color;
-  transition: border-color 0.2s ease, background 0.2s ease;
+  cursor: pointer;
+  outline: none;
+  transition: border-color 0.2s ease, background 0.2s ease, transform 0.2s ease;
 
-  &:hover {
+  &:hover,
+  &:focus-visible {
     background: rgba(255, 255, 255, 0.04);
-    border-color: var.$border-strong;
+    border-color: rgba(124, 92, 255, 0.42);
+    transform: translateY(-1px);
   }
+
+  &:focus-visible {
+    box-shadow: 0 0 0 3px rgba(124, 92, 255, 0.18);
+  }
+}
+
+.history-card-side {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  flex-wrap: wrap;
+}
+
+.history-detail-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: 0.68rem;
+  font-weight: 600;
+  color: #c7b8ff;
+  white-space: nowrap;
 }
 
 .history-card-head {
@@ -765,8 +755,7 @@ main {
 @media (prefers-reduced-motion: reduce) {
   .spinner,
   .distribution-fill,
-  .btn-primary,
-  .btn-retry {
+  .btn-primary {
     animation: none !important;
     transition: none !important;
   }

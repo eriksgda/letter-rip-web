@@ -114,6 +114,12 @@
     background: rgba(45, 212, 191, 0.1);
     border-color: rgba(45, 212, 191, 0.3);
   }
+
+  &.guest {
+    color: #fde68a;
+    background: rgba(234, 179, 8, 0.1);
+    border-color: rgba(234, 179, 8, 0.3);
+  }
 }
 
 .give-up-btn {

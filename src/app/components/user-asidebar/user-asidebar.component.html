@@ -1,4 +1,4 @@
-<section class="user-details-section" [class.in-game]="isGameStarted">
+<section class="user-details-section" [class.in-game]="isGameStarted" [class.guest-mode]="guestMode">
   <div class="sidebar-top">
     <div class="brand">
       <div class="brand-mark" aria-hidden="true"><span>L</span></div>
@@ -8,14 +8,26 @@
       </div>
     </div>
 
-    <div class="user-card">
-      <div class="avatar">{{ initial }}</div>
-      <div class="user-info">
-        <span class="label">{{ i18n.t('sidebar.signedInAs') }}</span>
-        <strong>{{ username }}</strong>
+    @if (guestMode) {
+      <div class="user-card guest-card">
+        <div class="avatar guest"><lucide-icon name="user-round" [size]="17"></lucide-icon></div>
+        <div class="user-info">
+          <span class="label">{{ i18n.t('sidebar.guestLabel') }}</span>
+          <strong>{{ i18n.t('sidebar.guestName') }}</strong>
+        </div>
       </div>
-    </div>
+      <p class="guest-note">{{ i18n.t('sidebar.guestNote') }}</p>
+    } @else {
+      <div class="user-card">
+        <div class="avatar">{{ initial }}</div>
+        <div class="user-info">
+          <span class="label">{{ i18n.t('sidebar.signedInAs') }}</span>
+          <strong>{{ username }}</strong>
+        </div>
+      </div>
+    }
 
+    @if (!guestMode) {
     <div class="stats-card">
       <div class="stat-item">
         <span>{{ i18n.t('sidebar.points') }}</span>
@@ -41,18 +53,21 @@
         <strong>{{ status?.currentStreak ?? 0 }} {{ i18n.t((status?.currentStreak ?? 0) === 1 ? 'sidebar.day' : 'sidebar.days') }}</strong>
       </div>
     </div>
+    }
   </div>
 
   <nav class="nav-actions" [attr.aria-label]="i18n.t('sidebar.tagline')">
-    <button
-      class="btn-daily"
-      type="button"
-      [class.active]="activeContent === ContentFlag.DAILY"
-      (click)="openDaily()"
-    >
-      <lucide-icon name="calendar-days" [size]="18"></lucide-icon>
-      <span>{{ i18n.t('sidebar.daily') }}</span>
-    </button>
+    @if (!guestMode) {
+      <button
+        class="btn-daily"
+        type="button"
+        [class.active]="activeContent === ContentFlag.DAILY"
+        (click)="openDaily()"
+      >
+        <lucide-icon name="calendar-days" [size]="18"></lucide-icon>
+        <span>{{ i18n.t('sidebar.daily') }}</span>
+      </button>
+    }
     <button
       class="btn-start-game"
       type="button"
@@ -63,42 +78,57 @@
       <lucide-icon name="play" [size]="18"></lucide-icon>
       <span>{{ i18n.t('sidebar.newGame') }}</span>
     </button>
-    <button
-      class="btn-match-history"
-      type="button"
-      [class.active]="activeContent === ContentFlag.HISTORY"
-      (click)="viewMatchHistory()"
-    >
-      <lucide-icon name="history" [size]="18"></lucide-icon>
-      <span>{{ i18n.t('sidebar.matchHistory') }}</span>
-    </button>
-    <button
-      class="btn-leaderboard"
-      type="button"
-      [class.active]="activeContent === ContentFlag.LEADERBOARD"
-      (click)="openLeaderboard()"
-    >
-      <lucide-icon name="trophy" [size]="18"></lucide-icon>
-      <span>{{ i18n.t('sidebar.leaderboard') }}</span>
-    </button>
-    <button
-      class="btn-achievements"
-      type="button"
-      [class.active]="activeContent === ContentFlag.ACHIEVEMENTS"
-      (click)="openAchievements()"
-    >
-      <lucide-icon name="medal" [size]="18"></lucide-icon>
-      <span>{{ i18n.t('sidebar.achievements') }}</span>
-    </button>
-    <button
-      class="btn-settings"
-      type="button"
-      [class.active]="activeContent === ContentFlag.SETTINGS"
-      (click)="openSettings()"
-    >
-      <lucide-icon name="settings" [size]="18"></lucide-icon>
-      <span>{{ i18n.t('sidebar.settings') }}</span>
-    </button>
+    @if (guestMode) {
+      <button class="btn-learn" type="button" (click)="openLearn()">
+        <lucide-icon name="circle-question-mark" [size]="18"></lucide-icon>
+        <span>{{ i18n.t('auth.howToPlay') }}</span>
+      </button>
+      <button class="btn-login" type="button" (click)="openLogin()">
+        <lucide-icon name="log-in" [size]="18"></lucide-icon>
+        <span>{{ i18n.t('sidebar.login') }}</span>
+      </button>
+      <button class="btn-signup" type="button" (click)="openSignup()">
+        <lucide-icon name="user-round" [size]="18"></lucide-icon>
+        <span>{{ i18n.t('sidebar.signup') }}</span>
+      </button>
+    } @else {
+      <button
+        class="btn-match-history"
+        type="button"
+        [class.active]="activeContent === ContentFlag.HISTORY"
+        (click)="viewMatchHistory()"
+      >
+        <lucide-icon name="history" [size]="18"></lucide-icon>
+        <span>{{ i18n.t('sidebar.matchHistory') }}</span>
+      </button>
+      <button
+        class="btn-leaderboard"
+        type="button"
+        [class.active]="activeContent === ContentFlag.LEADERBOARD"
+        (click)="openLeaderboard()"
+      >
+        <lucide-icon name="trophy" [size]="18"></lucide-icon>
+        <span>{{ i18n.t('sidebar.leaderboard') }}</span>
+      </button>
+      <button
+        class="btn-achievements"
+        type="button"
+        [class.active]="activeContent === ContentFlag.ACHIEVEMENTS"
+        (click)="openAchievements()"
+      >
+        <lucide-icon name="medal" [size]="18"></lucide-icon>
+        <span>{{ i18n.t('sidebar.achievements') }}</span>
+      </button>
+      <button
+        class="btn-settings"
+        type="button"
+        [class.active]="activeContent === ContentFlag.SETTINGS"
+        (click)="openSettings()"
+      >
+        <lucide-icon name="settings" [size]="18"></lucide-icon>
+        <span>{{ i18n.t('sidebar.settings') }}</span>
+      </button>
+    }
   </nav>
 
   <div class="sidebar-footer">
@@ -112,9 +142,11 @@
       <lucide-icon name="languages" [size]="17"></lucide-icon>
       <span>{{ i18n.language() === 'pt' ? 'Português' : 'English' }}</span>
     </button>
-    <button class="btn-logout" type="button" (click)="logout()">
-      <lucide-icon name="log-out" [size]="17"></lucide-icon>
-      <span>{{ i18n.t('sidebar.logout') }}</span>
-    </button>
+    @if (!guestMode) {
+      <button class="btn-logout" type="button" (click)="logout()">
+        <lucide-icon name="log-out" [size]="17"></lucide-icon>
+        <span>{{ i18n.t('sidebar.logout') }}</span>
+      </button>
+    }
   </div>
 </section>

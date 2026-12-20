@@ -92,15 +92,20 @@
             }
           </div>
           <div class="result-stats">
-            <div>
-              <span>{{ i18n.t('modal.win.points') }}</span>
-              <strong>{{ possibleContent.points }}</strong>
-            </div>
+            @if (!guestMode) {
+              <div>
+                <span>{{ i18n.t('modal.win.points') }}</span>
+                <strong>{{ possibleContent.points }}</strong>
+              </div>
+            }
             <div>
               <span>{{ i18n.t('modal.win.tries') }}</span>
               <strong>{{ possibleContent.tries }}</strong>
             </div>
           </div>
+          @if (guestMode) {
+            <p class="guest-result-note">{{ i18n.t('modal.result.guestNote') }}</p>
+          }
           @if (possibleContent.bonuses?.length) {
             <div class="bonus-list">
               <span class="bonus-title">
@@ -143,7 +148,14 @@
           <button class="modal-action" type="button" (click)="onPlayAgain()">
             {{ i18n.t(possibleContent?.mode === 'DAILY' ? 'modal.result.backToToday' : 'modal.result.playAgain') }}
           </button>
-          <button class="modal-action secondary" type="button" (click)="onViewHistory()">{{ i18n.t('modal.result.viewHistory') }}</button>
+          @if (!guestMode) {
+            <button class="modal-action secondary" type="button" (click)="onViewHistory()">{{ i18n.t('modal.result.viewHistory') }}</button>
+          } @else {
+            <button class="modal-action secondary" type="button" (click)="goToLogin()">
+              <lucide-icon name="user-round" [size]="16"></lucide-icon>
+              {{ i18n.t('modal.result.guestLogin') }}
+            </button>
+          }
         </div>
       }
       @case (ModalType.DEFEAT) {
@@ -166,6 +178,9 @@
               <strong>{{ possibleContent.guesses.length }}</strong>
             </div>
           </div>
+          @if (guestMode) {
+            <p class="guest-result-note">{{ i18n.t('modal.result.guestNote') }}</p>
+          }
           @if (possibleContent.bonuses?.length) {
             <div class="bonus-list">
               <span class="bonus-title">
@@ -208,8 +223,82 @@
           <button class="modal-action" type="button" (click)="onPlayAgain()">
             {{ i18n.t(possibleContent?.mode === 'DAILY' ? 'modal.result.backToToday' : 'modal.result.playAgain') }}
           </button>
-          <button class="modal-action secondary" type="button" (click)="onViewHistory()">{{ i18n.t('modal.result.viewHistory') }}</button>
+          @if (!guestMode) {
+            <button class="modal-action secondary" type="button" (click)="onViewHistory()">{{ i18n.t('modal.result.viewHistory') }}</button>
+          } @else {
+            <button class="modal-action secondary" type="button" (click)="goToLogin()">
+              <lucide-icon name="user-round" [size]="16"></lucide-icon>
+              {{ i18n.t('modal.result.guestLogin') }}
+            </button>
+          }
         </div>
+      }
+      @case (ModalType.MATCH_DETAIL) {
+        <span class="modal-eyebrow">{{ i18n.t('modal.matchDetail.eyebrow') }}</span>
+        @if (matchDetailLoading) {
+          <h2>{{ i18n.t('modal.matchDetail.loading') }}</h2>
+          <div class="detail-loading"><div class="detail-spinner"></div></div>
+        } @else if (matchDetailError) {
+          <h2>{{ i18n.t('modal.matchDetail.errorTitle') }}</h2>
+          <p>{{ i18n.t('game.historyErrorBody') }}</p>
+          <button class="modal-action" type="button" (click)="onRetryMatchDetail()">
+            <lucide-icon name="rotate-ccw" [size]="16"></lucide-icon>
+            {{ i18n.t('modal.matchDetail.retry') }}
+          </button>
+        } @else if (matchDetail) {
+          <h2
+            class="detail-title"
+            [class.win]="matchDetail.status === 'WIN'"
+            [class.loss]="matchDetail.status === 'DEFEAT'"
+            [class.give-up]="matchDetail.status === 'GIVE_UP'"
+          >
+            @if (matchDetail.status === 'WIN') {
+              {{ i18n.t('game.victory') }}
+            } @else if (matchDetail.status === 'GIVE_UP') {
+              {{ i18n.t('game.gaveUp') }}
+            } @else {
+              {{ i18n.t('game.defeat') }}
+            }
+          </h2>
+          <p class="detail-label">{{ i18n.t('modal.matchDetail.word') }}</p>
+          <div class="detail-word">
+            @for (letter of matchDetail.word.split(''); track $index) {
+              <span class="detail-word-tile">{{ letter }}</span>
+            }
+          </div>
+          <div class="detail-meta">
+            <span><lucide-icon name="target" [size]="14"></lucide-icon> {{ matchDetail.tries }} {{ i18n.t(matchDetail.tries === 1 ? 'game.trySingular' : 'game.tries') }}</span>
+            <span><lucide-icon name="star" [size]="14"></lucide-icon> {{ matchDetail.points }} pts</span>
+            <span><lucide-icon name="clock" [size]="14"></lucide-icon> {{ matchDetail.playedIn | date:'dd/MM/yyyy HH:mm' }}</span>
+            @if (matchDetail.mode === 'DAILY') {
+              <span class="detail-mode-chip">
+                <lucide-icon name="calendar-days" [size]="13"></lucide-icon>
+                {{ i18n.t('game.historyDaily') }}
+              </span>
+            }
+          </div>
+          <h3>{{ i18n.t('modal.matchDetail.guesses') }}</h3>
+          @if (matchDetail.guesses.length === 0) {
+            <p>{{ i18n.t('modal.matchDetail.empty') }}</p>
+          } @else {
+            <div class="detail-guesses">
+              @for (guess of matchDetail.guesses; track $index) {
+                <div class="detail-guess-row">
+                  @for (letter of guess.letters; track $index; let col = $index) {
+                    <span
+                      class="detail-guess-tile"
+                      [class.correct]="letter === 'CORRECT'"
+                      [class.present]="letter === 'PARTIAL_CORRECT'"
+                      [class.absent]="letter === 'WRONG'"
+                    >
+                      {{ guess.guess[col] }}
+                    </span>
+                  }
+                </div>
+              }
+            </div>
+          }
+        }
       }
       @case (ModalType.CONFIRM_GIVE_UP) {
         <span class="modal-eyebrow danger">{{ i18n.t('modal.giveUpConfirm.eyebrow') }}</span>

@@ -41,4 +41,20 @@ export class GameService {
   startDailyChallenge(length: number): Observable<GameSessionDTO> {
     return this.httpClient.post<GameSessionDTO>(`${this.apiUrl}/daily/${length}/start`, {});
   }
+
+  startGuestGame(): Observable<GameSessionDTO> {
+    return this.httpClient.post<GameSessionDTO>(`${this.apiUrl}/guest/start`, {});
+  }
+
+  getGuestSession(sessionId: string): Observable<GameSessionDTO> {
+    return this.httpClient.get<GameSessionDTO>(`${this.apiUrl}/guest/sessions/${sessionId}`);
+  }
+
+  submitGuestGuess(sessionId: string, guess: string): Observable<GuessResultDTO> {
+    return this.httpClient.post<GuessResultDTO>(`${this.apiUrl}/guest/sessions/${sessionId}/guess`, { guess });
+  }
+
+  giveUpGuest(sessionId: string): Observable<GameResponseDTO> {
+    return this.httpClient.post<GameResponseDTO>(`${this.apiUrl}/guest/sessions/${sessionId}/give-up`, {});
+  }
 }

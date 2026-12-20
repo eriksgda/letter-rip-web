@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
 import { Router } from '@angular/router';
+import { GUEST_ACTIVE_SESSION_KEY, partialRowKey } from './game/game-session-storage';
 
 type TokenPayload = {
   username?: string;
@@ -31,6 +32,11 @@ export class AuthService {
   }
 
   setAuthTokens(access_token: string, refresh_token: string): void {
+    const guestSessionId = sessionStorage.getItem(GUEST_ACTIVE_SESSION_KEY);
+    if (guestSessionId) {
+      sessionStorage.removeItem(partialRowKey(guestSessionId));
+      sessionStorage.removeItem(GUEST_ACTIVE_SESSION_KEY);
+    }
     sessionStorage.setItem(this.AUTH_ACCESS_TOKEN_KEY, access_token);
     sessionStorage.setItem(this.AUTH_REFRESH_TOKEN_KEY, refresh_token);
   }

@@ -22,6 +22,12 @@
           {{ i18n.t('guesses.daily') }}
         </span>
       }
+      @if (guestMode) {
+        <span class="toolbar-chip guest">
+          <lucide-icon name="user-round" [size]="15"></lucide-icon>
+          {{ i18n.t('guesses.guest') }}
+        </span>
+      }
       <span class="toolbar-chip">
         <lucide-icon name="target" [size]="15"></lucide-icon>
         {{ wordLength }} {{ i18n.t('guesses.letters') }}
@@ -127,6 +133,7 @@
   [sessionMode]="sessionMode"
   [shareGrid]="shareGrid"
   [dailyChallengeNumber]="challengeNumber"
+  [guestMode]="guestMode"
   [attr.aria-hidden]="isModalOpen ? null : 'true'"
   [attr.inert]="isModalOpen ? null : ''"
   (closed)="onModalClosed()"

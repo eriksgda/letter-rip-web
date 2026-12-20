@@ -9,6 +9,8 @@
     [isGameStarted]="this.newGameButtonFLag"
     [status]="playerStatus"
     [activeContent]="contentFlag"
+    [guestMode]="isGuest"
+    (learnEvent)="openLearnModal()"
   >
   </app-user-asidebar>
 
@@ -54,6 +56,7 @@
             <app-guesses
               [launch]="gameLaunch"
               [challengeNumber]="dailyOverview?.challengeNumber"
+              [guestMode]="isGuest"
               (gameFinished)="onGameFinished()"
               (newGameRequested)="startGame()"
               (historyRequested)="getMatchHistory()"
@@ -127,7 +130,7 @@
                   <div class="distribution-list">
                     @for (item of historyDistribution; track item.tries) {
                       <div class="distribution-row">
-                        <span class="distribution-label">{{ item.tries }} {{ i18n.t('game.tries') }}</span>
+                        <span class="distribution-label">{{ item.tries }} {{ i18n.t(item.tries === 1 ? 'game.trySingular' : 'game.tries') }}</span>
                         <div class="distribution-track">
                           <div class="distribution-fill" [style.width.%]="item.percent"></div>
                         </div>
@@ -140,30 +143,43 @@
 
               <div class="history-list">
                 @for (entry of historyEntries; track entry.id) {
-                  <article class="history-card">
+                  <article
+                    class="history-card"
+                    role="button"
+                    tabindex="0"
+                    (click)="openMatchDetail(entry)"
+                    (keydown.enter)="openMatchDetail(entry)"
+                    (keydown.space)="onHistoryCardKeydown($event, entry)"
+                  >
                     <div class="history-card-head">
                       <div class="word-tiles">
                         @for (letter of entry.word.split(''); track $index) {
                           <span class="mini-tile">{{ letter }}</span>
                         }
                       </div>
-                      <span
-                        class="status-badge"
-                        [class.win]="entry.status === 'WIN'"
-                        [class.loss]="entry.status === 'DEFEAT'"
-                        [class.give-up]="entry.status === 'GIVE_UP'"
-                      >
-                        @if (entry.status === 'WIN') {
-                          {{ i18n.t('game.victory') }}
-                        } @else if (entry.status === 'GIVE_UP') {
-                          {{ i18n.t('game.gaveUp') }}
-                        } @else {
-                          {{ i18n.t('game.defeat') }}
-                        }
-                      </span>
+                      <div class="history-card-side">
+                        <span
+                          class="status-badge"
+                          [class.win]="entry.status === 'WIN'"
+                          [class.loss]="entry.status === 'DEFEAT'"
+                          [class.give-up]="entry.status === 'GIVE_UP'"
+                        >
+                          @if (entry.status === 'WIN') {
+                            {{ i18n.t('game.victory') }}
+                          } @else if (entry.status === 'GIVE_UP') {
+                            {{ i18n.t('game.gaveUp') }}
+                          } @else {
+                            {{ i18n.t('game.defeat') }}
+                          }
+                        </span>
+                        <span class="history-detail-link">
+                          {{ i18n.t('game.viewDetails') }}
+                          <lucide-icon name="arrow-right" [size]="13"></lucide-icon>
+                        </span>
+                      </div>
                     </div>
                     <div class="history-meta">
-                      <span><lucide-icon name="target" [size]="14"></lucide-icon> {{ entry.tries }} {{ i18n.t('game.tries') }}</span>
+                      <span><lucide-icon name="target" [size]="14"></lucide-icon> {{ entry.tries }} {{ i18n.t(entry.tries === 1 ? 'game.trySingular' : 'game.tries') }}</span>
                       <span><lucide-icon name="star" [size]="14"></lucide-icon> {{ entry.points }} pts</span>
                       <span><lucide-icon name="clock" [size]="14"></lucide-icon> {{ entry.playedIn | date:'dd/MM/yyyy HH:mm' }}</span>
                       @if (entry.mode === 'DAILY') {
@@ -358,5 +374,20 @@
     [attr.inert]="isLearnModalOpen ? null : ''"
     (closed)="closeLearnModal()"
   ></app-modal>
-  <div class="overlay" [class.open]="isLearnModalOpen" (click)="closeLearnModal()"></div>
+  <app-modal
+    [class.open]="isMatchDetailOpen"
+    [type]="ModalType.MATCH_DETAIL"
+    [matchDetail]="selectedMatch"
+    [matchDetailLoading]="isMatchDetailLoading"
+    [matchDetailError]="matchDetailError"
+    [attr.aria-hidden]="isMatchDetailOpen ? null : 'true'"
+    [attr.inert]="isMatchDetailOpen ? null : ''"
+    (closed)="closeMatchDetail()"
+    (retryMatchDetail)="retryMatchDetail()"
+  ></app-modal>
+  <div
+    class="overlay"
+    [class.open]="isLearnModalOpen || isMatchDetailOpen"
+    (click)="closeLearnModal(); closeMatchDetail()"
+  ></div>
 </main>

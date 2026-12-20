@@ -2,7 +2,6 @@ import { Routes } from '@angular/router';
 import { LoginComponent } from './pages/login/login.component';
 import { SignupComponent } from './pages/signup/signup.component';
 import { GameComponent } from './pages/game/game.component';
-import { authguardGuard } from './services/guard/authguard.guard';
 import { reverseAuthguardGuard } from './services/guard/reverse-authguard.guard';
 
 export const routes: Routes = [
@@ -18,9 +17,8 @@ export const routes: Routes = [
     },
     {
         path:"game",
-        component: GameComponent,
-        canActivate: [authguardGuard]
+        component: GameComponent
     },
-    { path: "", redirectTo: "/login", pathMatch: "full" },
-    { path: "**", redirectTo: "/login" }
+    { path: "", redirectTo: "/game", pathMatch: "full" },
+    { path: "**", redirectTo: "/game" }
 ];

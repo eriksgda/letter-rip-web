@@ -482,3 +482,150 @@
     transition: none;
   }
 }
+
+.guest-result-note {
+  width: 100%;
+  padding: 0.55rem 0.75rem;
+  border-radius: 10px;
+  background: rgba(124, 92, 255, 0.08);
+  border: 1px dashed rgba(124, 92, 255, 0.28);
+  color: #c7b8ff !important;
+  font-size: 0.78rem !important;
+  text-align: center;
+}
+
+.detail-loading {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  padding: 1.5rem 0;
+}
+
+.detail-spinner {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 3px solid rgba(255, 255, 255, 0.1);
+  border-top-color: var.$primary-color;
+  animation: detail-spin 0.8s linear infinite;
+}
+
+.detail-title {
+  &.win { color: #86efac; }
+  &.loss { color: #fca5a5; }
+  &.give-up { color: #fcd34d; }
+}
+
+.detail-label {
+  font-size: 0.64rem !important;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var.$text-muted;
+  margin-top: 0.2rem;
+}
+
+.detail-word {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.28rem;
+  width: 100%;
+}
+
+.detail-word-tile {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 8px;
+  background: rgba(124, 92, 255, 0.14);
+  border: 1px solid rgba(124, 92, 255, 0.3);
+  color: #e4ddff;
+  font-family: "Outfit", "Poppins", sans-serif;
+  font-weight: 700;
+  font-size: 0.9rem;
+  text-transform: uppercase;
+}
+
+.detail-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.85rem;
+  font-size: 0.76rem;
+  color: var.$text-muted;
+
+  span {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+  }
+
+  .detail-mode-chip {
+    padding: 0.12rem 0.45rem;
+    border-radius: 999px;
+    font-size: 0.62rem;
+    font-weight: 600;
+    color: #99f6e4;
+    background: rgba(45, 212, 191, 0.1);
+    border: 1px solid rgba(45, 212, 191, 0.28);
+  }
+}
+
+.detail-guesses {
+  display: flex;
+  flex-direction: column;
+  gap: 0.28rem;
+  width: 100%;
+}
+
+.detail-guess-row {
+  display: flex;
+  gap: 0.28rem;
+  flex-wrap: wrap;
+}
+
+.detail-guess-tile {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.85rem;
+  height: 1.85rem;
+  border-radius: 7px;
+  font-family: "Outfit", "Poppins", sans-serif;
+  font-weight: 700;
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  color: var.$text-color;
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+
+  &.correct {
+    background: #2f9e5b;
+    border-color: #45b873;
+    color: #fff;
+  }
+
+  &.present {
+    background: #d8a516;
+    border-color: #efbd38;
+    color: #2a2100;
+  }
+
+  &.absent {
+    color: #7f88ab;
+    background: rgba(255, 255, 255, 0.03);
+    border-color: rgba(255, 255, 255, 0.08);
+  }
+}
+
+@keyframes detail-spin {
+  to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .detail-spinner {
+    animation: none;
+  }
+}

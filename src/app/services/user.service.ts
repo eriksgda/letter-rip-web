@@ -1,7 +1,7 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
-import { MatchHistoryDTO } from '../types/dto/match-historyDTO.type';
+import { MatchDetailDTO, MatchHistoryDTO } from '../types/dto/match-historyDTO.type';
 import { PlayerStatusDTO } from '../types/dto/player-statusDTO.type';
 import { DeleteAccountResponseDTO, UpdateAccountResponseDTO } from '../types/dto/accountDTO.type';
 import { AchievementsResponseDTO } from '../types/dto/achievementDTO.type';
@@ -21,6 +21,10 @@ export class UserService {
       .set('size', size.toString());
 
     return this.httpClient.get<MatchHistoryDTO>(`${this.apiUrl}/history`, { params });
+  }
+
+  getMatchDetail(gameId: string): Observable<MatchDetailDTO> {
+    return this.httpClient.get<MatchDetailDTO>(`${this.apiUrl}/history/${gameId}`);
   }
 
   getUserStatus(): Observable<PlayerStatusDTO> {

@@ -22,7 +22,7 @@ import { GameLaunch } from '../../types/models/game-launch.type';
 import { ModalComponent } from '../modal/modal.component';
 import { LucideAngularModule } from 'lucide-angular';
 import { I18nService } from '../../services/i18n.service';
-import { ACTIVE_SESSION_KEY, partialRowKey } from '../../services/game/game-session-storage';
+import { ACTIVE_SESSION_KEY, GUEST_ACTIVE_SESSION_KEY, partialRowKey } from '../../services/game/game-session-storage';
 import { achievementMeta } from '../../types/models/achievement-meta';
 
 interface Guess {
@@ -50,6 +50,7 @@ export class GuessesComponent implements OnInit {
   @Output() todayRequested = new EventEmitter<void>();
   @Input() launch: GameLaunch = { kind: 'FREE_NEW' };
   @Input() challengeNumber?: number | null;
+  @Input() guestMode: boolean = false;
 
   public possibleContent?: GameResponseDTO;
   public sessionMode: GameMode = 'FREE';
@@ -161,6 +162,21 @@ export class GuessesComponent implements OnInit {
       return;
     }
 
+    if (this.launch.kind === 'GUEST_NEW') {
+      this.startGuestNewRequest();
+      return;
+    }
+
+    if (this.launch.kind === 'GUEST_RESUME') {
+      this.resumeGuestGameRequest();
+      return;
+    }
+
+    if (this.guestMode) {
+      this.startGuestNewRequest();
+      return;
+    }
+
     if (this.launch.kind === 'FREE_NEW') {
       this.startNewGameRequest();
       return;
@@ -211,6 +227,32 @@ export class GuessesComponent implements OnInit {
     });
   }
 
+  private startGuestNewRequest(): void {
+    this.gameService.startGuestGame().subscribe({
+      next: (session) => this.restoreSession(session),
+      error: () => {
+        this.isLoading = false;
+        this.loadError = true;
+      }
+    });
+  }
+
+  private resumeGuestGameRequest(): void {
+    const storedId = sessionStorage.getItem(GUEST_ACTIVE_SESSION_KEY);
+    if (!storedId) {
+      this.startGuestNewRequest();
+      return;
+    }
+
+    this.gameService.getGuestSession(storedId).subscribe({
+      next: (session) => this.restoreSession(session),
+      error: () => {
+        sessionStorage.removeItem(GUEST_ACTIVE_SESSION_KEY);
+        this.startGuestNewRequest();
+      }
+    });
+  }
+
   private startDailyRequest(length: number): void {
     this.gameService.startDailyChallenge(length).subscribe({
       next: (session) => this.restoreSession(session),
@@ -232,6 +274,18 @@ export class GuessesComponent implements OnInit {
       this.startDailyRequest(this.launch.length);
       return;
     }
+    if (this.launch.kind === 'GUEST_NEW') {
+      this.startGuestNewRequest();
+      return;
+    }
+    if (this.launch.kind === 'GUEST_RESUME') {
+      this.resumeGuestGameRequest();
+      return;
+    }
+    if (this.guestMode) {
+      this.startGuestNewRequest();
+      return;
+    }
     this.startNewGameRequest();
   }
 
@@ -239,7 +293,9 @@ export class GuessesComponent implements OnInit {
     this.sessionId = session.sessionId;
     this.sessionMode = session.mode ?? 'FREE';
 
-    if (this.sessionMode !== 'DAILY') {
+    if (this.guestMode) {
+      sessionStorage.setItem(GUEST_ACTIVE_SESSION_KEY, session.sessionId);
+    } else if (this.sessionMode !== 'DAILY') {
       sessionStorage.setItem(ACTIVE_SESSION_KEY, session.sessionId);
     }
 
@@ -321,9 +377,11 @@ export class GuessesComponent implements OnInit {
   private clearStoredGame(): void {
     if (this.sessionId) {
       sessionStorage.removeItem(partialRowKey(this.sessionId));
-      if (sessionStorage.getItem(ACTIVE_SESSION_KEY) === this.sessionId) {
-        sessionStorage.removeItem(ACTIVE_SESSION_KEY);
-      }
+      [ACTIVE_SESSION_KEY, GUEST_ACTIVE_SESSION_KEY].forEach((key) => {
+        if (sessionStorage.getItem(key) === this.sessionId) {
+          sessionStorage.removeItem(key);
+        }
+      });
     }
     this.sessionId = null;
   }
@@ -424,7 +482,11 @@ export class GuessesComponent implements OnInit {
     const guessString = guess.letters.map(letter => letter.char).join('');
     this.isSubmitting = true;
 
-    this.gameService.submitGuess(this.sessionId, guessString).subscribe({
+    const request$ = this.guestMode
+      ? this.gameService.submitGuestGuess(this.sessionId, guessString)
+      : this.gameService.submitGuess(this.sessionId, guessString);
+
+    request$.subscribe({
       next: (response: GuessResultDTO) => {
         this.isSubmitting = false;
 
@@ -570,7 +632,11 @@ export class GuessesComponent implements OnInit {
     this.isGameFinished = true;
     this.isSubmitting = true;
 
-    this.gameService.giveUp(this.sessionId).subscribe({
+    const request$ = this.guestMode
+      ? this.gameService.giveUpGuest(this.sessionId)
+      : this.gameService.giveUp(this.sessionId);
+
+    request$.subscribe({
       next: (result) => {
         this.isSubmitting = false;
         this.possibleContent = result;
@@ -613,6 +679,7 @@ export class GuessesComponent implements OnInit {
   }
 
   onViewHistory() {
+    if (this.guestMode) return;
     this.isModalOpen = false;
     this.clearStoredGame();
     this.historyRequested.emit();

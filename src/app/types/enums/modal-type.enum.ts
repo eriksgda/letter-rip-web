@@ -5,5 +5,6 @@ export enum ModalType{
   CLOSE = "",
   DEFEAT = "Defeat",
   WIN = "Win",
-  CONFIRM_GIVE_UP = "ConfirmGiveUp"
+  CONFIRM_GIVE_UP = "ConfirmGiveUp",
+  MATCH_DETAIL = "MatchDetail"
 }

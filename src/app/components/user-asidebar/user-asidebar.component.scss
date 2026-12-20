@@ -97,6 +97,12 @@
     font-size: 0.95rem;
     color: #fff;
     background: linear-gradient(135deg, var.$primary-color, #4f46e5);
+
+    &.guest {
+      color: #99f6e4;
+      background: rgba(45, 212, 191, 0.14);
+      border: 1px solid rgba(45, 212, 191, 0.3);
+    }
   }
 
   .user-info {
@@ -119,6 +125,13 @@
       white-space: nowrap;
     }
   }
+}
+
+.guest-note {
+  font-size: 0.68rem;
+  line-height: 1.45;
+  color: var.$text-muted;
+  padding: 0 0.1rem;
 }
 
 .stats-card {
@@ -249,6 +262,30 @@ button {
     }
   }
 
+  &.btn-learn,
+  &.btn-signup {
+    color: #d9d0ff;
+    background: rgba(124, 92, 255, 0.08);
+    border-color: rgba(124, 92, 255, 0.3);
+
+    &:hover {
+      color: #fff;
+      background: rgba(124, 92, 255, 0.16);
+      border-color: rgba(124, 92, 255, 0.45);
+    }
+  }
+
+  &.btn-login {
+    color: #99f6e4;
+    background: rgba(45, 212, 191, 0.1);
+    border-color: rgba(45, 212, 191, 0.32);
+
+    &:hover {
+      background: rgba(45, 212, 191, 0.18);
+      border-color: rgba(45, 212, 191, 0.46);
+    }
+  }
+
   &.btn-match-history,
   &.btn-leaderboard,
   &.btn-achievements,
@@ -364,8 +401,12 @@ button {
 
     .user-info strong {
       font-size: 0.78rem;
-      max-width: 92px;
+      max-width: 150px;
     }
+  }
+
+  .guest-note {
+    display: none;
   }
 
   .stats-card {
@@ -462,7 +503,8 @@ button {
       &.btn-match-history,
       &.btn-leaderboard,
       &.btn-achievements,
-      &.btn-settings {
+      &.btn-settings,
+      &.btn-learn {
         color: var.$text-color;
 
         &.active {
@@ -470,6 +512,18 @@ button {
           background: rgba(124, 92, 255, 0.16);
           border-color: rgba(124, 92, 255, 0.4);
         }
+      }
+
+      &.btn-signup {
+        color: #d9d0ff;
+        background: rgba(124, 92, 255, 0.08);
+        border-color: rgba(124, 92, 255, 0.3);
+      }
+
+      &.btn-login {
+        color: #99f6e4;
+        background: rgba(45, 212, 191, 0.1);
+        border-color: rgba(45, 212, 191, 0.32);
       }
     }
   }

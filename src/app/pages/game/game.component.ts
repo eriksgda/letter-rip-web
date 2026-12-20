@@ -8,7 +8,7 @@ import { ModalType } from '../../types/enums/modal-type.enum';
 import { GuessesComponent } from '../../components/guesses/guesses.component';
 import { ModalComponent } from '../../components/modal/modal.component';
 import { UserService } from '../../services/user.service';
-import { GuessDistributionDTO, MatchHistoryDTO, MatchHistoryStatsDTO } from '../../types/dto/match-historyDTO.type';
+import { GuessDistributionDTO, MatchDetailDTO, MatchHistoryDTO, MatchHistoryStatsDTO } from '../../types/dto/match-historyDTO.type';
 import { GameResponseDTO } from '../../types/dto/game-responseDTO.type';
 import { I18nService } from '../../services/i18n.service';
 import { GameService } from '../../services/game/game.service';
@@ -91,23 +91,49 @@ export class GameComponent implements OnInit {
 
   public isLearnModalOpen: boolean = false;
 
+  public selectedMatch?: MatchDetailDTO;
+  public isMatchDetailOpen: boolean = false;
+  public isMatchDetailLoading: boolean = false;
+  public matchDetailError: boolean = false;
+  private matchDetailRequestId: number = 0;
+  private lastDetailEntry?: GameResponseDTO;
+
+  get isGuest(): boolean {
+    return !this.authService.isAuthenticated();
+  }
+
   ngOnInit(): void {
+    if (this.isGuest) {
+      this.contentFlag = ContentFlag.GAME;
+      this.newGameButtonFLag = true;
+      this.gameLaunch = { kind: 'GUEST_RESUME' };
+      return;
+    }
+
     this.loadPlayerStatus();
     this.loadDailyOverview();
   }
 
   startGame() {
-    this.gameLaunch = { kind: 'FREE_NEW' };
+    this.gameLaunch = { kind: this.isGuest ? 'GUEST_NEW' : 'FREE_NEW' };
     this.openGame();
   }
 
   playDaily(length: number) {
+    if (this.isGuest) {
+      this.startGame();
+      return;
+    }
     this.gameLaunch = { kind: 'DAILY', length };
     this.openGame();
   }
 
   onFreeRequested(resume: boolean) {
-    this.gameLaunch = resume ? { kind: 'FREE_RESUME' } : { kind: 'FREE_NEW' };
+    if (this.isGuest) {
+      this.gameLaunch = { kind: 'GUEST_RESUME' };
+    } else {
+      this.gameLaunch = resume ? { kind: 'FREE_RESUME' } : { kind: 'FREE_NEW' };
+    }
     this.openGame();
   }
 
@@ -115,15 +141,20 @@ export class GameComponent implements OnInit {
     this.newGameButtonFLag = true;
     this.contentFlag = ContentFlag.GAME;
     this.gameSession++;
-    this.loadPlayerStatus();
+    if (!this.isGuest) {
+      this.loadPlayerStatus();
+    }
   }
 
   onGameFinished() {
     this.newGameButtonFLag = false;
-    this.loadPlayerStatus();
+    if (!this.isGuest) {
+      this.loadPlayerStatus();
+    }
   }
 
   openToday() {
+    if (this.isGuest) return;
     this.newGameButtonFLag = false;
     this.contentFlag = ContentFlag.DAILY;
     this.loadPlayerStatus();
@@ -131,6 +162,7 @@ export class GameComponent implements OnInit {
   }
 
   loadDailyOverview(): void {
+    if (this.isGuest) return;
     this.dailyLoading = true;
     this.dailyError = false;
 
@@ -156,6 +188,7 @@ export class GameComponent implements OnInit {
   }
 
   loadPlayerStatus(): void {
+    if (this.isGuest) return;
     this.userService.getUserStatus().subscribe({
       next: (status) => {
         this.playerStatus = status;
@@ -165,6 +198,7 @@ export class GameComponent implements OnInit {
   }
 
   getMatchHistory(page: number = 0) {
+    if (this.isGuest) return;
     this.newGameButtonFLag = false;
     this.contentFlag = ContentFlag.HISTORY;
     const requestId = ++this.historyRequestId;
@@ -189,17 +223,20 @@ export class GameComponent implements OnInit {
   }
 
   openLeaderboard() {
+    if (this.isGuest) return;
     this.newGameButtonFLag = false;
     this.contentFlag = ContentFlag.LEADERBOARD;
     this.loadLeaderboard(0);
   }
 
   openAchievements() {
+    if (this.isGuest) return;
     this.newGameButtonFLag = false;
     this.contentFlag = ContentFlag.ACHIEVEMENTS;
   }
 
   openSettings() {
+    if (this.isGuest) return;
     this.newGameButtonFLag = false;
     this.contentFlag = ContentFlag.SETTINGS;
   }
@@ -392,6 +429,51 @@ export class GameComponent implements OnInit {
     const pagination = this.history?.pagination;
     if (!pagination || !pagination.hasNext) return;
     this.getMatchHistory(pagination.currentPage + 1);
+  }
+
+  openMatchDetail(entry: GameResponseDTO): void {
+    this.lastDetailEntry = entry;
+    this.isMatchDetailOpen = true;
+    this.loadMatchDetail(entry);
+  }
+
+  onHistoryCardKeydown(event: Event, entry: GameResponseDTO): void {
+    event.preventDefault();
+    this.openMatchDetail(entry);
+  }
+
+  retryMatchDetail(): void {
+    if (this.lastDetailEntry) {
+      this.loadMatchDetail(this.lastDetailEntry);
+    }
+  }
+
+  closeMatchDetail(): void {
+    this.matchDetailRequestId++;
+    this.isMatchDetailOpen = false;
+    this.selectedMatch = undefined;
+    this.isMatchDetailLoading = false;
+    this.matchDetailError = false;
+  }
+
+  private loadMatchDetail(entry: GameResponseDTO): void {
+    const requestId = ++this.matchDetailRequestId;
+    this.selectedMatch = undefined;
+    this.isMatchDetailLoading = true;
+    this.matchDetailError = false;
+
+    this.userService.getMatchDetail(entry.id).subscribe({
+      next: (detail) => {
+        if (requestId !== this.matchDetailRequestId) return;
+        this.selectedMatch = detail;
+        this.isMatchDetailLoading = false;
+      },
+      error: () => {
+        if (requestId !== this.matchDetailRequestId) return;
+        this.isMatchDetailLoading = false;
+        this.matchDetailError = true;
+      }
+    });
   }
 
   openLearnModal() {
