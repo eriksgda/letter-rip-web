@@ -1,47 +1,341 @@
-# Letter Rip Game [WEB]
+# Letter Rip — WEB
 
-![status](https://img.shields.io/badge/status-em%20desenvolvimento-orange?sty)
+![status](https://img.shields.io/badge/status-em%20desenvolvimento-orange)
 [![English](https://img.shields.io/badge/lang-en-blue?style=flat-square)](../README.md)
 ![license](https://img.shields.io/badge/license-MIT-blue)
 
-## Descrição
+Frontend do **Letter Rip**, um jogo de adivinhação de palavras em português com múltiplos tamanhos, inspirado no [Termo](https://term.ooo/). Construído com **Angular 19** e **SCSS**, consome a [Letter Rip API](https://github.com/eriksgda/letter-rip-api) e oferece:
 
-Este projeto é uma reimaginação do site [Termo](https://term.ooo/).  
-Ele fornece um frontend construído com Angular e estilizado com SCSS.  
-O sistema consome a API backend [Letter Rip](https://github.com/eriksgda/letter-rip-api) por meio de Angular Services, utilizando o HttpClient para buscar e enviar dados de usuários e do jogo.  
-O roteamento é protegido com Guards, que bloqueiam usuários não autorizados, redirecionando-os para a tela de login/cadastro.
+- jogo livre imediato **com ou sem conta**;
+- desafios diários e bônus diários;
+- rankings, conquistas e histórico de partidas;
+- compartilhamento de resultado, i18n (inglês / português) e layout responsivo para celulares e tablets.
 
-### Lógica do jogo:
+---
 
-Uma palavra aleatória é selecionada, e o jogador tem um número de tentativas igual ao tamanho da palavra para adivinhá-la.
+## Índice
 
-## Tecnologias e Pré-requisitos
+- [Funcionalidades](#funcionalidades)
+- [Tecnologias](#tecnologias)
+- [Requisitos](#requisitos)
+- [Como executar](#como-executar)
+- [Configuração](#configuração)
+- [Arquitetura da aplicação](#arquitetura-da-aplicação)
+  - [Rotas](#rotas)
+  - [Autenticação e fluxo de refresh](#autenticação-e-fluxo-de-refresh)
+  - [Modo convidado](#modo-convidado)
+  - [Fluxo de jogo](#fluxo-de-jogo)
+  - [Chaves no navegador](#chaves-no-navegador)
+- [Componentes e serviços](#componentes-e-serviços)
+- [Internacionalização](#internacionalização)
+- [Design responsivo e acessibilidade](#design-responsivo-e-acessibilidade)
+- [Estrutura do projeto](#estrutura-do-projeto)
+- [Scripts](#scripts)
+- [Notas de deploy](#notas-de-deploy)
+- [Repositórios relacionados](#repositórios-relacionados)
+- [Licença](#licença)
 
-- Angular | 19.1.6+
-- TypeScript
-- Node | 16+
-- Scss
-- Html5
+---
 
-## Instalação
+## Funcionalidades
 
-1. Clone o repositório:
-    ```bash
-    git clone https://github.com/eriksgda/letter-rip-web.git
-    ```
-2. Instale as dependências:
-    ```bash
-    npm install
-    ```
-3. Inicie a aplicação:
-    ```bash
-    ng serve
-    ```
-4. Verifique:
+- **Modo convidado** — abra o jogo e jogue imediatamente sem conta. Partidas de convidado são apenas jogo livre e não são salvas.
+- **Jogo livre** — palavra secreta aleatória com tantas tentativas quantas letras; a sessão livre ativa continua após recarregar e é preservada ao iniciar de novo.
+- **Hub diário** — desafios de hoje de 5/7/11/13 letras com estados disponível / em andamento / concluído, bônus diários e número do desafio.
+- **Tabuleiro interativo** — teclado físico e na tela, movimentação de cursor, Backspace/Delete na posição do cursor, animações nas letras e tamanho dinâmico para palavras longas.
+- **Histórico de partidas** — paginação no servidor, estatísticas agregadas, distribuição de tentativas e modal de detalhes clicável com palpites coloridos.
+- **Rankings** — abas hoje / últimos 7 dias / todos os tempos, quadros combinado/tamanho diário/livre e linha do jogador atual fixada.
+- **Conquistas** — cartões de progresso, resumo de desbloqueios e toasts quando novas conquistas são ganhas.
+- **Configurações da conta** — alterar usuário/senha e excluir conta com confirmação.
+- **Compartilhar resultado** — Web Share API com fallback de clipboard, cabeçalho + grade de emojis + URL com espaçamento legível.
+- **Interface em inglês e português** — i18n baseado em JSON com paridade de chaves; palavras secretas continuam em português (pt-BR).
+- **Layout responsivo** — sidebar no desktop acima de 1024px; barra superior + menu hambúrguer em celulares e tablets.
 
-   O projeto deve estar acessível em http://localhost:4200  
-   (Para utilizar as funções autenticadas, é necessário que a API esteja em execução).
+---
+
+## Tecnologias
+
+| Tecnologia | Finalidade |
+|---|---|
+| Angular 19 | Framework SPA (componentes standalone, signals) |
+| TypeScript 5.7 | Código da aplicação |
+| RxJS 7.8 | HTTP e fluxos reativos |
+| SCSS | Estilização global e dos componentes |
+| Lucide Angular | Ícones |
+| ngx-toastr | Notificações toast |
+| Jasmine + Karma | Configuração de testes unitários |
+
+---
+
+## Requisitos
+
+- **Node.js** `^18.19.1`, `^20.11.1` ou `>= 22.0.0` (Node 20 LTS recomendado)
+- **npm**
+- **Letter Rip API** rodando em `http://localhost:8080` (veja [letter-rip-api](https://github.com/eriksgda/letter-rip-api))
+
+---
+
+## Como executar
+
+### 1. Clone o repositório
+
+```bash
+git clone https://github.com/eriksgda/letter-rip-web.git
+cd letter-rip-web
+```
+
+### 2. Instale as dependências
+
+```bash
+npm install
+```
+
+### 3. Inicie a API
+
+No repositório da API:
+
+```bash
+docker compose up -d
+./mvnw spring-boot:run
+```
+
+### 4. Execute o frontend
+
+```bash
+npm start
+```
+
+A aplicação fica disponível em **http://localhost:4200**.
+
+> `/` redireciona para `/game`. Sem conta, o app inicia automaticamente uma partida livre de convidado. Login e cadastro ficam disponíveis pelo menu.
+
+### Build de produção
+
+```bash
+npm run build
+```
+
+O bundle de produção é gerado em `dist/letter-rip-web/browser`.
+
+---
+
+## Configuração
+
+A URL base da API está definida atualmente nos services do frontend (padrão de desenvolvimento `http://localhost:8080`):
+
+| Arquivo | Constante / endpoint |
+|---|---|
+| `src/app/services/game/game.service.ts` | `apiUrl = "http://localhost:8080/game"` |
+| `src/app/services/user.service.ts` | `apiUrl = "http://localhost:8080/user/account"` |
+| `src/app/services/leaderboard.service.ts` | `apiUrl = "http://localhost:8080/leaderboard"` |
+| `src/app/services/login.service.ts` | `http://localhost:8080/user/auth/login` |
+| `src/app/services/signup.service.ts` | `http://localhost:8080/user/auth/register` |
+| `src/app/interceptors/auth.interceptor.ts` | `API_BASE = 'http://localhost:8080'` |
+
+Para outro ambiente, atualize essas URLs (ou mova para arquivos de environment) e garanta que `CORS_ALLOWED_ORIGINS` da API inclua a origem do frontend.
+
+---
+
+## Arquitetura da aplicação
+
+A aplicação inicializa componentes standalone do Angular em `src/app/app.config.ts`, registrando:
+
+- o router;
+- `HttpClient` com `authInterceptor`;
+- notificações `ngx-toastr`;
+- ícones Lucide.
+
+### Rotas
+
+| Rota | Componente | Acesso |
+|---|---|---|
+| `/game` | `GameComponent` | Público — funciona para convidados e autenticados |
+| `/login` | `LoginComponent` | Convidados; autenticados redirecionam para `/game` |
+| `/signup` | `SignupComponent` | Convidados; autenticados redirecionam para `/game` |
+| `/` e caminhos desconhecidos | Redirecionam para `/game` | Público |
+
+`GameComponent` alterna a tela interna com `ContentFlag` (`DAILY`, `GAME`, `HISTORY`, `LEADERBOARD`, `ACHIEVEMENTS`, `SETTINGS`) em vez de rotas separadas.
+
+### Autenticação e fluxo de refresh
+
+- Tokens ficam em `sessionStorage` (`auth-access-token`, `auth-refresh-token`).
+- `authInterceptor`:
+  - ignora requisições de login/register/refresh;
+  - envia `Authorization: Bearer <access_token>` quando disponível;
+  - renova tokens proativamente quando o access token está expirado/próximo de expirar;
+  - em `401`, tenta refresh uma vez e repete a requisição;
+  - limpa tokens e redireciona para `/login` se o refresh falhar.
+- `AuthService` decodifica o payload do JWT para ler usuário e `exp`.
+- Formulários de login, cadastro e configurações aceitam envio com Enter e evitam envios duplicados.
+- Usuários autenticados que acessam `/login` ou `/signup` são redirecionados para `/game` pelo `reverseAuthguardGuard`.
+
+### Modo convidado
+
+Sem tokens:
+
+- `/game` abre direto em uma **partida livre de convidado** (`GUEST_RESUME` no carregamento inicial, `GUEST_NEW` ao iniciar novo jogo).
+- O app chama apenas endpoints públicos `/game/guest/**`.
+- Nenhuma chamada é feita para status, desafios diários, histórico, rankings ou conquistas.
+- O menu mostra apenas Novo jogo, Como jogar, Entrar, Criar conta e idioma.
+- O modal de resultado oculta pontos e histórico, exibe aviso de convidado e oferece “Entrar para salvar”.
+- Sessões de convidado usam uma chave dedicada de `sessionStorage` e linhas parcialmente digitadas são salvas por id de sessão.
+- Ao entrar na conta, as chaves de convidado são limpas para não misturar progresso.
+
+### Fluxo de jogo
+
+1. `GuessesComponent` recebe um `GameLaunch`:
+   - `FREE_NEW`, `FREE_RESUME`, `GUEST_NEW`, `GUEST_RESUME` ou `DAILY` com tamanho.
+2. O componente inicia/retoma a sessão correspondente na API e restaura palpites enviados e linha parcialmente digitada.
+3. Entrada de teclado:
+   - letras preenchem a célula atual;
+   - `Space` / setas movem o cursor;
+   - `Backspace` limpa a célula atual se preenchida, senão a anterior;
+   - `Delete` limpa a célula atual;
+   - `Enter` envia o palpite.
+4. Ao enviar, a API retorna as letras avaliadas e, se finalizar, o resultado. O modal de resultado abre e conquistas são exibidas em toasts.
+5. Desistir pede confirmação, revela a palavra e encerra a sessão.
+6. A sessão livre ativa é retomada tanto por **Continuar jogo livre** quanto por **Novo jogo** até terminar/desistir; uma nova palavra só é sorteada depois disso.
+
+### Chaves no navegador
+
+| Chave | Armazenamento | Finalidade |
+|---|---|---|
+| `auth-access-token` | `sessionStorage` | Token JWT de acesso |
+| `auth-refresh-token` | `sessionStorage` | Token JWT de refresh |
+| `letter-rip-session-id` | `sessionStorage` | Id da sessão autenticada ativa |
+| `letter-rip-guest-session-id` | `sessionStorage` | Id da sessão de convidado ativa |
+| `letter-rip-partial-row-<sessionId>` | `sessionStorage` | Linha parcialmente digitada e cursor |
+| `letter-rip-language` | `localStorage` | Idioma selecionado (`en` ou `pt`) |
+
+---
+
+## Componentes e serviços
+
+### Componentes
+
+| Componente | Responsabilidade |
+|---|---|
+| `pages/game` | Shell principal: troca de conteúdo, paginação/detalhe do histórico, rankings, status/diários, modais |
+| `components/user-asidebar` | Sidebar desktop e barra superior + drawer hambúrguer em celular/tablet; navegação, estatísticas, idioma, ações de conta |
+| `components/daily-hub` | Cabeçalho de hoje, cartões diários, bônus e CTA de jogo livre |
+| `components/guesses` | Tabuleiro, teclado, lógica de cursor/edição, restauração de sessão, modal de resultado e grade de compartilhamento |
+| `components/modal` | Modal reutilizável: como jogar, idioma, contatos, confirmação de desistência, resultado, detalhe de partida |
+| `components/auth-layout` | Layout compartilhado de login/cadastro, CTA de convidado, ajuda/idioma/sobre |
+| `components/primary-input` | Input de formulário com ícone e alternância de visibilidade de senha |
+| `components/account-settings` | Atualização de perfil e exclusão de conta |
+| `components/achievements` | Resumo, cartões e progresso de conquistas |
+
+### Serviços
+
+| Serviço | Responsabilidade |
+|---|---|
+| `game.service.ts` | Endpoints de sessões autenticadas e de convidado, visão diária/início |
+| `user.service.ts` | Status, histórico paginado, detalhe de partida, conquistas, atualizar/excluir conta |
+| `leaderboard.service.ts` | Parâmetros e paginação de ranking |
+| `login.service.ts` / `signup.service.ts` | Chamadas de autenticação e armazenamento de tokens |
+| `auth.service.ts` | Armazenamento de tokens, verificação de expiração, extração de usuário, logout |
+| `interceptors/auth.interceptor.ts` | Header Bearer, fluxo de refresh, tratamento de 401 |
+| `services/game/key-action.service.ts` | Mapeamento de teclas para ações do jogo |
+| `services/game/game-session-storage.ts` | Helpers de chaves de sessão/linha parcial |
+| `share.service.ts` | Geração do texto de compartilhamento + Web Share/clipboard fallback |
+| `i18n.service.ts` | Troca de idioma com signal e busca de traduções |
+
+---
+
+## Internacionalização
+
+- Traduções ficam em `src/assets/i18n/en.json` e `src/assets/i18n/pt.json`.
+- Os dois arquivos devem manter exatamente as mesmas chaves.
+- O idioma é detectado pelo navegador, persistido em `localStorage` (`letter-rip-language`) e pode ser trocado pela sidebar/drawer ou páginas de autenticação.
+- Palavras secretas e validação do dicionário são sempre em português (pt-BR), independente do idioma da interface.
+
+---
+
+## Design responsivo e acessibilidade
+
+- **Desktop (> 1024px):** sidebar fixa de 264px com marca, cartão de usuário, estatísticas e navegação.
+- **Celulares e tablets (<= 1024px):**
+  - barra superior compacta com marca, avatar/ícone de convidado e botão hambúrguer;
+  - drawer off-canvas com usuário/convidado, estatísticas, navegação completa, idioma e ações de conta;
+  - fecha ao clicar no backdrop, pressionar Escape ou selecionar uma ação;
+  - drawer oculto usa `visibility: hidden` para que os controles não recebam foco quando fechado.
+- **Tabuleiro:** tamanho das letras e largura escalam com o tamanho da palavra para caber em telas estreitas; o tabuleiro rola verticalmente e o teclado permanece acessível.
+- **Modais:** modais ocultos usam `aria-hidden` + `inert`; linhas longas de palpites no detalhe da partida rolam horizontalmente.
+- **Movimento reduzido:** animações/transições são desativadas com `prefers-reduced-motion`.
+- **Acessibilidade:** rótulos em botões de ícone, `aria-label` em células/teclas, `aria-expanded`/`aria-controls` no botão de menu, cartões de histórico acessíveis por teclado.
+
+---
+
+## Estrutura do projeto
+
+```text
+src/
+├── app/
+│   ├── components/
+│   │   ├── account-settings/
+│   │   ├── achievements/
+│   │   ├── auth-layout/
+│   │   ├── daily-hub/
+│   │   ├── guesses/
+│   │   ├── modal/
+│   │   ├── primary-input/
+│   │   └── user-asidebar/
+│   ├── interceptors/        # auth.interceptor.ts
+│   ├── pages/
+│   │   ├── game/
+│   │   ├── login/
+│   │   └── signup/
+│   ├── services/
+│   │   ├── game/            # game.service.ts, key actions, storage keys
+│   │   ├── guard/           # reverse auth guard
+│   │   ├── auth.service.ts
+│   │   ├── i18n.service.ts
+│   │   ├── leaderboard.service.ts
+│   │   ├── login.service.ts
+│   │   ├── share.service.ts
+│   │   ├── signup.service.ts
+│   │   └── user.service.ts
+│   ├── types/               # DTOs, enums e modelos de tela
+│   ├── app.config.ts
+│   ├── app.routes.ts
+│   └── app.component.ts
+├── assets/
+│   ├── i18n/en.json, pt.json
+│   └── logo.svg
+├── styles/variables.scss
+├── main.scss
+└── index.html
+```
+
+---
+
+## Scripts
+
+| Comando | Descrição |
+|---|---|
+| `npm start` | Inicia servidor de desenvolvimento em `http://localhost:4200` (`ng serve`) |
+| `npm run build` | Build de produção em `dist/letter-rip-web/browser` |
+| `npm run watch` | Build de desenvolvimento em modo watch |
+| `npm test` | Executa testes unitários com Karma/Jasmine |
+| `npx ng generate component ...` | Gera artefatos Angular |
+
+---
+
+## Notas de deploy
+
+- Gere com `npm run build` e sirva os arquivos estáticos de `dist/letter-rip-web/browser`.
+- Configure o servidor web para cair em `index.html` nas rotas da SPA (`/game`, `/login`, `/signup`).
+- Aponte as URLs da API no frontend para a API pública e configure `CORS_ALLOWED_ORIGINS` na API.
+- Sirva via HTTPS em produção (Web Share e clipboard funcionam melhor em contextos seguros).
+
+---
+
+## Repositórios relacionados
+
+- API: [letter-rip-api](https://github.com/eriksgda/letter-rip-api)
+
+---
 
 ## Licença
 
-Este projeto está licenciado sob a licença MIT — veja o arquivo [LICENSE](../LICENSE) para mais detalhes.
+Este projeto está licenciado sob a licença MIT — veja o arquivo [LICENSE](../LICENSE) para detalhes.

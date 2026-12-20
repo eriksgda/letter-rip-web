@@ -1,45 +1,340 @@
-# Letter Rip Game [WEB]
+# Letter Rip — WEB
 
-![status](https://img.shields.io/badge/status-in%20development-orange?sty)
+![status](https://img.shields.io/badge/status-in%20development-orange)
 [![Portuguese](https://img.shields.io/badge/lang-pt-brightgreen?style=flat-square)](translations/README-ptBR.md)
 ![license](https://img.shields.io/badge/license-MIT-blue)
 
-## Description
+Frontend for **Letter Rip**, a multi-length Portuguese word guessing game inspired by [Termo](https://term.ooo/). Built with **Angular 19** and **SCSS**, it consumes the [Letter Rip API](https://github.com/eriksgda/letter-rip-api) and provides:
 
-This project is a reimagining of the site [Termo](https://term.ooo/). It provides a frontend built with Angular and styled with SCSS.
-It consumes the backend API [Letter Rip](https://github.com/eriksgda/letter-rip-api) via Angular Services, using HttpClient to fetch and send user and game data.
-Routing is secured with Guards, which blocks unauthorized users to the login/sign-up screen.
+- instant free play **with or without an account**;
+- daily challenges and daily bonuses;
+- leaderboards, achievements and match history;
+- result sharing, i18n (English / Portuguese) and responsive mobile/tablet layouts.
 
+---
 
-### Game logic:
+## Table of contents
 
-A random word is selected, and the player has a number of attempts equal to the word's length to guess it.
+- [Features](#features)
+- [Tech stack](#tech-stack)
+- [Requirements](#requirements)
+- [Getting started](#getting-started)
+- [Configuration](#configuration)
+- [Application architecture](#application-architecture)
+  - [Routes](#routes)
+  - [Authentication and refresh flow](#authentication-and-refresh-flow)
+  - [Guest mode](#guest-mode)
+  - [Gameplay flow](#gameplay-flow)
+  - [Browser storage keys](#browser-storage-keys)
+- [Components and services](#components-and-services)
+- [Internationalization](#internationalization)
+- [Responsive design and accessibility](#responsive-design-and-accessibility)
+- [Project structure](#project-structure)
+- [Scripts](#scripts)
+- [Deployment notes](#deployment-notes)
+- [Related repositories](#related-repositories)
+- [License](#license)
 
-## Technologies and Prerequisites
+---
 
-- Angular | 19.1.6+
-- TypeScript 
-- Node | 16+
-- Scss 
-- Html5
+## Features
 
-## Installation
+- **Guest play** — open the game and play immediately without an account. Guest games are free mode only and are not saved.
+- **Free play** — a random secret word with as many attempts as letters; active free sessions resume after reload and are preserved when starting again.
+- **Daily hub** — today's 5/7/11/13-letter challenges with available / in-progress / finished states, daily bonuses and challenge number.
+- **Interactive board** — physical and on-screen keyboard, cursor movement, Backspace/Delete at cursor, animated tiles and dynamic tile sizing for long words.
+- **Match history** — server-side pagination, aggregate stats, guess distribution, and a clickable detail modal with color-coded guesses.
+- **Leaderboards** — today / last 7 days / all-time tabs, combined/daily-length/free boards and pinned current-player row.
+- **Achievements** — progress cards, unlock summary and toast notifications when new achievements are earned.
+- **Account settings** — change username/password and delete account with confirmation.
+- **Share result** — Web Share API with clipboard fallback, header + emoji grid + URL with readable spacing.
+- **English and Portuguese UI** — JSON-based i18n with full key parity; secret words remain Portuguese (pt-BR).
+- **Responsive layout** — desktop sidebar above 1024px; top bar + hamburger drawer on phones and tablets.
 
-1.  Clone the repository:
-    ```bash
-    git clone https://github.com/eriksgda/letter-rip-web.git
-    ```
-2. Install dependencies:
-    ```bash
-    npm install
-    ```
-3. Start the application:
-    ```bash
-    ng serve
-    ```
-4. Verify:
+---
 
-   The project should now be accessible at http://localhost:4200 (To use authenticated functions requires API running).
+## Tech stack
+
+| Technology | Purpose |
+|---|---|
+| Angular 19 | SPA framework (standalone components, signals) |
+| TypeScript 5.7 | Strict application code |
+| RxJS 7.8 | HTTP and reactive state flows |
+| SCSS | Component and global styling |
+| Lucide Angular | Icons |
+| ngx-toastr | Toast notifications |
+| Jasmine + Karma | Unit test setup |
+
+---
+
+## Requirements
+
+- **Node.js** `^18.19.1`, `^20.11.1` or `>= 22.0.0` (Node 20 LTS recommended)
+- **npm**
+- **Letter Rip API** running at `http://localhost:8080` (see [letter-rip-api](https://github.com/eriksgda/letter-rip-api))
+
+---
+
+## Getting started
+
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/eriksgda/letter-rip-web.git
+cd letter-rip-web
+```
+
+### 2. Install dependencies
+
+```bash
+npm install
+```
+
+### 3. Start the API
+
+In the API repository:
+
+```bash
+docker compose up -d
+./mvnw spring-boot:run
+```
+
+### 4. Run the frontend
+
+```bash
+npm start
+```
+
+The app is available at **http://localhost:4200**.
+
+> `/` redirects to `/game`. Without an account, the app starts a guest free game automatically. Login and signup are available from the menu.
+
+### Production build
+
+```bash
+npm run build
+```
+
+The production bundle is written to `dist/letter-rip-web/browser`.
+
+---
+
+## Configuration
+
+The API base URL is currently defined in the frontend services (development default `http://localhost:8080`):
+
+| File | Constant / endpoint |
+|---|---|
+| `src/app/services/game/game.service.ts` | `apiUrl = "http://localhost:8080/game"` |
+| `src/app/services/user.service.ts` | `apiUrl = "http://localhost:8080/user/account"` |
+| `src/app/services/leaderboard.service.ts` | `apiUrl = "http://localhost:8080/leaderboard"` |
+| `src/app/services/login.service.ts` | `http://localhost:8080/user/auth/login` |
+| `src/app/services/signup.service.ts` | `http://localhost:8080/user/auth/register` |
+| `src/app/interceptors/auth.interceptor.ts` | `API_BASE = 'http://localhost:8080'` |
+
+For another environment, update these URLs (or move them to environment files) and make sure the API's `CORS_ALLOWED_ORIGINS` includes the frontend origin.
+
+---
+
+## Application architecture
+
+The app bootstraps standalone Angular components from `src/app/app.config.ts`, registering:
+
+- the router;
+- `HttpClient` with the `authInterceptor`;
+- `ngx-toastr` notifications;
+- Lucide icons.
+
+### Routes
+
+| Route | Component | Access |
+|---|---|---|
+| `/game` | `GameComponent` | Public — works for guests and authenticated players |
+| `/login` | `LoginComponent` | Guests; authenticated users redirect to `/game` |
+| `/signup` | `SignupComponent` | Guests; authenticated users redirect to `/game` |
+| `/` and unknown paths | Redirect to `/game` | Public |
+
+`GameComponent` switches its internal view with `ContentFlag` (`DAILY`, `GAME`, `HISTORY`, `LEADERBOARD`, `ACHIEVEMENTS`, `SETTINGS`) instead of separate routes.
+
+### Authentication and refresh flow
+
+- Tokens are stored in `sessionStorage` (`auth-access-token`, `auth-refresh-token`).
+- `authInterceptor`:
+  - bypasses login/register/refresh requests;
+  - attaches `Authorization: Bearer <access_token>` when available;
+  - refreshes tokens proactively when the access token is expired/near expiry;
+  - on `401`, refreshes once and retries the request;
+  - clears tokens and redirects to `/login` when refresh fails.
+- `AuthService` decodes the JWT payload to read the username and `exp`.
+- Login, signup and account settings forms support Enter-key submission and prevent duplicate submissions.
+- Authenticated users visiting `/login` or `/signup` are redirected to `/game` by `reverseAuthguardGuard`.
+
+### Guest mode
+
+When no tokens are present:
+
+- `/game` opens directly into a **guest free game** (`GUEST_RESUME` on initial load, `GUEST_NEW` for a new game).
+- The app calls only public `/game/guest/**` endpoints.
+- No calls are made for status, daily challenges, history, leaderboards or achievements.
+- The menu shows only New game, How to play, Sign in, Create account and language.
+- The result modal hides points and history, includes a guest-progress note, and offers “Sign in to save”.
+- Guest sessions use a dedicated `sessionStorage` key and partially typed rows are stored per session id.
+- Signing in clears the guest session keys so guest progress is not mixed with the account.
+
+### Gameplay flow
+
+1. `GuessesComponent` receives a `GameLaunch`:
+   - `FREE_NEW`, `FREE_RESUME`, `GUEST_NEW`, `GUEST_RESUME`, or `DAILY` with length.
+2. The component starts/resumes the corresponding API session and restores submitted guesses and any partially typed row.
+3. Keyboard input:
+   - letters fill the current cell;
+   - `Space` / arrow keys move the cursor;
+   - `Backspace` clears the current filled cell, otherwise the previous cell;
+   - `Delete` clears the current cell;
+   - `Enter` submits the guess.
+4. On submit, the API returns evaluated letters and, when finished, the final result. The result modal opens and achievements are shown as toasts.
+5. Giving up confirms first, then reveals the word and finishes the session.
+6. An active free session is resumed by both **Resume free play** and **New game** until it is finished/given up; a new word is only generated after that.
+
+### Browser storage keys
+
+| Key | Storage | Purpose |
+|---|---|---|
+| `auth-access-token` | `sessionStorage` | JWT access token |
+| `auth-refresh-token` | `sessionStorage` | JWT refresh token |
+| `letter-rip-session-id` | `sessionStorage` | Active authenticated session id |
+| `letter-rip-guest-session-id` | `sessionStorage` | Active guest session id |
+| `letter-rip-partial-row-<sessionId>` | `sessionStorage` | Partially typed row and cursor |
+| `letter-rip-language` | `localStorage` | Selected UI language (`en` or `pt`) |
+
+---
+
+## Components and services
+
+### Components
+
+| Component | Responsibility |
+|---|---|
+| `pages/game` | Main shell: content switching, history pagination/detail, leaderboards, status/daily loading, modals |
+| `components/user-asidebar` | Desktop sidebar and mobile/tablet top bar + hamburger drawer; navigation, stats, language, auth actions |
+| `components/daily-hub` | Today header, daily cards, bonuses and free-play resume CTA |
+| `components/guesses` | Game board, keyboard, cursor/edit logic, session restore, result modal and share grid |
+| `components/modal` | Reusable modal: how-to-play, language, contacts, give-up confirm, result, match detail |
+| `components/auth-layout` | Shared login/signup layout, guest CTA, help/language/about actions |
+| `components/primary-input` | Form input with icon and password visibility toggle |
+| `components/account-settings` | Profile update and account deletion |
+| `components/achievements` | Achievement summary, cards and progress |
+
+### Services
+
+| Service | Responsibility |
+|---|---|
+| `game.service.ts` | Authenticated and guest game session endpoints, daily overview/start |
+| `user.service.ts` | Status, paginated history, match detail, achievements, update/delete account |
+| `leaderboard.service.ts` | Leaderboard query params and pagination |
+| `login.service.ts` / `signup.service.ts` | Auth calls and token storage |
+| `auth.service.ts` | Token storage, expiry checks, username extraction, logout |
+| `interceptors/auth.interceptor.ts` | Bearer header, refresh flow, 401 handling |
+| `services/game/key-action.service.ts` | Keyboard key to game action mapping |
+| `services/game/game-session-storage.ts` | Session/partial-row storage key helpers |
+| `share.service.ts` | Share result text generation + Web Share/clipboard fallback |
+| `i18n.service.ts` | Signal-based language switching and translation lookup |
+
+---
+
+## Internationalization
+
+- Translations live in `src/assets/i18n/en.json` and `src/assets/i18n/pt.json`.
+- Both files must keep identical keys.
+- Language is auto-detected from the browser, persisted in `localStorage` (`letter-rip-language`), and can be toggled from the sidebar/drawer or auth pages.
+- Secret words and dictionary validation are always Portuguese (pt-BR), independent of the UI language.
+
+---
+
+## Responsive design and accessibility
+
+- **Desktop (> 1024px):** fixed 264px sidebar with brand, user card, stats and navigation.
+- **Phones and tablets (<= 1024px):**
+  - compact top bar with brand, avatar/guest icon and hamburger button;
+  - off-canvas drawer with user/guest info, stats, all navigation, language and auth actions;
+  - closes on backdrop click, Escape, or selecting an action;
+  - hidden drawer uses `visibility: hidden` so its controls are not focusable while closed.
+- **Game board:** tile size and board width scale with word length to fit long words on narrow screens; the board scrolls vertically and the keyboard stays reachable.
+- **Modals:** hidden modals use `aria-hidden` + `inert`; long guess rows in match details scroll horizontally.
+- **Reduced motion:** animations/transitions are disabled under `prefers-reduced-motion`.
+- **Accessibility details:** labels on icon buttons, `aria-label` on board cells/keys, `aria-expanded`/`aria-controls` on the menu toggle, keyboard-accessible history cards.
+
+---
+
+## Project structure
+
+```text
+src/
+├── app/
+│   ├── components/
+│   │   ├── account-settings/
+│   │   ├── achievements/
+│   │   ├── auth-layout/
+│   │   ├── daily-hub/
+│   │   ├── guesses/
+│   │   ├── modal/
+│   │   ├── primary-input/
+│   │   └── user-asidebar/
+│   ├── interceptors/        # auth.interceptor.ts
+│   ├── pages/
+│   │   ├── game/
+│   │   ├── login/
+│   │   └── signup/
+│   ├── services/
+│   │   ├── game/            # game.service.ts, key actions, storage keys
+│   │   ├── guard/           # reverse auth guard
+│   │   ├── auth.service.ts
+│   │   ├── i18n.service.ts
+│   │   ├── leaderboard.service.ts
+│   │   ├── login.service.ts
+│   │   ├── share.service.ts
+│   │   ├── signup.service.ts
+│   │   └── user.service.ts
+│   ├── types/               # DTOs, enums and view models
+│   ├── app.config.ts
+│   ├── app.routes.ts
+│   └── app.component.ts
+├── assets/
+│   ├── i18n/en.json, pt.json
+│   └── logo.svg
+├── styles/variables.scss
+├── main.scss
+└── index.html
+```
+
+---
+
+## Scripts
+
+| Command | Description |
+|---|---|
+| `npm start` | Start dev server at `http://localhost:4200` (`ng serve`) |
+| `npm run build` | Production build in `dist/letter-rip-web/browser` |
+| `npm run watch` | Development build in watch mode |
+| `npm test` | Run unit tests with Karma/Jasmine |
+| `npx ng generate component ...` | Scaffold Angular artifacts |
+
+---
+
+## Deployment notes
+
+- Build with `npm run build` and serve the static files from `dist/letter-rip-web/browser`.
+- Configure the web server to fall back to `index.html` for SPA routes (`/game`, `/login`, `/signup`).
+- Point the frontend API URLs to the public API and configure `CORS_ALLOWED_ORIGINS` in the API.
+- Serve over HTTPS in production (Web Share and clipboard APIs work best in secure contexts).
+
+---
+
+## Related repositories
+
+- API: [letter-rip-api](https://github.com/eriksgda/letter-rip-api)
+
+---
 
 ## License
 
