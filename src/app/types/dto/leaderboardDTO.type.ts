@@ -1,10 +1,14 @@
+export type LeaderboardPeriod = 'TODAY' | 'WEEK' | 'ALL_TIME';
+export type LeaderboardMetric = 'POINTS' | 'NORMALIZED';
+
 export type LeaderboardEntryDTO = {
-  playerName: string;
-  totalPoints: number;
-  totalGames: number;
-  wonGames: number;
-  winRate: number;
   position: number;
+  playerName: string;
+  score: number;
+  points: number;
+  games: number;
+  wins: number;
+  winRate: number;
 };
 
 export type PageDataDTO = {
@@ -18,7 +22,12 @@ export type PageDataDTO = {
   hasNext: boolean;
 };
 
-export type LeaderboardPageDTO = {
+export type LeaderboardResponseDTO = {
+  period: LeaderboardPeriod;
+  board: string;
+  metric: LeaderboardMetric;
+  lengths: number[];
   pagination: PageDataDTO;
-  leaderboard: LeaderboardEntryDTO[];
+  entries: LeaderboardEntryDTO[];
+  currentPlayer: LeaderboardEntryDTO | null;
 };
