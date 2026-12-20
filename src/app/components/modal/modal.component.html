@@ -117,6 +117,10 @@
           }
         }
         <div class="result-actions">
+          <button class="modal-action share" type="button" (click)="onShare()" [disabled]="isSharing">
+            <lucide-icon name="share-2" [size]="16"></lucide-icon>
+            {{ i18n.t('modal.result.share') }}
+          </button>
           <button class="modal-action" type="button" (click)="onPlayAgain()">
             {{ i18n.t(possibleContent?.mode === 'DAILY' ? 'modal.result.backToToday' : 'modal.result.playAgain') }}
           </button>
@@ -159,6 +163,10 @@
           }
         }
         <div class="result-actions">
+          <button class="modal-action share" type="button" (click)="onShare()" [disabled]="isSharing">
+            <lucide-icon name="share-2" [size]="16"></lucide-icon>
+            {{ i18n.t('modal.result.share') }}
+          </button>
           <button class="modal-action" type="button" (click)="onPlayAgain()">
             {{ i18n.t(possibleContent?.mode === 'DAILY' ? 'modal.result.backToToday' : 'modal.result.playAgain') }}
           </button>

@@ -48,6 +48,7 @@ export class GuessesComponent implements OnInit {
   @Output() historyRequested = new EventEmitter<void>();
   @Output() todayRequested = new EventEmitter<void>();
   @Input() launch: GameLaunch = { kind: 'FREE_NEW' };
+  @Input() challengeNumber?: number | null;
 
   public possibleContent?: GameResponseDTO;
   public sessionMode: GameMode = 'FREE';
@@ -98,6 +99,25 @@ export class GuessesComponent implements OnInit {
 
   get hasResult(): boolean {
     return this.isGameFinished && !!this.possibleContent;
+  }
+
+  get shareGrid(): string[] {
+    const result = this.possibleContent;
+    if (!result) return [];
+
+    const submittedRows = Math.min(result.guesses?.length ?? 0, this.guesses.length);
+    const grid: string[] = [];
+
+    for (let rowIndex = 0; rowIndex < submittedRows; rowIndex++) {
+      const row = this.guesses[rowIndex];
+      grid.push(row.letters.map((letter) => {
+        if (letter.state === LetterState.CORRECT) return '🟩';
+        if (letter.state === LetterState.PARTIAL_CORRECT) return '🟨';
+        return '⬛';
+      }).join(''));
+    }
+
+    return grid;
   }
 
   get canGiveUp(): boolean {

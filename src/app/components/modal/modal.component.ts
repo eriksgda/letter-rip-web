@@ -1,9 +1,11 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { ToastrService } from 'ngx-toastr';
 import { ModalType } from '../../types/enums/modal-type.enum';
 import { LucideAngularModule } from 'lucide-angular';
 import { GameResponseDTO } from '../../types/dto/game-responseDTO.type';
 import { GameMode } from '../../types/dto/game-mode.type';
 import { I18nService } from '../../services/i18n.service';
+import { ShareService } from '../../services/share.service';
 
 @Component({
   selector: 'app-modal',
@@ -22,8 +24,39 @@ export class ModalComponent {
 
   @Input() possibleContent?: GameResponseDTO;
   @Input() sessionMode: GameMode = 'FREE';
+  @Input() shareGrid: string[] = [];
+  @Input() dailyChallengeNumber?: number | null;
 
-  constructor(public i18n: I18nService) { }
+  public isSharing: boolean = false;
+
+  constructor(
+    public i18n: I18nService,
+    private shareService: ShareService,
+    private toastrService: ToastrService
+  ) { }
+
+  async onShare(): Promise<void> {
+    if (!this.possibleContent || this.isSharing) return;
+
+    this.isSharing = true;
+    try {
+      const outcome = await this.shareService.shareResult({
+        result: this.possibleContent,
+        grid: this.shareGrid,
+        dailyChallengeNumber: this.dailyChallengeNumber
+      });
+
+      if (outcome === 'shared') {
+        this.toastrService.success(this.i18n.t('share.shared'));
+      } else if (outcome === 'copied') {
+        this.toastrService.success(this.i18n.t('share.copied'));
+      } else if (outcome === 'failed') {
+        this.toastrService.error(this.i18n.t('share.error'));
+      }
+    } finally {
+      this.isSharing = false;
+    }
+  }
 
   onClose() {
     this.closed.emit();

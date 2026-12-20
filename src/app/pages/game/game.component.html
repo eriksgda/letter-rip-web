@@ -48,6 +48,7 @@
           @for (session of [gameSession]; track session) {
             <app-guesses
               [launch]="gameLaunch"
+              [challengeNumber]="dailyOverview?.challengeNumber"
               (gameFinished)="onGameFinished()"
               (newGameRequested)="startGame()"
               (historyRequested)="getMatchHistory()"
