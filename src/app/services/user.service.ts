@@ -1,4 +1,4 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { MatchHistoryDTO } from '../types/dto/match-historyDTO.type';
@@ -15,8 +15,12 @@ export class UserService {
 
   constructor(private httpClient: HttpClient) { }
 
-  getUserMatchHistory(): Observable<MatchHistoryDTO> {
-    return this.httpClient.get<MatchHistoryDTO>(`${this.apiUrl}/history`);
+  getUserMatchHistory(page: number = 0, size: number = 10): Observable<MatchHistoryDTO> {
+    const params = new HttpParams()
+      .set('page', page.toString())
+      .set('size', size.toString());
+
+    return this.httpClient.get<MatchHistoryDTO>(`${this.apiUrl}/history`, { params });
   }
 
   getUserStatus(): Observable<PlayerStatusDTO> {

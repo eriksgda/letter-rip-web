@@ -10,6 +10,7 @@ export class KeyActionService {
   public getKeyAction(key: string): KeyAction | null {
     if (key === KeyAction.SPACE) return KeyAction.SPACE;
     if (key === KeyAction.BACKSPACE) return KeyAction.BACKSPACE;
+    if (key === KeyAction.DELETE) return KeyAction.DELETE;
     if (key === KeyAction.ENTER) return KeyAction.ENTER;
     if (key === KeyAction.ARROW_LEFT) return KeyAction.ARROW_LEFT;
     if (key === KeyAction.ARROW_RIGHT) return KeyAction.ARROW_RIGHT;

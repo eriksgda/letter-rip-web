@@ -84,6 +84,12 @@ export class AccountSettingsComponent {
     });
   }
 
+  onEnterKey(event: Event): void {
+    if ((event.target as HTMLElement | null)?.tagName !== 'INPUT') return;
+    event.preventDefault();
+    this.submit();
+  }
+
   requestDelete(): void {
     this.confirmDelete = true;
   }

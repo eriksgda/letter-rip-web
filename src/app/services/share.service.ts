@@ -36,12 +36,12 @@ export class ShareService {
 
     const lines = [header.join(' · ')];
     if (options.grid.length > 0) {
-      lines.push(...options.grid);
+      lines.push('', ...options.grid);
     }
 
     const url = options.url ?? this.siteUrl();
     if (url) {
-      lines.push(url);
+      lines.push('', url);
     }
 
     return lines.join('\n');

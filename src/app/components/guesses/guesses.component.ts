@@ -358,12 +358,28 @@ export class GuessesComponent implements OnInit {
           this.currentLetterIndex++;
         }
         break;
-      case KeyAction.BACKSPACE:
-        if (this.currentLetterIndex > 0) {
+      case KeyAction.BACKSPACE: {
+        const currentLetters = this.guesses[this.currentLineIndex]?.letters;
+        if (!currentLetters) break;
+
+        const letterAtCursor = currentLetters[this.currentLetterIndex];
+        if (letterAtCursor && letterAtCursor.char !== "") {
+          letterAtCursor.char = "";
+        } else if (this.currentLetterIndex > 0) {
           this.currentLetterIndex--;
-          this.guesses[this.currentLineIndex].letters[this.currentLetterIndex].char = "";
+          currentLetters[this.currentLetterIndex].char = "";
         }
         break;
+      }
+      case KeyAction.DELETE: {
+        const currentLetters = this.guesses[this.currentLineIndex]?.letters;
+        if (!currentLetters) break;
+
+        if (this.currentLetterIndex < currentLetters.length) {
+          currentLetters[this.currentLetterIndex].char = "";
+        }
+        break;
+      }
       case KeyAction.ENTER:
         const guessToSubmit = this.guesses[this.currentLineIndex];
         const isComplete = guessToSubmit.letters.every(letter => letter.char !== "");

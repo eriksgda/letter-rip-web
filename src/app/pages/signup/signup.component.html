@@ -3,11 +3,11 @@
   [subtitle]="i18n.t('signup.subtitle')"
   [primaryBtnText]="i18n.t('signup.primary')"
   [secondaryBtnText]="i18n.t('signup.secondary')"
-  [disablePrimaryBtn]="!signupForm.valid"
+  [disablePrimaryBtn]="!signupForm.valid || isSubmitting"
   (submit)="submit()"
   (navigate)="navigate()"
 >
-  <form [formGroup]="signupForm" class="signup-form">
+  <form [formGroup]="signupForm" class="signup-form" (keydown.enter)="onEnterKey($event)">
     <div class="field">
       <app-primary-input
         formControlName="username"

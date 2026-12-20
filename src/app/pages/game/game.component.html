@@ -99,7 +99,7 @@
               <div class="stats-grid">
                 <div class="stat-card">
                   <span>{{ i18n.t('game.statsGames') }}</span>
-                  <strong>{{ historyEntries.length }}</strong>
+                  <strong>{{ historyTotalGames }}</strong>
                 </div>
                 <div class="stat-card">
                   <span>{{ i18n.t('game.statsWins') }}</span>
@@ -181,6 +181,22 @@
                   </article>
                 }
               </div>
+
+              @if (historyPagination && historyPagination.totalPages > 1) {
+                <div class="pagination">
+                  <button type="button" (click)="previousHistoryPage()" [disabled]="!historyPagination.hasPrevious">
+                    <lucide-icon name="arrow-left" [size]="15"></lucide-icon>
+                    {{ i18n.t('game.previous') }}
+                  </button>
+                  <span class="page-info">
+                    {{ i18n.t('game.page') }} {{ historyPagination.currentPage + 1 }} / {{ historyPagination.totalPages }}
+                  </span>
+                  <button type="button" (click)="nextHistoryPage()" [disabled]="!historyPagination.hasNext">
+                    {{ i18n.t('game.next') }}
+                    <lucide-icon name="arrow-right" [size]="15"></lucide-icon>
+                  </button>
+                </div>
+              }
             </div>
           }
         }

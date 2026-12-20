@@ -8,7 +8,7 @@ import { ModalType } from '../../types/enums/modal-type.enum';
 import { GuessesComponent } from '../../components/guesses/guesses.component';
 import { ModalComponent } from '../../components/modal/modal.component';
 import { UserService } from '../../services/user.service';
-import { MatchHistoryDTO } from '../../types/dto/match-historyDTO.type';
+import { GuessDistributionDTO, MatchHistoryDTO, MatchHistoryStatsDTO } from '../../types/dto/match-historyDTO.type';
 import { GameResponseDTO } from '../../types/dto/game-responseDTO.type';
 import { I18nService } from '../../services/i18n.service';
 import { GameService } from '../../services/game/game.service';
@@ -72,6 +72,8 @@ export class GameComponent implements OnInit {
   public isHistoryLoading: boolean = false;
   public historyError: boolean = false;
   public historyDistribution: DistributionEntry[] = [];
+  public readonly historyPageSize: number = 10;
+  private historyRequestId: number = 0;
 
   public leaderboard?: LeaderboardResponseDTO;
   public isLeaderboardLoading: boolean = false;
@@ -162,20 +164,23 @@ export class GameComponent implements OnInit {
     });
   }
 
-  getMatchHistory() {
+  getMatchHistory(page: number = 0) {
     this.newGameButtonFLag = false;
     this.contentFlag = ContentFlag.HISTORY;
+    const requestId = ++this.historyRequestId;
     this.isHistoryLoading = true;
     this.historyError = false;
     this.loadPlayerStatus();
 
-    this.userService.getUserMatchHistory().subscribe({
+    this.userService.getUserMatchHistory(page, this.historyPageSize).subscribe({
       next: (data) => {
+        if (requestId !== this.historyRequestId) return;
         this.history = data;
-        this.historyDistribution = this.buildDistribution(data.matchHistory);
+        this.historyDistribution = this.buildDistribution(data.stats?.distribution ?? []);
         this.isHistoryLoading = false;
       },
       error: () => {
+        if (requestId !== this.historyRequestId) return;
         this.isHistoryLoading = false;
         this.historyError = true;
         this.toastrService.error(this.i18n.t('game.historyFetchError'));
@@ -328,23 +333,17 @@ export class GameComponent implements OnInit {
     return `${Math.round(value ?? 0)}%`;
   }
 
-  private buildDistribution(entries: GameResponseDTO[]): DistributionEntry[] {
-    const wins = entries.filter((entry) => entry.status === 'WIN');
-    if (wins.length === 0) return [];
+  private buildDistribution(distribution: GuessDistributionDTO[]): DistributionEntry[] {
+    const entries = (distribution ?? []).filter((entry) => entry.count > 0);
+    if (entries.length === 0) return [];
 
-    const counts = new Map<number, number>();
-    wins.forEach((entry) => {
-      const tries = Math.max(1, entry.tries ?? 1);
-      counts.set(tries, (counts.get(tries) ?? 0) + 1);
-    });
-
-    const max = Math.max(...counts.values());
-    return [...counts.entries()]
-      .sort(([a], [b]) => a - b)
-      .map(([tries, count]) => ({
-        tries,
-        count,
-        percent: Math.round((count / max) * 100)
+    const max = Math.max(...entries.map((entry) => entry.count));
+    return [...entries]
+      .sort((a, b) => a.tries - b.tries)
+      .map((entry) => ({
+        tries: entry.tries,
+        count: entry.count,
+        percent: Math.round((entry.count / max) * 100)
       }));
   }
 
@@ -352,21 +351,47 @@ export class GameComponent implements OnInit {
     return this.history?.matchHistory ?? [];
   }
 
+  get historyStats(): MatchHistoryStatsDTO | undefined {
+    return this.history?.stats;
+  }
+
+  get historyPagination() {
+    return this.history?.pagination;
+  }
+
+  get historyTotalGames(): number {
+    return this.historyStats?.totalGames ?? this.historyEntries.length;
+  }
+
   get historyWins(): number {
-    return this.historyEntries.filter((entry) => entry.status === 'WIN').length;
+    return this.historyStats?.wins ?? this.historyEntries.filter((entry) => entry.status === 'WIN').length;
   }
 
   get historyLosses(): number {
-    return this.historyEntries.filter((entry) => entry.status !== 'WIN').length;
+    return this.historyStats?.losses ?? this.historyEntries.filter((entry) => entry.status !== 'WIN').length;
   }
 
   get historyWinRate(): number {
+    if (this.historyStats) return this.historyStats.winRate;
     const total = this.historyEntries.length;
     return total > 0 ? Math.round((this.historyWins * 100) / total) : 0;
   }
 
   get historyTotalPoints(): number {
-    return this.historyEntries.reduce((sum, entry) => sum + (entry.points ?? 0), 0);
+    return this.historyStats?.totalPoints
+      ?? this.historyEntries.reduce((sum, entry) => sum + (entry.points ?? 0), 0);
+  }
+
+  previousHistoryPage(): void {
+    const pagination = this.history?.pagination;
+    if (!pagination || !pagination.hasPrevious) return;
+    this.getMatchHistory(pagination.currentPage - 1);
+  }
+
+  nextHistoryPage(): void {
+    const pagination = this.history?.pagination;
+    if (!pagination || !pagination.hasNext) return;
+    this.getMatchHistory(pagination.currentPage + 1);
   }
 
   openLearnModal() {

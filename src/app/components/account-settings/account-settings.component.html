@@ -6,7 +6,7 @@
       <p>{{ i18n.t('settings.profileBody') }}</p>
     </header>
 
-    <form [formGroup]="accountForm" class="settings-form">
+    <form [formGroup]="accountForm" class="settings-form" (keydown.enter)="onEnterKey($event)">
       <div class="field">
         <app-primary-input
           formControlName="username"

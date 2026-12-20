@@ -26,6 +26,7 @@ import { I18nService } from '../../services/i18n.service';
 })
 export class LoginComponent {
   loginForm: FormGroup<LoginForm>;
+  isSubmitting: boolean = false;
 
   constructor(
     private router: Router,
@@ -40,18 +41,29 @@ export class LoginComponent {
   }
 
   submit() {
+    if (this.loginForm.invalid || this.isSubmitting) return;
+    this.isSubmitting = true;
+
     this.loginService.login(this.loginForm.value.username, this.loginForm.value.password).subscribe({
       next: () => {
+        this.isSubmitting = false;
         this.toastrService.success(this.i18n.t('login.success'));
         this.router.navigate(["game"]);
       },
       error: (error) => {
+        this.isSubmitting = false;
         const message = typeof error.error === 'string' && error.error.length > 0
           ? error.error
           : this.i18n.t('login.error');
         this.toastrService.error(message);
       }
     });
+  }
+
+  onEnterKey(event: Event) {
+    if ((event.target as HTMLElement | null)?.tagName !== 'INPUT') return;
+    event.preventDefault();
+    this.submit();
   }
 
   navigate() {

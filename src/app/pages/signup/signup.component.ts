@@ -28,6 +28,7 @@ function passwordsMatchValidator(group: AbstractControl): ValidationErrors | nul
 })
 export class SignupComponent {
   signupForm: FormGroup<SignupForm>;
+  isSubmitting: boolean = false;
 
   constructor(
     private router: Router,
@@ -43,18 +44,29 @@ export class SignupComponent {
   }
 
   submit() {
+    if (this.signupForm.invalid || this.isSubmitting) return;
+    this.isSubmitting = true;
+
     this.signupService.signup(this.signupForm.value.username, this.signupForm.value.password).subscribe({
       next: () => {
+        this.isSubmitting = false;
         this.toastrService.success(this.i18n.t('signup.success'));
         this.router.navigate(["game"]);
       },
       error: (error) => {
+        this.isSubmitting = false;
         const message = typeof error.error === 'string' && error.error.length > 0
           ? error.error
           : this.i18n.t('signup.error');
         this.toastrService.error(message);
       }
     });
+  }
+
+  onEnterKey(event: Event) {
+    if ((event.target as HTMLElement | null)?.tagName !== 'INPUT') return;
+    event.preventDefault();
+    this.submit();
   }
 
   navigate() {
