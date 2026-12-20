@@ -53,6 +53,9 @@
   "sidebar.rank": "Rank",
   "sidebar.winRate": "Win rate",
   "sidebar.games": "Games",
+  "sidebar.streak": "Win streak",
+  "sidebar.days": "days",
+  "sidebar.bestStreak": "Best streak",
 
   "game.newGame": "New game",
   "game.matchHistory": "Match history",

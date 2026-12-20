@@ -174,6 +174,10 @@ export class GameComponent implements OnInit {
     return playerName === this.authService.getUsername();
   }
 
+  formatWinRate(value: number | null | undefined): string {
+    return `${Math.round(value ?? 0)}%`;
+  }
+
   private buildDistribution(entries: GameResponseDTO[]): DistributionEntry[] {
     const wins = entries.filter((entry) => entry.status === 'WIN');
     if (wins.length === 0) return [];

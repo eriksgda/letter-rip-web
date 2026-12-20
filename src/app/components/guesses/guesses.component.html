@@ -13,8 +13,9 @@
     </button>
   </div>
 } @else {
-  <div class="game-toolbar">
-    <div class="toolbar-chips">
+  <div class="game-panel">
+    <div class="game-toolbar">
+      <div class="toolbar-chips">
       <span class="toolbar-chip">
         <lucide-icon name="target" [size]="15"></lucide-icon>
         {{ wordLength }} {{ i18n.t('guesses.letters') }}
@@ -28,13 +29,13 @@
         {{ i18n.t('guesses.try') }} {{ currentAttempt }} / {{ attemptsTotal }}
       </span>
     </div>
-    <button class="give-up-btn" type="button" (click)="openGiveUpConfirm()">
+      <button class="give-up-btn" type="button" (click)="openGiveUpConfirm()" [disabled]="!canGiveUp">
       <lucide-icon name="flag" [size]="15"></lucide-icon>
       {{ i18n.t('guesses.giveUp') }}
     </button>
-  </div>
+    </div>
 
-  <div class="board-scroll">
+    <div class="board-scroll">
     <div class="board" role="grid" [attr.aria-label]="i18n.t('guesses.board')" [attr.aria-busy]="isSubmitting">
       @for (guess of this.guesses; let rowIndex = $index; track rowIndex) {
         <div
@@ -60,6 +61,7 @@
           }
         </div>
       }
+      </div>
     </div>
   </div>
 

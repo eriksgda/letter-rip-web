@@ -29,11 +29,18 @@
       </div>
       <div class="stat-item">
         <span>{{ i18n.t('sidebar.winRate') }}</span>
-        <strong>{{ status ? (status.winRate + '%') : '—' }}</strong>
+        <strong>{{ status ? (status.winRate.toFixed(0) + '%') : '—' }}</strong>
       </div>
       <div class="stat-item">
         <span>{{ i18n.t('sidebar.games') }}</span>
         <strong>{{ status?.totalGames ?? '—' }}</strong>
+      </div>
+      <div class="stat-item streak" [title]="i18n.t('sidebar.bestStreak') + ': ' + (status?.longestStreak ?? 0)">
+        <span>
+          <lucide-icon name="flame" [size]="14"></lucide-icon>
+          {{ i18n.t('sidebar.streak') }}
+        </span>
+        <strong>{{ status?.currentStreak ?? 0 }} {{ i18n.t('sidebar.days') }}</strong>
       </div>
     </div>
   </div>
@@ -59,10 +66,6 @@
     <button class="btn-settings" type="button" (click)="openSettings()">
       <lucide-icon name="settings" [size]="18"></lucide-icon>
       {{ i18n.t('sidebar.settings') }}
-    </button>
-    <button class="btn-learn" type="button" (click)="openLearn()">
-      <lucide-icon name="book-open" [size]="18"></lucide-icon>
-      {{ i18n.t('sidebar.howToPlay') }}
     </button>
     <button
       class="btn-language"

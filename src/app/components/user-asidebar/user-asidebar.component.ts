@@ -15,7 +15,6 @@ export class UserAsidebarComponent {
   @Output() newHistoryEvent = new EventEmitter<void>();
   @Output() leaderboardEvent = new EventEmitter<void>();
   @Output() settingsEvent = new EventEmitter<void>();
-  @Output() learnEvent = new EventEmitter<void>();
 
   @Input() isGameStarted: boolean = false;
   @Input() status?: PlayerStatusDTO;
@@ -48,10 +47,6 @@ export class UserAsidebarComponent {
 
   openSettings(): void {
     this.settingsEvent.emit();
-  }
-
-  openLearn(): void {
-    this.learnEvent.emit();
   }
 
   logout(): void {

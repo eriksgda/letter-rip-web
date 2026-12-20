@@ -19,6 +19,7 @@ main {
 }
 
 .main-section {
+  position: relative;
   display: flex;
   flex-direction: column;
   flex: 1;
@@ -27,12 +28,36 @@ main {
   overflow: hidden;
 }
 
+.learn-fab {
+  position: absolute;
+  top: 1rem;
+  right: 1.25rem;
+  z-index: 20;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  border: 1px solid var.$border-color;
+  background: rgba(255, 255, 255, 0.05);
+  color: var.$text-muted;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease, transform 0.15s ease;
+
+  &:hover {
+    background: rgba(255, 255, 255, 0.1);
+    color: var.$text-color;
+    transform: translateY(-1px);
+  }
+}
+
 .game-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
-  padding: 1.6rem clamp(1.25rem, 3vw, 2.5rem) 0.75rem;
+  padding: 1.6rem 4.5rem 0.75rem clamp(1.25rem, 3vw, 2.5rem);
 
   .eyebrow {
     font-size: 0.72rem;
@@ -577,6 +602,10 @@ main {
   .content-area {
     flex: 1;
     min-height: 0;
+
+    &.game-mode {
+      padding-top: 3.1rem;
+    }
   }
 
   .game-header {

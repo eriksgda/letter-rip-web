@@ -53,6 +53,9 @@
   "sidebar.rank": "Posição",
   "sidebar.winRate": "Taxa de vitória",
   "sidebar.games": "Jogos",
+  "sidebar.streak": "Sequência de vitórias",
+  "sidebar.days": "dias",
+  "sidebar.bestStreak": "Melhor sequência",
 
   "game.newGame": "Novo jogo",
   "game.matchHistory": "Histórico de partidas",

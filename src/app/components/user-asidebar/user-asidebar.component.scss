@@ -131,6 +131,27 @@
       font-size: 1.05rem;
       color: var.$text-color;
     }
+
+    &.streak {
+      grid-column: 1 / -1;
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(249, 115, 22, 0.1);
+      border: 1px solid rgba(249, 115, 22, 0.28);
+
+      span {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        color: #fdba74;
+      }
+
+      strong {
+        font-size: 0.95rem;
+        color: #ffedd5;
+      }
+    }
   }
 }
 

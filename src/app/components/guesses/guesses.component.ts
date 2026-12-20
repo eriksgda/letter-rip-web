@@ -96,6 +96,10 @@ export class GuessesComponent implements OnInit {
     return this.isGameFinished && !!this.possibleContent;
   }
 
+  get canGiveUp(): boolean {
+    return !this.isGameFinished && !this.isLoading && !this.loadError && !this.isSubmitting;
+  }
+
   get tileSize(): string {
     const size = Math.max(1.9, Math.min(3.5, 30 / Math.max(this.wordLength, 5)));
     return `${size.toFixed(2)}rem`;
@@ -461,7 +465,7 @@ export class GuessesComponent implements OnInit {
   }
 
   openGiveUpConfirm() {
-    if (this.isGameFinished || this.isLoading || this.loadError || this.isSubmitting) return;
+    if (!this.canGiveUp) return;
     this.openModal(ModalType.CONFIRM_GIVE_UP);
   }
 

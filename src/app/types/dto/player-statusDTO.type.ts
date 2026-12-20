@@ -10,4 +10,6 @@ export type PlayerStatusDTO = {
   averageTriesPerGame: number;
   bestScore: number;
   lastPlayedAt: string | null;
+  currentStreak: number;
+  longestStreak: number;
 };

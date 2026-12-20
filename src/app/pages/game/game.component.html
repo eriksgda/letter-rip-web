@@ -4,13 +4,22 @@
     (newHistoryEvent)="getMatchHistory()"
     (leaderboardEvent)="openLeaderboard()"
     (settingsEvent)="openSettings()"
-    (learnEvent)="openLearnModal()"
     [isGameStarted]="this.newGameButtonFLag"
     [status]="playerStatus"
   >
   </app-user-asidebar>
 
   <section class="main-section">
+    <button
+      class="learn-fab"
+      type="button"
+      (click)="openLearnModal()"
+      [attr.aria-label]="i18n.t('auth.howToPlay')"
+      [title]="i18n.t('auth.howToPlay')"
+    >
+      <lucide-icon name="circle-question-mark" [size]="20"></lucide-icon>
+    </button>
+
     @if (this.contentFlag !== ContentFlag.GAME) {
       <header class="game-header">
         <div>
@@ -195,7 +204,7 @@
                     <span class="col-points">{{ entry.totalPoints }}</span>
                     <span class="col-games">{{ entry.totalGames }}</span>
                     <span class="col-wins">{{ entry.wonGames }}</span>
-                    <span class="col-rate">{{ entry.winRate }}%</span>
+                    <span class="col-rate">{{ formatWinRate(entry.winRate) }}</span>
                   </div>
                 }
               </div>
