@@ -8,19 +8,22 @@
     (dailyEvent)="openToday()"
     [isGameStarted]="this.newGameButtonFLag"
     [status]="playerStatus"
+    [activeContent]="contentFlag"
   >
   </app-user-asidebar>
 
   <section class="main-section">
-    <button
-      class="learn-fab"
-      type="button"
-      (click)="openLearnModal()"
-      [attr.aria-label]="i18n.t('auth.howToPlay')"
-      [title]="i18n.t('auth.howToPlay')"
-    >
-      <lucide-icon name="circle-question-mark" [size]="20"></lucide-icon>
-    </button>
+    @if (this.contentFlag !== ContentFlag.GAME) {
+      <button
+        class="learn-fab"
+        type="button"
+        (click)="openLearnModal()"
+        [attr.aria-label]="i18n.t('auth.howToPlay')"
+        [title]="i18n.t('auth.howToPlay')"
+      >
+        <lucide-icon name="circle-question-mark" [size]="20"></lucide-icon>
+      </button>
+    }
 
     @if (this.contentFlag !== ContentFlag.GAME) {
       <header class="game-header">
@@ -335,6 +338,8 @@
   <app-modal
     [class.open]="isLearnModalOpen"
     [type]="ModalType.LEARN"
+    [attr.aria-hidden]="isLearnModalOpen ? null : 'true'"
+    [attr.inert]="isLearnModalOpen ? null : ''"
     (closed)="closeLearnModal()"
   ></app-modal>
   <div class="overlay" [class.open]="isLearnModalOpen" (click)="closeLearnModal()"></div>

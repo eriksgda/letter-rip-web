@@ -42,7 +42,16 @@
     </div>
 
     <div class="board-scroll">
-    <div class="board" role="grid" [attr.aria-label]="i18n.t('guesses.board')" [attr.aria-busy]="isSubmitting">
+    <div
+      class="board"
+      role="grid"
+      [style.--cols]="wordLength"
+      [style.--tile-size]="tileSize"
+      [style.--tile-font]="tileFontSize"
+      [style.--board-width]="boardWidth"
+      [attr.aria-label]="i18n.t('guesses.board')"
+      [attr.aria-busy]="isSubmitting"
+    >
       @for (guess of this.guesses; let rowIndex = $index; track rowIndex) {
         <div
           #guessRow
@@ -118,6 +127,8 @@
   [sessionMode]="sessionMode"
   [shareGrid]="shareGrid"
   [dailyChallengeNumber]="challengeNumber"
+  [attr.aria-hidden]="isModalOpen ? null : 'true'"
+  [attr.inert]="isModalOpen ? null : ''"
   (closed)="onModalClosed()"
   (confirmed)="confirmGiveUp()"
   (playAgain)="onPlayAgain()"

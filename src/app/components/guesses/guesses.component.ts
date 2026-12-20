@@ -126,8 +126,19 @@ export class GuessesComponent implements OnInit {
   }
 
   get tileSize(): string {
-    const size = Math.max(1.9, Math.min(3.5, 30 / Math.max(this.wordLength, 5)));
+    const size = Math.max(1.58, Math.min(3.25, 27 / Math.max(this.wordLength, 5)));
     return `${size.toFixed(2)}rem`;
+  }
+
+  get tileFontSize(): string {
+    const size = parseFloat(this.tileSize);
+    return `${Math.max(0.85, Math.min(1.55, size * 0.48)).toFixed(2)}rem`;
+  }
+
+  get boardWidth(): string {
+    const size = parseFloat(this.tileSize);
+    const gaps = Math.max(0, this.wordLength - 1) * 0.4;
+    return `${(this.wordLength * size + gaps + 1.15).toFixed(2)}rem`;
   }
 
   isActiveRow(rowIndex: number): boolean {

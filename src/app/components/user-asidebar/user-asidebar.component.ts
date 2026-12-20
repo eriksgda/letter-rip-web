@@ -3,6 +3,7 @@ import { LucideAngularModule } from 'lucide-angular';
 import { AuthService } from '../../services/auth.service';
 import { I18nService } from '../../services/i18n.service';
 import { PlayerStatusDTO } from '../../types/dto/player-statusDTO.type';
+import { ContentFlag } from '../../types/enums/content-flag.enum';
 
 @Component({
   selector: 'app-user-asidebar',
@@ -20,6 +21,9 @@ export class UserAsidebarComponent {
 
   @Input() isGameStarted: boolean = false;
   @Input() status?: PlayerStatusDTO;
+  @Input() activeContent?: ContentFlag;
+
+  protected readonly ContentFlag = ContentFlag;
 
   constructor(
     private authService: AuthService,

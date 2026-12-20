@@ -13,8 +13,8 @@ main {
   overflow: hidden;
   color: var.$text-color;
   background:
-    radial-gradient(circle at 18% 12%, rgba(124, 92, 255, 0.14), transparent 42%),
-    radial-gradient(circle at 82% 86%, rgba(45, 212, 191, 0.08), transparent 40%),
+    radial-gradient(circle at 75% 8%, rgba(124, 92, 255, 0.1), transparent 36%),
+    radial-gradient(circle at 20% 90%, rgba(45, 212, 191, 0.06), transparent 38%),
     var.$bg-color;
 }
 
@@ -30,23 +30,23 @@ main {
 
 .learn-fab {
   position: absolute;
-  top: 1rem;
-  right: 1.25rem;
+  top: 0.9rem;
+  right: 1rem;
   z-index: 20;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 42px;
-  height: 42px;
-  border-radius: 12px;
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
   border: 1px solid var.$border-color;
-  background: rgba(255, 255, 255, 0.05);
+  background: rgba(255, 255, 255, 0.04);
   color: var.$text-muted;
   cursor: pointer;
   transition: background 0.2s ease, color 0.2s ease, transform 0.15s ease;
 
   &:hover {
-    background: rgba(255, 255, 255, 0.1);
+    background: rgba(255, 255, 255, 0.09);
     color: var.$text-color;
     transform: translateY(-1px);
   }
@@ -57,19 +57,19 @@ main {
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
-  padding: 1.6rem 4.5rem 0.75rem clamp(1.25rem, 3vw, 2.5rem);
+  padding: 1.15rem 3.6rem 0.55rem clamp(1rem, 2.6vw, 2rem);
 
   .eyebrow {
-    font-size: 0.72rem;
-    font-weight: 600;
+    font-size: 0.65rem;
+    font-weight: 700;
     letter-spacing: 0.16em;
     text-transform: uppercase;
     color: var.$primary-hover;
-    margin-bottom: 0.25rem;
+    margin-bottom: 0.18rem;
   }
 
   h2 {
-    font-size: clamp(1.5rem, 2.4vw, 2rem);
+    font-size: clamp(1.35rem, 2.2vw, 1.75rem);
     font-weight: 700;
     color: var.$text-color;
   }
@@ -77,12 +77,12 @@ main {
   .header-note {
     display: inline-flex;
     align-items: center;
-    gap: 0.45rem;
-    padding: 0.45rem 0.8rem;
+    gap: 0.4rem;
+    padding: 0.38rem 0.7rem;
     border-radius: 999px;
-    font-size: 0.78rem;
+    font-size: 0.72rem;
     color: var.$text-muted;
-    background: rgba(255, 255, 255, 0.04);
+    background: rgba(255, 255, 255, 0.03);
     border: 1px solid var.$border-color;
     white-space: nowrap;
   }
@@ -96,11 +96,11 @@ main {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
-  padding: clamp(1rem, 2.5vw, 2rem) clamp(1.25rem, 3vw, 2.5rem) clamp(1.5rem, 3vw, 2.5rem);
+  padding: 0.75rem clamp(1rem, 2.6vw, 2rem) clamp(1rem, 2.5vw, 1.75rem);
 
   &.game-mode {
     overflow: hidden;
-    padding: 0.75rem clamp(0.75rem, 2.5vw, 2rem) 0.9rem;
+    padding: 0.5rem clamp(0.6rem, 2.2vw, 1.5rem) 0.75rem;
 
     ::ng-deep app-guesses {
       flex: 1 1 0;
@@ -116,24 +116,26 @@ main {
   flex-direction: column;
   align-items: center;
   text-align: center;
-  gap: 0.9rem;
-  max-width: 520px;
-  padding: 2.5rem 2rem;
+  gap: 0.8rem;
+  max-width: 480px;
+  margin: auto;
+  padding: 2.1rem 1.7rem;
   border-radius: var.$radius-lg;
-  background: rgba(255, 255, 255, 0.03);
+  background: rgba(255, 255, 255, 0.025);
   border: 1px solid var.$border-color;
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.3);
+  box-shadow: var.$shadow-lg;
 
   h2,
   h3 {
-    font-size: clamp(1.4rem, 2.4vw, 1.85rem);
+    font-size: clamp(1.25rem, 2.2vw, 1.65rem);
     color: var.$text-color;
   }
 
   p {
     color: var.$text-muted;
     line-height: 1.6;
-    max-width: 420px;
+    max-width: 400px;
+    font-size: 0.88rem;
 
     strong {
       color: #fff;
@@ -144,37 +146,35 @@ main {
 
 .state-icon,
 .welcome-icon {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 62px;
-  height: 62px;
-  border-radius: 18px;
+  display: grid;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  border-radius: 16px;
   color: #d9d0ff;
-  background: rgba(124, 92, 255, 0.16);
-  border: 1px solid rgba(124, 92, 255, 0.35);
-  margin-bottom: 0.25rem;
+  background: rgba(124, 92, 255, 0.14);
+  border: 1px solid rgba(124, 92, 255, 0.3);
 }
 
 .welcome-tips {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 0.6rem 1rem;
-  margin-top: 0.5rem;
-  font-size: 0.8rem;
+  gap: 0.55rem 0.9rem;
+  margin-top: 0.35rem;
+  font-size: 0.76rem;
   color: var.$text-muted;
 
   .dot {
     display: inline-block;
-    width: 10px;
-    height: 10px;
+    width: 9px;
+    height: 9px;
     border-radius: 3px;
-    margin-right: 0.35rem;
+    margin-right: 0.3rem;
 
     &.correct { background: var.$success-color; }
     &.present { background: var.$warning-color; }
-    &.absent { background: rgba(255, 255, 255, 0.18); }
+    &.absent { background: rgba(255, 255, 255, 0.2); }
   }
 }
 
@@ -182,15 +182,16 @@ main {
 .btn-retry {
   display: inline-flex;
   align-items: center;
-  gap: 0.5rem;
-  padding: 0.7rem 1.2rem;
-  border-radius: 12px;
+  gap: 0.45rem;
+  padding: 0.65rem 1.1rem;
+  border-radius: 10px;
   border: none;
   cursor: pointer;
   font-weight: 600;
+  font-size: 0.85rem;
   color: #fff;
-  background: linear-gradient(135deg, var.$primary-color, var.$primary-hover);
-  box-shadow: 0 10px 24px rgba(124, 92, 255, 0.3);
+  background: linear-gradient(135deg, var.$primary-color, #6247ea);
+  box-shadow: 0 8px 20px rgba(124, 92, 255, 0.26);
   transition: transform 0.2s ease;
 
   &:hover {
@@ -199,38 +200,39 @@ main {
 }
 
 .spinner {
-  width: 34px;
-  height: 34px;
+  width: 32px;
+  height: 32px;
   border-radius: 50%;
-  border: 3px solid rgba(255, 255, 255, 0.12);
+  border: 3px solid rgba(255, 255, 255, 0.1);
   border-top-color: var.$primary-color;
   animation: spin 0.8s linear infinite;
 }
 
 .history-container {
   width: min(900px, 100%);
+  margin: 0 auto;
   display: flex;
   flex-direction: column;
-  gap: 1.25rem;
+  gap: 1rem;
 }
 
 .stats-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
-  gap: 0.75rem;
+  grid-template-columns: repeat(auto-fit, minmax(118px, 1fr));
+  gap: 0.65rem;
 }
 
 .stat-card {
   display: flex;
   flex-direction: column;
-  gap: 0.25rem;
-  padding: 1rem 1.1rem;
-  border-radius: var.$radius-md;
-  background: rgba(255, 255, 255, 0.03);
+  gap: 0.15rem;
+  padding: 0.85rem 0.95rem;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.025);
   border: 1px solid var.$border-color;
 
   span {
-    font-size: 0.72rem;
+    font-size: 0.64rem;
     text-transform: uppercase;
     letter-spacing: 0.08em;
     color: var.$text-muted;
@@ -238,13 +240,13 @@ main {
 
   strong {
     font-family: "Outfit", "Poppins", sans-serif;
-    font-size: 1.6rem;
+    font-size: 1.45rem;
     color: var.$text-color;
   }
 
   &.accent {
-    background: rgba(124, 92, 255, 0.12);
-    border-color: rgba(124, 92, 255, 0.32);
+    background: rgba(124, 92, 255, 0.1);
+    border-color: rgba(124, 92, 255, 0.28);
 
     strong {
       color: #d9d0ff;
@@ -253,19 +255,19 @@ main {
 }
 
 .distribution-card {
-  padding: 1.1rem 1.25rem;
-  border-radius: var.$radius-md;
-  background: rgba(255, 255, 255, 0.03);
+  padding: 0.95rem 1.05rem;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.025);
   border: 1px solid var.$border-color;
 
   h3 {
-    font-size: 1rem;
+    font-size: 0.92rem;
     color: var.$text-color;
-    margin-bottom: 0.75rem;
+    margin-bottom: 0.65rem;
   }
 
   .empty-note {
-    font-size: 0.85rem;
+    font-size: 0.8rem;
     color: var.$text-muted;
   }
 }
@@ -273,23 +275,23 @@ main {
 .distribution-list {
   display: flex;
   flex-direction: column;
-  gap: 0.45rem;
+  gap: 0.4rem;
 }
 
 .distribution-row {
   display: grid;
-  grid-template-columns: 96px minmax(0, 1fr) 32px;
+  grid-template-columns: 90px minmax(0, 1fr) 28px;
   align-items: center;
-  gap: 0.6rem;
+  gap: 0.55rem;
 
   .distribution-label {
-    font-size: 0.78rem;
+    font-size: 0.74rem;
     color: var.$text-muted;
     white-space: nowrap;
   }
 
   .distribution-track {
-    height: 18px;
+    height: 14px;
     border-radius: 999px;
     background: rgba(255, 255, 255, 0.05);
     overflow: hidden;
@@ -297,14 +299,14 @@ main {
 
   .distribution-fill {
     height: 100%;
-    min-width: 1.6rem;
+    min-width: 1.4rem;
     border-radius: 999px;
-    background: linear-gradient(90deg, var.$primary-color, var.$primary-hover);
+    background: linear-gradient(90deg, var.$primary-color, #8fb4ff);
     transition: width 0.35s ease;
   }
 
   .distribution-count {
-    font-size: 0.78rem;
+    font-size: 0.74rem;
     font-weight: 600;
     color: var.$text-color;
     text-align: right;
@@ -313,33 +315,34 @@ main {
 
 .leaderboard-container {
   width: min(880px, 100%);
+  margin: 0 auto;
   display: flex;
   flex-direction: column;
-  gap: 1rem;
+  gap: 0.9rem;
 }
 
 .leaderboard-controls {
   display: flex;
   flex-direction: column;
-  gap: 0.7rem;
+  gap: 0.6rem;
 }
 
 .period-tabs {
   display: inline-flex;
   align-self: flex-start;
   gap: 0.2rem;
-  padding: 0.25rem;
-  border-radius: 12px;
-  background: rgba(255, 255, 255, 0.04);
+  padding: 0.22rem;
+  border-radius: 11px;
+  background: rgba(255, 255, 255, 0.035);
   border: 1px solid var.$border-color;
 
   .period-tab {
-    padding: 0.45rem 0.9rem;
+    padding: 0.42rem 0.8rem;
     border: none;
-    border-radius: 9px;
+    border-radius: 8px;
     background: transparent;
     color: var.$text-muted;
-    font-size: 0.82rem;
+    font-size: 0.78rem;
     font-weight: 600;
     cursor: pointer;
     transition: background 0.2s ease, color 0.2s ease;
@@ -350,8 +353,8 @@ main {
 
     &.active {
       color: #fff;
-      background: linear-gradient(135deg, var.$primary-color, var.$primary-hover);
-      box-shadow: 0 4px 14px rgba(124, 92, 255, 0.3);
+      background: linear-gradient(135deg, var.$primary-color, #6247ea);
+      box-shadow: 0 4px 12px rgba(124, 92, 255, 0.26);
     }
   }
 }
@@ -359,67 +362,65 @@ main {
 .board-chips {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.4rem;
+  gap: 0.35rem;
 
   .board-chip {
-    min-width: 2.5rem;
-    padding: 0.32rem 0.72rem;
+    min-width: 2.4rem;
+    padding: 0.28rem 0.65rem;
     border-radius: 999px;
     border: 1px solid var.$border-color;
-    background: rgba(255, 255, 255, 0.03);
+    background: rgba(255, 255, 255, 0.025);
     color: var.$text-muted;
-    font-size: 0.78rem;
+    font-size: 0.75rem;
     font-weight: 600;
     cursor: pointer;
     transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
 
     &:hover {
       color: var.$text-color;
-      border-color: rgba(255, 255, 255, 0.18);
+      border-color: var.$border-strong;
     }
 
     &.active {
-      color: #d9d0ff;
-      background: rgba(124, 92, 255, 0.18);
-      border-color: rgba(124, 92, 255, 0.48);
+      color: #e4ddff;
+      background: rgba(124, 92, 255, 0.16);
+      border-color: rgba(124, 92, 255, 0.42);
     }
   }
 }
 
 .leaderboard-hint {
-  font-size: 0.78rem;
+  font-size: 0.74rem;
   line-height: 1.45;
   color: var.$text-muted;
 }
 
 .leaderboard-card {
   width: 100%;
-  border-radius: var.$radius-md;
-  background: rgba(255, 255, 255, 0.03);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.025);
   border: 1px solid var.$border-color;
   overflow: hidden;
 
   &.pinned-card {
-    border-color: rgba(124, 92, 255, 0.35);
-    background: rgba(124, 92, 255, 0.06);
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.18);
+    border-color: rgba(124, 92, 255, 0.32);
+    background: rgba(124, 92, 255, 0.05);
 
     .pinned-caption {
       display: flex;
       align-items: center;
-      gap: 0.4rem;
-      padding: 0.55rem 1rem;
-      font-size: 0.66rem;
+      gap: 0.35rem;
+      padding: 0.5rem 0.9rem;
+      font-size: 0.62rem;
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.08em;
       color: #c7b8ff;
-      border-bottom: 1px solid rgba(124, 92, 255, 0.2);
+      border-bottom: 1px solid rgba(124, 92, 255, 0.18);
     }
 
     .pinned-row {
       border-bottom: none;
-      box-shadow: none;
       background: transparent;
     }
   }
@@ -428,10 +429,10 @@ main {
 .leaderboard-head,
 .leaderboard-row {
   display: grid;
-  grid-template-columns: 74px minmax(0, 1fr) 104px 70px 68px 106px;
+  grid-template-columns: 66px minmax(0, 1fr) 98px 62px 58px 94px;
   align-items: center;
-  gap: 0.5rem;
-  padding: 0.75rem 1rem;
+  gap: 0.45rem;
+  padding: 0.65rem 0.9rem;
 
   .col-points,
   .col-games,
@@ -450,24 +451,20 @@ main {
 }
 
 .leaderboard-head {
-  font-size: 0.64rem;
-  font-weight: 600;
+  font-size: 0.6rem;
+  font-weight: 700;
   line-height: 1.3;
   text-transform: uppercase;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.06em;
   color: var.$text-muted;
-  background: rgba(255, 255, 255, 0.03);
+  background: rgba(255, 255, 255, 0.025);
   border-bottom: 1px solid var.$border-color;
-
-  .col-rank {
-    white-space: nowrap;
-  }
 }
 
 .leaderboard-row {
-  font-size: 0.86rem;
+  font-size: 0.82rem;
   color: var.$text-color;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.045);
   transition: background 0.2s ease;
 
   &:last-child {
@@ -475,38 +472,37 @@ main {
   }
 
   &:hover {
-    background: rgba(255, 255, 255, 0.03);
+    background: rgba(255, 255, 255, 0.025);
   }
 
   &.is-me {
-    background: rgba(124, 92, 255, 0.12);
+    background: rgba(124, 92, 255, 0.1);
     box-shadow: inset 3px 0 0 var.$primary-color;
   }
 
   .you-tag {
     font-style: normal;
-    font-size: 0.66rem;
+    font-size: 0.6rem;
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.06em;
-    padding: 0.12rem 0.4rem;
+    padding: 0.1rem 0.35rem;
     border-radius: 999px;
-    margin-left: 0.35rem;
+    margin-left: 0.3rem;
     color: #d9d0ff;
-    background: rgba(124, 92, 255, 0.22);
-    border: 1px solid rgba(124, 92, 255, 0.4);
+    background: rgba(124, 92, 255, 0.2);
+    border: 1px solid rgba(124, 92, 255, 0.36);
   }
 }
 
 .leaderboard-note {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
-  padding: 0.7rem 0.95rem;
-  border-radius: var.$radius-md;
-  border: 1px dashed rgba(255, 255, 255, 0.16);
-  background: rgba(255, 255, 255, 0.02);
-  font-size: 0.8rem;
+  gap: 0.45rem;
+  padding: 0.65rem 0.85rem;
+  border-radius: 12px;
+  border: 1px dashed rgba(255, 255, 255, 0.14);
+  font-size: 0.76rem;
   line-height: 1.4;
   color: var.$text-muted;
 }
@@ -515,19 +511,19 @@ main {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 38px;
-  padding: 0.18rem 0.4rem;
-  border-radius: 8px;
+  min-width: 34px;
+  padding: 0.14rem 0.35rem;
+  border-radius: 7px;
   font-weight: 700;
-  font-size: 0.8rem;
+  font-size: 0.76rem;
   color: var.$text-muted;
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.045);
+  border: 1px solid rgba(255, 255, 255, 0.07);
 
   &.top {
     color: #fde68a;
-    background: rgba(234, 179, 8, 0.14);
-    border-color: rgba(234, 179, 8, 0.32);
+    background: rgba(234, 179, 8, 0.12);
+    border-color: rgba(234, 179, 8, 0.28);
   }
 }
 
@@ -535,35 +531,35 @@ main {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 0.9rem;
+  gap: 0.75rem;
   flex-wrap: wrap;
 
   button {
     display: inline-flex;
     align-items: center;
-    gap: 0.35rem;
-    padding: 0.5rem 0.9rem;
-    border-radius: 10px;
+    gap: 0.3rem;
+    padding: 0.45rem 0.8rem;
+    border-radius: 9px;
     border: 1px solid var.$border-color;
-    background: rgba(255, 255, 255, 0.04);
+    background: rgba(255, 255, 255, 0.035);
     color: var.$text-color;
-    font-size: 0.82rem;
+    font-size: 0.78rem;
     font-weight: 600;
     cursor: pointer;
     transition: background 0.2s ease, opacity 0.2s ease;
 
     &:hover:not(:disabled) {
-      background: rgba(255, 255, 255, 0.09);
+      background: rgba(255, 255, 255, 0.08);
     }
 
     &:disabled {
-      opacity: 0.4;
+      opacity: 0.38;
       cursor: not-allowed;
     }
   }
 
   .page-info {
-    font-size: 0.82rem;
+    font-size: 0.78rem;
     color: var.$text-muted;
   }
 }
@@ -571,22 +567,22 @@ main {
 .history-list {
   display: flex;
   flex-direction: column;
-  gap: 0.85rem;
+  gap: 0.7rem;
 }
 
 .history-card {
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
-  padding: 1.1rem 1.25rem;
-  border-radius: var.$radius-md;
-  background: rgba(255, 255, 255, 0.03);
+  gap: 0.65rem;
+  padding: 0.95rem 1.05rem;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.025);
   border: 1px solid var.$border-color;
   transition: border-color 0.2s ease, background 0.2s ease;
 
   &:hover {
-    background: rgba(255, 255, 255, 0.045);
-    border-color: rgba(255, 255, 255, 0.16);
+    background: rgba(255, 255, 255, 0.04);
+    border-color: var.$border-strong;
   }
 }
 
@@ -601,49 +597,49 @@ main {
 .word-tiles {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.25rem;
+  gap: 0.22rem;
 
   .mini-tile {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 1.7rem;
-    height: 1.7rem;
-    border-radius: 7px;
-    background: rgba(124, 92, 255, 0.16);
-    border: 1px solid rgba(124, 92, 255, 0.35);
+    width: 1.6rem;
+    height: 1.6rem;
+    border-radius: 6px;
+    background: rgba(124, 92, 255, 0.14);
+    border: 1px solid rgba(124, 92, 255, 0.3);
     color: #e4ddff;
     font-family: "Outfit", "Poppins", sans-serif;
     font-weight: 700;
-    font-size: 0.8rem;
+    font-size: 0.76rem;
     text-transform: uppercase;
   }
 }
 
 .status-badge {
-  padding: 0.3rem 0.7rem;
+  padding: 0.24rem 0.6rem;
   border-radius: 999px;
-  font-size: 0.72rem;
-  font-weight: 600;
+  font-size: 0.66rem;
+  font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.06em;
 
   &.win {
     color: #86efac;
-    background: rgba(34, 197, 94, 0.15);
-    border: 1px solid rgba(34, 197, 94, 0.35);
+    background: rgba(34, 197, 94, 0.13);
+    border: 1px solid rgba(34, 197, 94, 0.3);
   }
 
   &.loss {
     color: #fca5a5;
-    background: rgba(239, 68, 68, 0.14);
-    border: 1px solid rgba(239, 68, 68, 0.32);
+    background: rgba(239, 68, 68, 0.12);
+    border: 1px solid rgba(239, 68, 68, 0.28);
   }
 
   &.give-up {
     color: #fcd34d;
-    background: rgba(234, 179, 8, 0.14);
-    border: 1px solid rgba(234, 179, 8, 0.32);
+    background: rgba(234, 179, 8, 0.12);
+    border: 1px solid rgba(234, 179, 8, 0.28);
   }
 }
 
@@ -651,42 +647,42 @@ main {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.5rem 1rem;
-  font-size: 0.8rem;
+  gap: 0.4rem 0.85rem;
+  font-size: 0.76rem;
   color: var.$text-muted;
 
   span {
     display: inline-flex;
     align-items: center;
-    gap: 0.35rem;
+    gap: 0.3rem;
   }
 
   .mode-chip.daily {
-    padding: 0.16rem 0.5rem;
+    padding: 0.12rem 0.45rem;
     border-radius: 999px;
-    font-size: 0.68rem;
+    font-size: 0.62rem;
     font-weight: 600;
     color: #99f6e4;
-    background: rgba(45, 212, 191, 0.12);
-    border: 1px solid rgba(45, 212, 191, 0.32);
+    background: rgba(45, 212, 191, 0.1);
+    border: 1px solid rgba(45, 212, 191, 0.28);
   }
 }
 
 .history-guesses {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.3rem;
+  gap: 0.25rem;
 }
 
 .guess-chip {
-  padding: 0.22rem 0.5rem;
+  padding: 0.18rem 0.45rem;
   border-radius: 6px;
-  font-size: 0.72rem;
+  font-size: 0.68rem;
   font-weight: 600;
   letter-spacing: 0.05em;
-  color: var.$text-muted;
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.07);
+  color: #c9cfea;
+  background: rgba(255, 255, 255, 0.045);
+  border: 1px solid rgba(255, 255, 255, 0.06);
 }
 
 .overlay {
@@ -711,46 +707,39 @@ main {
 }
 
 @media (max-width: 900px) {
-  :host {
-    height: 100dvh;
-    overflow: hidden;
-  }
-
   main {
     flex-direction: column;
-    height: 100dvh;
-    overflow: hidden;
-  }
-
-  .main-section {
-    flex: 1;
-    min-height: 0;
-    overflow: hidden;
-  }
-
-  .content-area {
-    flex: 1;
-    min-height: 0;
-
-    &.game-mode {
-      padding-top: 3.1rem;
-    }
   }
 
   .game-header {
-    padding-top: 1.1rem;
+    padding-top: 0.85rem;
 
     .header-note {
       display: none;
     }
+  }
+
+  .content-area {
+    padding-top: 0.5rem;
+
+    &.game-mode {
+      padding-top: 0.35rem;
+    }
+  }
+
+  .learn-fab {
+    top: 0.55rem;
+    right: 0.65rem;
+    width: 34px;
+    height: 34px;
   }
 }
 
 @media (max-width: 680px) {
   .leaderboard-head,
   .leaderboard-row {
-    grid-template-columns: 52px minmax(0, 1fr) 72px 84px;
-    padding: 0.65rem 0.7rem;
+    grid-template-columns: 48px minmax(0, 1fr) 70px 78px;
+    padding: 0.55rem 0.65rem;
   }
 
   .leaderboard-head .col-games,
@@ -764,11 +753,21 @@ main {
 @media (max-width: 460px) {
   .leaderboard-head,
   .leaderboard-row {
-    grid-template-columns: 48px minmax(0, 1fr) 78px;
+    grid-template-columns: 44px minmax(0, 1fr) 72px;
   }
 
   .leaderboard-head .col-rate,
   .leaderboard-row .col-rate {
     display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spinner,
+  .distribution-fill,
+  .btn-primary,
+  .btn-retry {
+    animation: none !important;
+    transition: none !important;
   }
 }

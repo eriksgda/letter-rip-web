@@ -2,10 +2,11 @@
   <div class="auth-shell">
     <section class="brand-section">
       <div class="brand-top">
-        <div class="brand-logo">
-          <img src="assets/logo.svg" alt="Letter Rip" />
+        <div class="brand-mark" aria-hidden="true"><span>L</span></div>
+        <div class="brand-name">
+          <strong>Letter Rip</strong>
+          <span>{{ i18n.t('sidebar.tagline') }}</span>
         </div>
-        <span class="brand-name">Letter Rip</span>
       </div>
 
       <div class="brand-copy">
@@ -14,24 +15,43 @@
         <p>{{ i18n.t('auth.description') }}</p>
       </div>
 
+      <div class="hero-preview" aria-hidden="true">
+        <div class="preview-row">
+          <span class="preview-tile absent">P</span>
+          <span class="preview-tile present">A</span>
+          <span class="preview-tile correct">T</span>
+          <span class="preview-tile present">O</span>
+        </div>
+        <div class="preview-row">
+          <span class="preview-tile correct">G</span>
+          <span class="preview-tile correct">A</span>
+          <span class="preview-tile correct">T</span>
+          <span class="preview-tile correct">O</span>
+        </div>
+        <div class="preview-caption">
+          <lucide-icon name="sparkles" [size]="14"></lucide-icon>
+          <span>{{ i18n.t('game.headerNote') }}</span>
+        </div>
+      </div>
+
       <ul class="feature-list">
         <li>
-          <span class="feature-icon"><lucide-icon name="sparkles" [size]="17"></lucide-icon></span>
+          <span class="feature-icon"><lucide-icon name="sparkles" [size]="16"></lucide-icon></span>
           {{ i18n.t('auth.feature1') }}
         </li>
         <li>
-          <span class="feature-icon"><lucide-icon name="target" [size]="17"></lucide-icon></span>
+          <span class="feature-icon"><lucide-icon name="target" [size]="16"></lucide-icon></span>
           {{ i18n.t('auth.feature2') }}
         </li>
         <li>
-          <span class="feature-icon"><lucide-icon name="trophy" [size]="17"></lucide-icon></span>
+          <span class="feature-icon"><lucide-icon name="trophy" [size]="16"></lucide-icon></span>
           {{ i18n.t('auth.feature3') }}
         </li>
       </ul>
 
       <div class="brand-actions">
         <button class="learn-btn" type="button" (click)="toggleModal(ModalType.LEARN)">
-          <lucide-icon name="circle-question-mark" [size]="18"></lucide-icon>
+          <lucide-icon name="circle-question-mark" [size]="17"></lucide-icon>
           {{ i18n.t('auth.howToPlay') }}
         </button>
         <button
@@ -41,11 +61,11 @@
           [attr.aria-label]="i18n.t('common.language')"
           [title]="i18n.t('common.language')"
         >
-          <lucide-icon name="languages" [size]="19"></lucide-icon>
+          <lucide-icon name="languages" [size]="18"></lucide-icon>
           <span>{{ i18n.language() === 'pt' ? 'PT' : 'EN' }}</span>
         </button>
         <button class="icon-btn" type="button" (click)="toggleModal(ModalType.CONTACTS)" [attr.aria-label]="i18n.t('modal.contact.title')" [title]="i18n.t('modal.contact.title')">
-          <lucide-icon name="ellipsis" [size]="19"></lucide-icon>
+          <lucide-icon name="ellipsis" [size]="18"></lucide-icon>
         </button>
       </div>
     </section>
@@ -79,6 +99,12 @@
     </section>
   </div>
 
-  <app-modal [class.open]="isModalOpen" [type]="type" (closed)="toggleModal(ModalType.CLOSE)"></app-modal>
+  <app-modal
+    [class.open]="isModalOpen"
+    [type]="type"
+    [attr.aria-hidden]="isModalOpen ? null : 'true'"
+    [attr.inert]="isModalOpen ? null : ''"
+    (closed)="toggleModal(ModalType.CLOSE)"
+  ></app-modal>
   <div class="overlay" [class.open]="isModalOpen" (click)="toggleModal(ModalType.CLOSE)"></div>
 </main>
