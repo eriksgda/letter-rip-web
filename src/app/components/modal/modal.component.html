@@ -101,9 +101,25 @@
               <strong>{{ possibleContent.tries }}</strong>
             </div>
           </div>
+          @if (possibleContent.bonuses?.length) {
+            <div class="bonus-list">
+              <span class="bonus-title">
+                <lucide-icon name="gift" [size]="15"></lucide-icon>
+                {{ i18n.t('modal.bonus.title') }}
+              </span>
+              @for (bonus of possibleContent.bonuses; track bonus.type) {
+                <div class="bonus-chip">
+                  <span>{{ i18n.t(bonus.type === 'FIRST_WIN' ? 'modal.bonus.firstWin' : 'modal.bonus.allDailies') }}</span>
+                  <strong>+{{ bonus.points }}</strong>
+                </div>
+              }
+            </div>
+          }
         }
         <div class="result-actions">
-          <button class="modal-action" type="button" (click)="onPlayAgain()">{{ i18n.t('modal.result.playAgain') }}</button>
+          <button class="modal-action" type="button" (click)="onPlayAgain()">
+            {{ i18n.t(possibleContent?.mode === 'DAILY' ? 'modal.result.backToToday' : 'modal.result.playAgain') }}
+          </button>
           <button class="modal-action secondary" type="button" (click)="onViewHistory()">{{ i18n.t('modal.result.viewHistory') }}</button>
         </div>
       }
@@ -127,16 +143,32 @@
               <strong>{{ possibleContent.guesses.length }}</strong>
             </div>
           </div>
+          @if (possibleContent.bonuses?.length) {
+            <div class="bonus-list">
+              <span class="bonus-title">
+                <lucide-icon name="gift" [size]="15"></lucide-icon>
+                {{ i18n.t('modal.bonus.title') }}
+              </span>
+              @for (bonus of possibleContent.bonuses; track bonus.type) {
+                <div class="bonus-chip">
+                  <span>{{ i18n.t(bonus.type === 'FIRST_WIN' ? 'modal.bonus.firstWin' : 'modal.bonus.allDailies') }}</span>
+                  <strong>+{{ bonus.points }}</strong>
+                </div>
+              }
+            </div>
+          }
         }
         <div class="result-actions">
-          <button class="modal-action" type="button" (click)="onPlayAgain()">{{ i18n.t('modal.result.playAgain') }}</button>
+          <button class="modal-action" type="button" (click)="onPlayAgain()">
+            {{ i18n.t(possibleContent?.mode === 'DAILY' ? 'modal.result.backToToday' : 'modal.result.playAgain') }}
+          </button>
           <button class="modal-action secondary" type="button" (click)="onViewHistory()">{{ i18n.t('modal.result.viewHistory') }}</button>
         </div>
       }
       @case (ModalType.CONFIRM_GIVE_UP) {
         <span class="modal-eyebrow danger">{{ i18n.t('modal.giveUpConfirm.eyebrow') }}</span>
         <h2>{{ i18n.t('modal.giveUpConfirm.title') }}</h2>
-        <p>{{ i18n.t('modal.giveUpConfirm.body') }}</p>
+        <p>{{ i18n.t(sessionMode === 'DAILY' ? 'modal.giveUpConfirm.dailyBody' : 'modal.giveUpConfirm.body') }}</p>
         <div class="confirm-actions">
           <button class="btn-cancel" type="button" (click)="onClose()">{{ i18n.t('modal.giveUpConfirm.cancel') }}</button>
           <button class="btn-confirm" type="button" (click)="onConfirm()">{{ i18n.t('modal.giveUpConfirm.confirm') }}</button>

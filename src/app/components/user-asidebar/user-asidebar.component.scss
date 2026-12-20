@@ -190,6 +190,17 @@ button {
     }
   }
 
+  &.btn-daily {
+    color: #99f6e4;
+    background: rgba(45, 212, 191, 0.1);
+    border-color: rgba(45, 212, 191, 0.32);
+
+    &:hover {
+      background: rgba(45, 212, 191, 0.18);
+      border-color: rgba(45, 212, 191, 0.45);
+    }
+  }
+
   &.btn-match-history,
   &.btn-leaderboard,
   &.btn-settings,

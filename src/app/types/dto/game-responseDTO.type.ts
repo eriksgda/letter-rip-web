@@ -1,4 +1,10 @@
 import { GameStatus } from './game-status.type';
+import { DailyBonusType, GameMode } from './game-mode.type';
+
+export type DailyBonusAwardDTO = {
+  type: DailyBonusType;
+  points: number;
+};
 
 export type GameResponseDTO = {
   id: string;
@@ -8,4 +14,8 @@ export type GameResponseDTO = {
   tries: number;
   guesses: string[];
   playedIn: string;
-}
+  mode?: GameMode;
+  challengeDate?: string | null;
+  challengeLength?: number | null;
+  bonuses?: DailyBonusAwardDTO[];
+};

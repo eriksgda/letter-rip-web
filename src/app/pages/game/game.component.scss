@@ -532,6 +532,7 @@ main {
 .history-meta {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 0.5rem 1rem;
   font-size: 0.8rem;
   color: var.$text-muted;
@@ -540,6 +541,16 @@ main {
     display: inline-flex;
     align-items: center;
     gap: 0.35rem;
+  }
+
+  .mode-chip.daily {
+    padding: 0.16rem 0.5rem;
+    border-radius: 999px;
+    font-size: 0.68rem;
+    font-weight: 600;
+    color: #99f6e4;
+    background: rgba(45, 212, 191, 0.12);
+    border: 1px solid rgba(45, 212, 191, 0.32);
   }
 }
 

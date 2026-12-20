@@ -16,6 +16,9 @@ import { PlayerStatusDTO } from '../../types/dto/player-statusDTO.type';
 import { LeaderboardPageDTO } from '../../types/dto/leaderboardDTO.type';
 import { AuthService } from '../../services/auth.service';
 import { AccountSettingsComponent } from '../../components/account-settings/account-settings.component';
+import { DailyHubComponent } from '../../components/daily-hub/daily-hub.component';
+import { DailyOverviewDTO } from '../../types/dto/dailyDTO.type';
+import { GameLaunch } from '../../types/models/game-launch.type';
 
 interface DistributionEntry {
   tries: number;
@@ -30,6 +33,7 @@ interface DistributionEntry {
     GuessesComponent,
     ModalComponent,
     AccountSettingsComponent,
+    DailyHubComponent,
     LucideAngularModule,
     DatePipe
   ],
@@ -45,15 +49,20 @@ export class GameComponent implements OnInit {
     private authService: AuthService
   ) { }
 
-  public contentFlag?: ContentFlag;
+  public contentFlag: ContentFlag = ContentFlag.DAILY;
   protected readonly ContentFlag = ContentFlag;
   protected readonly ModalType = ModalType;
 
   public newGameButtonFLag: boolean = false;
   public gameSession: number = 0;
-  public resumeGame: boolean = false;
+  public gameLaunch: GameLaunch = { kind: 'FREE_NEW' };
 
   public playerStatus?: PlayerStatusDTO;
+
+  public dailyOverview?: DailyOverviewDTO;
+  public dailyLoading: boolean = false;
+  public dailyError: boolean = false;
+  public freeSessionActive: boolean = false;
 
   public history?: MatchHistoryDTO;
   public isHistoryLoading: boolean = false;
@@ -69,22 +78,25 @@ export class GameComponent implements OnInit {
 
   ngOnInit(): void {
     this.loadPlayerStatus();
-
-    this.gameService.getActiveSession().subscribe({
-      next: (session) => {
-        if (!session) return;
-
-        this.resumeGame = true;
-        this.newGameButtonFLag = true;
-        this.contentFlag = ContentFlag.GAME;
-        this.gameSession++;
-      },
-      error: () => {}
-    });
+    this.loadDailyOverview();
   }
 
   startGame() {
-    this.resumeGame = false;
+    this.gameLaunch = { kind: 'FREE_NEW' };
+    this.openGame();
+  }
+
+  playDaily(length: number) {
+    this.gameLaunch = { kind: 'DAILY', length };
+    this.openGame();
+  }
+
+  onFreeRequested(resume: boolean) {
+    this.gameLaunch = resume ? { kind: 'FREE_RESUME' } : { kind: 'FREE_NEW' };
+    this.openGame();
+  }
+
+  private openGame() {
     this.newGameButtonFLag = true;
     this.contentFlag = ContentFlag.GAME;
     this.gameSession++;
@@ -94,6 +106,38 @@ export class GameComponent implements OnInit {
   onGameFinished() {
     this.newGameButtonFLag = false;
     this.loadPlayerStatus();
+  }
+
+  openToday() {
+    this.newGameButtonFLag = false;
+    this.contentFlag = ContentFlag.DAILY;
+    this.loadPlayerStatus();
+    this.loadDailyOverview();
+  }
+
+  loadDailyOverview(): void {
+    this.dailyLoading = true;
+    this.dailyError = false;
+
+    this.gameService.getDailyOverview().subscribe({
+      next: (overview) => {
+        this.dailyOverview = overview;
+        this.dailyLoading = false;
+      },
+      error: () => {
+        this.dailyLoading = false;
+        this.dailyError = true;
+      }
+    });
+
+    this.gameService.getActiveSession().subscribe({
+      next: (session) => {
+        this.freeSessionActive = !!session;
+      },
+      error: () => {
+        this.freeSessionActive = false;
+      }
+    });
   }
 
   loadPlayerStatus(): void {

@@ -16,6 +16,12 @@
   <div class="game-panel">
     <div class="game-toolbar">
       <div class="toolbar-chips">
+      @if (sessionMode === 'DAILY') {
+        <span class="toolbar-chip daily">
+          <lucide-icon name="calendar-days" [size]="15"></lucide-icon>
+          {{ i18n.t('guesses.daily') }}
+        </span>
+      }
       <span class="toolbar-chip">
         <lucide-icon name="target" [size]="15"></lucide-icon>
         {{ wordLength }} {{ i18n.t('guesses.letters') }}
@@ -109,6 +115,7 @@
   [class.open]="isModalOpen"
   [type]="type"
   [possibleContent]="possibleContent"
+  [sessionMode]="sessionMode"
   (closed)="onModalClosed()"
   (confirmed)="confirmGiveUp()"
   (playAgain)="onPlayAgain()"

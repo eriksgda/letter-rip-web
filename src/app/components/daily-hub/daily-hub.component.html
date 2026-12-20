@@ -1,0 +1,129 @@
+<div class="daily-hub">
+  <section class="daily-hero">
+    <div class="hero-copy">
+      <span class="eyebrow">
+        <lucide-icon name="calendar-days" [size]="15"></lucide-icon>
+        {{ i18n.t('daily.eyebrow') }}
+        @if (overview) {
+          <em>· #{{ overview.challengeNumber }}</em>
+        }
+      </span>
+      <h2>{{ i18n.t('daily.title') }}</h2>
+      <p>{{ i18n.t('daily.subtitle') }}</p>
+    </div>
+    <div class="free-action">
+      <button class="btn-free" type="button" (click)="freeRequested.emit(freeInProgress)">
+        <lucide-icon name="gamepad-2" [size]="18"></lucide-icon>
+        {{ i18n.t(freeInProgress ? 'daily.freeResume' : 'daily.freePlay') }}
+      </button>
+      <span class="free-hint">{{ i18n.t('daily.freeHint') }}</span>
+    </div>
+  </section>
+
+  @if (loading) {
+    <div class="hub-state">
+      <div class="spinner"></div>
+      <p>{{ i18n.t('daily.loading') }}</p>
+    </div>
+  } @else if (error) {
+    <div class="hub-state">
+      <div class="state-icon"><lucide-icon name="info" [size]="26"></lucide-icon></div>
+      <h3>{{ i18n.t('daily.errorTitle') }}</h3>
+      <p>{{ i18n.t('daily.errorBody') }}</p>
+      <button class="btn-retry" type="button" (click)="retryRequested.emit()">
+        <lucide-icon name="rotate-ccw" [size]="16"></lucide-icon>
+        {{ i18n.t('game.retry') }}
+      </button>
+    </div>
+  } @else if (overview) {
+    <div class="daily-grid">
+      @for (daily of overview.dailies; track daily.length) {
+        <article
+          class="daily-card"
+          [class.in-progress]="daily.state === 'IN_PROGRESS'"
+          [class.finished]="daily.state === 'FINISHED'"
+        >
+          <div class="daily-card-head">
+            <span class="length-badge">{{ daily.length }}</span>
+            <span class="length-label">{{ i18n.t('daily.letters') }}</span>
+          </div>
+          <span class="state-pill" [class.in-progress]="daily.state === 'IN_PROGRESS'" [class.finished]="daily.state === 'FINISHED'">
+            {{ stateLabel(daily.state) }}
+          </span>
+
+          <div class="daily-card-body">
+            @if (daily.state === 'FINISHED' && daily.result) {
+              <div class="daily-result">
+                <strong class="points-earned">+{{ daily.result.points }}</strong>
+                <span>{{ i18n.t('daily.points') }}</span>
+              </div>
+              <span
+                class="outcome-tag"
+                [class.win]="daily.result.status === 'WIN'"
+                [class.give_up]="daily.result.status === 'GIVE_UP'"
+              >
+                {{ outcomeLabel(daily.result) }}
+              </span>
+            } @else {
+              <p class="daily-hint">
+                {{ i18n.t(daily.state === 'IN_PROGRESS' ? 'daily.cardInProgressBody' : 'daily.cardAvailableBody') }}
+              </p>
+            }
+          </div>
+
+          @if (daily.state === 'FINISHED') {
+            <button class="daily-action done" type="button" disabled>
+              <lucide-icon name="check" [size]="15"></lucide-icon>
+              {{ i18n.t('daily.played') }}
+            </button>
+          } @else {
+            <button class="daily-action" [class.continue]="daily.state === 'IN_PROGRESS'" type="button" (click)="dailyRequested.emit(daily.length)">
+              <lucide-icon name="play" [size]="15"></lucide-icon>
+              {{ i18n.t(daily.state === 'IN_PROGRESS' ? 'daily.continue' : 'daily.play') }}
+            </button>
+          }
+        </article>
+      }
+    </div>
+
+    <section class="bonus-panel">
+      <div class="bonus-head">
+        <h3>
+          <lucide-icon name="gift" [size]="17"></lucide-icon>
+          {{ i18n.t('daily.bonusTitle') }}
+        </h3>
+        <span>{{ i18n.t('daily.bonusNote') }}</span>
+      </div>
+
+      <div class="bonus-grid">
+        <div class="bonus-item" [class.claimed]="overview.bonuses.firstWinClaimed">
+          <span class="bonus-check">
+            <lucide-icon [name]="overview.bonuses.firstWinClaimed ? 'check' : 'lock'" [size]="15"></lucide-icon>
+          </span>
+          <div class="bonus-copy">
+            <strong>{{ i18n.t('daily.bonusFirstWin') }}</strong>
+            <span>{{ i18n.t(overview.bonuses.firstWinClaimed ? 'daily.bonusFirstWinClaimed' : 'daily.bonusFirstWinBody') }}</span>
+          </div>
+          <span class="bonus-points">+{{ overview.bonuses.firstWinPoints }}</span>
+        </div>
+
+        <div class="bonus-item" [class.claimed]="overview.bonuses.allDailiesClaimed">
+          <span class="bonus-check">
+            <lucide-icon [name]="overview.bonuses.allDailiesClaimed ? 'check' : 'lock'" [size]="15"></lucide-icon>
+          </span>
+          <div class="bonus-copy">
+            <strong>{{ i18n.t('daily.bonusAllDailies') }}</strong>
+            <span>
+              {{ overview.bonuses.completedDailies }}/{{ overview.bonuses.totalDailies }}
+              {{ i18n.t(overview.bonuses.allDailiesClaimed ? 'daily.bonusAllDailiesClaimed' : 'daily.bonusCompleted') }}
+            </span>
+            <div class="bonus-progress">
+              <div class="bonus-progress-fill" [style.width.%]="allDailiesPercent"></div>
+            </div>
+          </div>
+          <span class="bonus-points">+{{ overview.bonuses.allDailiesPoints }}</span>
+        </div>
+      </div>
+    </section>
+  }
+</div>

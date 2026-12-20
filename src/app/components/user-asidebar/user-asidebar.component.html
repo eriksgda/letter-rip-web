@@ -46,6 +46,10 @@
   </div>
 
   <nav class="nav-actions">
+    <button class="btn-daily" type="button" (click)="openDaily()">
+      <lucide-icon name="calendar-days" [size]="18"></lucide-icon>
+      {{ i18n.t('sidebar.daily') }}
+    </button>
     <button
       class="btn-start-game"
       type="button"

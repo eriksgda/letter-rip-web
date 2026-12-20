@@ -2,5 +2,6 @@ export enum ContentFlag {
   GAME,
   HISTORY,
   LEADERBOARD,
-  SETTINGS
+  SETTINGS,
+  DAILY
 }

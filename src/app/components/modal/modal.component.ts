@@ -2,6 +2,7 @@ import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { ModalType } from '../../types/enums/modal-type.enum';
 import { LucideAngularModule } from 'lucide-angular';
 import { GameResponseDTO } from '../../types/dto/game-responseDTO.type';
+import { GameMode } from '../../types/dto/game-mode.type';
 import { I18nService } from '../../services/i18n.service';
 
 @Component({
@@ -20,6 +21,7 @@ export class ModalComponent {
   @Output() viewHistory = new EventEmitter();
 
   @Input() possibleContent?: GameResponseDTO;
+  @Input() sessionMode: GameMode = 'FREE';
 
   constructor(public i18n: I18nService) { }
 

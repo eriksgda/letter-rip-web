@@ -4,6 +4,7 @@
     (newHistoryEvent)="getMatchHistory()"
     (leaderboardEvent)="openLeaderboard()"
     (settingsEvent)="openSettings()"
+    (dailyEvent)="openToday()"
     [isGameStarted]="this.newGameButtonFLag"
     [status]="playerStatus"
   >
@@ -26,10 +27,11 @@
           <p class="eyebrow">Letter Rip</p>
           <h2>
             @switch (this.contentFlag) {
+              @case (ContentFlag.DAILY) { {{ i18n.t('game.today') }} }
               @case (ContentFlag.HISTORY) { {{ i18n.t('game.matchHistory') }} }
               @case (ContentFlag.LEADERBOARD) { {{ i18n.t('game.leaderboard') }} }
               @case (ContentFlag.SETTINGS) { {{ i18n.t('game.settings') }} }
-              @default { {{ i18n.t('game.welcome') }} }
+              @default { {{ i18n.t('game.today') }} }
             }
           </h2>
         </div>
@@ -45,12 +47,24 @@
         @case (ContentFlag.GAME) {
           @for (session of [gameSession]; track session) {
             <app-guesses
-              [resume]="resumeGame"
+              [launch]="gameLaunch"
               (gameFinished)="onGameFinished()"
               (newGameRequested)="startGame()"
               (historyRequested)="getMatchHistory()"
+              (todayRequested)="openToday()"
             ></app-guesses>
           }
+        }
+        @case (ContentFlag.DAILY) {
+          <app-daily-hub
+            [overview]="dailyOverview"
+            [loading]="dailyLoading"
+            [error]="dailyError"
+            [freeInProgress]="freeSessionActive"
+            (dailyRequested)="playDaily($event)"
+            (freeRequested)="onFreeRequested($event)"
+            (retryRequested)="loadDailyOverview()"
+          ></app-daily-hub>
         }
         @case (ContentFlag.HISTORY) {
           @if (isHistoryLoading) {
@@ -146,6 +160,12 @@
                       <span><lucide-icon name="target" [size]="14"></lucide-icon> {{ entry.tries }} {{ i18n.t('game.tries') }}</span>
                       <span><lucide-icon name="star" [size]="14"></lucide-icon> {{ entry.points }} pts</span>
                       <span><lucide-icon name="clock" [size]="14"></lucide-icon> {{ entry.playedIn | date:'dd/MM/yyyy HH:mm' }}</span>
+                      @if (entry.mode === 'DAILY') {
+                        <span class="mode-chip daily">
+                          <lucide-icon name="calendar-days" [size]="13"></lucide-icon>
+                          {{ i18n.t('game.historyDaily') }}
+                        </span>
+                      }
                     </div>
                     <div class="history-guesses">
                       @for (guess of entry.guesses; track $index) {
@@ -228,22 +248,15 @@
           <app-account-settings (updated)="onAccountUpdated()"></app-account-settings>
         }
         @default {
-          <div class="welcome-card">
-            <div class="welcome-icon">
-              <lucide-icon name="gamepad-2" [size]="30"></lucide-icon>
-            </div>
-            <h2>{{ i18n.t('game.welcomeTitle') }}</h2>
-            <p>
-              {{ i18n.t('game.welcomeBodyBefore') }}
-              <strong>{{ i18n.t('game.newGame') }}</strong>
-              {{ i18n.t('game.welcomeBodyAfter') }}
-            </p>
-            <div class="welcome-tips">
-              <span><i class="dot correct"></i> {{ i18n.t('game.tipCorrect') }}</span>
-              <span><i class="dot present"></i> {{ i18n.t('game.tipPresent') }}</span>
-              <span><i class="dot absent"></i> {{ i18n.t('game.tipAbsent') }}</span>
-            </div>
-          </div>
+          <app-daily-hub
+            [overview]="dailyOverview"
+            [loading]="dailyLoading"
+            [error]="dailyError"
+            [freeInProgress]="freeSessionActive"
+            (dailyRequested)="playDaily($event)"
+            (freeRequested)="onFreeRequested($event)"
+            (retryRequested)="loadDailyOverview()"
+          ></app-daily-hub>
         }
       }
     </div>

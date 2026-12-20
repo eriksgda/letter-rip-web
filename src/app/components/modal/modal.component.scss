@@ -325,6 +325,46 @@
         }
       }
 
+      .bonus-list {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0.45rem;
+        width: 100%;
+        margin-top: 0.25rem;
+
+        .bonus-title {
+          display: inline-flex;
+          align-items: center;
+          gap: 0.4rem;
+          font-size: 0.72rem;
+          font-weight: 600;
+          text-transform: uppercase;
+          letter-spacing: 0.1em;
+          color: #fde68a;
+        }
+
+        .bonus-chip {
+          display: inline-flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 0.85rem;
+          width: min(360px, 100%);
+          padding: 0.55rem 0.85rem;
+          border-radius: 12px;
+          background: rgba(34, 197, 94, 0.1);
+          border: 1px solid rgba(34, 197, 94, 0.32);
+          font-size: 0.84rem;
+          color: #d1fae5;
+
+          strong {
+            font-family: "Outfit", "Poppins", sans-serif;
+            font-size: 1.05rem;
+            color: #86efac;
+          }
+        }
+      }
+
       .result-actions {
         display: flex;
         justify-content: center;

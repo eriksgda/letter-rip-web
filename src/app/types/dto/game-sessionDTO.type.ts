@@ -1,5 +1,6 @@
 import { LetterState } from '../enums/letter-state.enum';
 import { GameResponseDTO } from './game-responseDTO.type';
+import { GameMode } from './game-mode.type';
 
 export type SubmittedGuessDTO = {
   guess: string;
@@ -11,6 +12,9 @@ export type GameSessionDTO = {
   wordLength: number;
   attemptsTotal: number;
   guesses: SubmittedGuessDTO[];
+  mode?: GameMode;
+  challengeDate?: string | null;
+  challengeLength?: number | null;
 }
 
 export type GuessResultDTO = {

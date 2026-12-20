@@ -106,6 +106,12 @@
     background: rgba(124, 92, 255, 0.14);
     border-color: rgba(124, 92, 255, 0.35);
   }
+
+  &.daily {
+    color: #99f6e4;
+    background: rgba(45, 212, 191, 0.12);
+    border-color: rgba(45, 212, 191, 0.35);
+  }
 }
 
 .give-up-btn {

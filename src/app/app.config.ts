@@ -9,6 +9,7 @@ import {
   ArrowLeft,
   ArrowRight,
   BookOpen,
+  CalendarDays,
   Check,
   CircleHelp,
   CircleQuestionMark,
@@ -21,10 +22,12 @@ import {
   Flag,
   Flame,
   Gamepad2,
+  Gift,
   History,
   Info,
   Keyboard,
   Languages,
+  Lock,
   LockKeyhole,
   LogOut,
   LucideAngularModule,
@@ -59,8 +62,8 @@ export const appConfig: ApplicationConfig = {
     }),
     provideAnimations(),
     importProvidersFrom(LucideAngularModule.pick({
-      ArrowLeft, ArrowRight, BookOpen, Check, CircleHelp, CircleQuestionMark, Clock, CornerDownLeft, Delete,
-      Ellipsis, Eye, EyeOff, Flag, Flame, Gamepad2, History, Info, Keyboard, Languages, LockKeyhole, LogOut,
+      ArrowLeft, ArrowRight, BookOpen, CalendarDays, Check, CircleHelp, CircleQuestionMark, Clock, CornerDownLeft, Delete,
+      Ellipsis, Eye, EyeOff, Flag, Flame, Gamepad2, Gift, History, Info, Keyboard, Languages, Lock, LockKeyhole, LogOut,
       Mail, Medal, Menu, Play, RotateCcw, Settings, ShieldCheck, Sparkles, Star, Target, Trash2, Trophy, User,
       UserRound, X
     }))

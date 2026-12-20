@@ -3,6 +3,7 @@ import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { GameResponseDTO } from '../../types/dto/game-responseDTO.type';
 import { GameSessionDTO, GuessResultDTO } from '../../types/dto/game-sessionDTO.type';
+import { DailyOverviewDTO } from '../../types/dto/dailyDTO.type';
 
 @Injectable({
   providedIn: 'root'
@@ -31,5 +32,13 @@ export class GameService {
 
   giveUp(sessionId: string): Observable<GameResponseDTO> {
     return this.httpClient.post<GameResponseDTO>(`${this.apiUrl}/sessions/${sessionId}/give-up`, {});
+  }
+
+  getDailyOverview(): Observable<DailyOverviewDTO> {
+    return this.httpClient.get<DailyOverviewDTO>(`${this.apiUrl}/daily`);
+  }
+
+  startDailyChallenge(length: number): Observable<GameSessionDTO> {
+    return this.httpClient.post<GameSessionDTO>(`${this.apiUrl}/daily/${length}/start`, {});
   }
 }
