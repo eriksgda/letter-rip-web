@@ -6,6 +6,8 @@ import { GameResponseDTO } from '../../types/dto/game-responseDTO.type';
 import { GameMode } from '../../types/dto/game-mode.type';
 import { I18nService } from '../../services/i18n.service';
 import { ShareService } from '../../services/share.service';
+import { AchievementCode } from '../../types/dto/achievementDTO.type';
+import { achievementMeta } from '../../types/models/achievement-meta';
 
 @Component({
   selector: 'app-modal',
@@ -56,6 +58,18 @@ export class ModalComponent {
     } finally {
       this.isSharing = false;
     }
+  }
+
+  achievementIcon(code: AchievementCode): string {
+    return achievementMeta(code).icon;
+  }
+
+  achievementTitle(code: AchievementCode): string {
+    return this.i18n.t(achievementMeta(code).titleKey);
+  }
+
+  achievementBody(code: AchievementCode): string {
+    return this.i18n.t(achievementMeta(code).bodyKey);
   }
 
   onClose() {

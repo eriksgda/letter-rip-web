@@ -14,6 +14,7 @@ export class UserAsidebarComponent {
   @Output() newGameEvent = new EventEmitter<void>();
   @Output() newHistoryEvent = new EventEmitter<void>();
   @Output() leaderboardEvent = new EventEmitter<void>();
+  @Output() achievementsEvent = new EventEmitter<void>();
   @Output() settingsEvent = new EventEmitter<void>();
   @Output() dailyEvent = new EventEmitter<void>();
 
@@ -48,6 +49,10 @@ export class UserAsidebarComponent {
 
   openLeaderboard(): void {
     this.leaderboardEvent.emit();
+  }
+
+  openAchievements(): void {
+    this.achievementsEvent.emit();
   }
 
   openSettings(): void {

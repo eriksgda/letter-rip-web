@@ -23,6 +23,7 @@ import { ModalComponent } from '../modal/modal.component';
 import { LucideAngularModule } from 'lucide-angular';
 import { I18nService } from '../../services/i18n.service';
 import { ACTIVE_SESSION_KEY, partialRowKey } from '../../services/game/game-session-storage';
+import { achievementMeta } from '../../types/models/achievement-meta';
 
 interface Guess {
   letters: Letter[];
@@ -414,6 +415,7 @@ export class GuessesComponent implements OnInit {
           this.possibleContent = response.result;
           this.clearStoredGame();
           this.openModal(response.result.status === 'WIN' ? ModalType.WIN : ModalType.DEFEAT);
+          this.notifyNewAchievements(response.result);
         } else {
           this.currentLineIndex++;
           this.currentLetterIndex = 0;
@@ -547,12 +549,23 @@ export class GuessesComponent implements OnInit {
         this.possibleContent = result;
         this.clearStoredGame();
         this.openModal(ModalType.DEFEAT);
+        this.notifyNewAchievements(result);
       },
       error: () => {
         this.isSubmitting = false;
         this.isGameFinished = false;
         this.toastrService.error(this.i18n.t('guesses.giveUpError'));
       }
+    });
+  }
+
+  private notifyNewAchievements(result: GameResponseDTO): void {
+    result.newAchievements?.forEach((achievement) => {
+      const meta = achievementMeta(achievement.code);
+      this.toastrService.success(
+        this.i18n.t(meta.titleKey),
+        this.i18n.t('achievements.toastUnlocked')
+      );
     });
   }
 

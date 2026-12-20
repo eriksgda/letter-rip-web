@@ -1,0 +1,64 @@
+@if (isLoading) {
+  <div class="achievements-state">
+    <div class="spinner"></div>
+    <p>{{ i18n.t('achievements.loading') }}</p>
+  </div>
+} @else if (hasError) {
+  <div class="achievements-state">
+    <div class="state-icon"><lucide-icon name="info" [size]="26"></lucide-icon></div>
+    <h3>{{ i18n.t('achievements.errorTitle') }}</h3>
+    <p>{{ i18n.t('achievements.errorBody') }}</p>
+    <button class="btn-retry" type="button" (click)="loadAchievements()">
+      <lucide-icon name="rotate-ccw" [size]="16"></lucide-icon>
+      {{ i18n.t('game.retry') }}
+    </button>
+  </div>
+} @else if (response) {
+  <div class="achievements-container">
+    <section class="achievements-summary">
+      <div class="summary-copy">
+        <span class="summary-icon">
+          <lucide-icon name="medal" [size]="24"></lucide-icon>
+        </span>
+        <div>
+          <p>{{ i18n.t('achievements.subtitle') }}</p>
+          <strong>{{ response.unlockedCount }} / {{ response.totalCount }} {{ i18n.t('achievements.unlockedSummary') }}</strong>
+        </div>
+      </div>
+      <div class="summary-progress">
+        <div class="summary-progress-fill" [style.width.%]="summaryPercent"></div>
+      </div>
+    </section>
+
+    <div class="achievements-grid">
+      @for (achievement of response.achievements; track achievement.code) {
+        <article class="achievement-card" [class.unlocked]="achievement.unlocked">
+          <div class="card-top">
+            <span class="achievement-icon">
+              <lucide-icon [name]="iconFor(achievement.code)" [size]="22"></lucide-icon>
+            </span>
+            <span class="state-pill" [class.unlocked]="achievement.unlocked">
+              <lucide-icon [name]="achievement.unlocked ? 'check' : 'lock'" [size]="12"></lucide-icon>
+              {{ i18n.t(achievement.unlocked ? 'achievements.unlocked' : 'achievements.locked') }}
+            </span>
+          </div>
+
+          <h3>{{ titleFor(achievement.code) }}</h3>
+          <p>{{ bodyFor(achievement.code) }}</p>
+
+          <div class="progress-block">
+            <div class="progress-track">
+              <div class="progress-fill" [style.width.%]="progressPercent(achievement.progress, achievement.target)"></div>
+            </div>
+            <div class="progress-meta">
+              <span>{{ progressLabel(achievement.progress, achievement.target, achievement.code) }}</span>
+              @if (achievement.unlocked && achievement.unlockedAt) {
+                <time [attr.datetime]="achievement.unlockedAt">{{ achievement.unlockedAt | date:'dd/MM/yyyy' }}</time>
+              }
+            </div>
+          </div>
+        </article>
+      }
+    </div>
+  </div>
+}

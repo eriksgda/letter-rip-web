@@ -115,6 +115,25 @@
               }
             </div>
           }
+          @if (possibleContent.newAchievements?.length) {
+            <div class="achievement-list">
+              <span class="achievement-title">
+                <lucide-icon name="medal" [size]="15"></lucide-icon>
+                {{ i18n.t('achievements.modalTitle') }}
+              </span>
+              @for (achievement of possibleContent.newAchievements; track achievement.code) {
+                <div class="achievement-chip">
+                  <span class="achievement-chip-icon">
+                    <lucide-icon [name]="achievementIcon(achievement.code)" [size]="18"></lucide-icon>
+                  </span>
+                  <div class="achievement-chip-copy">
+                    <strong>{{ achievementTitle(achievement.code) }}</strong>
+                    <span>{{ achievementBody(achievement.code) }}</span>
+                  </div>
+                </div>
+              }
+            </div>
+          }
         }
         <div class="result-actions">
           <button class="modal-action share" type="button" (click)="onShare()" [disabled]="isSharing">
@@ -157,6 +176,25 @@
                 <div class="bonus-chip">
                   <span>{{ i18n.t(bonus.type === 'FIRST_WIN' ? 'modal.bonus.firstWin' : 'modal.bonus.allDailies') }}</span>
                   <strong>+{{ bonus.points }}</strong>
+                </div>
+              }
+            </div>
+          }
+          @if (possibleContent.newAchievements?.length) {
+            <div class="achievement-list">
+              <span class="achievement-title">
+                <lucide-icon name="medal" [size]="15"></lucide-icon>
+                {{ i18n.t('achievements.modalTitle') }}
+              </span>
+              @for (achievement of possibleContent.newAchievements; track achievement.code) {
+                <div class="achievement-chip">
+                  <span class="achievement-chip-icon">
+                    <lucide-icon [name]="achievementIcon(achievement.code)" [size]="18"></lucide-icon>
+                  </span>
+                  <div class="achievement-chip-copy">
+                    <strong>{{ achievementTitle(achievement.code) }}</strong>
+                    <span>{{ achievementBody(achievement.code) }}</span>
+                  </div>
                 </div>
               }
             </div>

@@ -67,6 +67,10 @@
       <lucide-icon name="trophy" [size]="18"></lucide-icon>
       {{ i18n.t('sidebar.leaderboard') }}
     </button>
+    <button class="btn-achievements" type="button" (click)="openAchievements()">
+      <lucide-icon name="medal" [size]="18"></lucide-icon>
+      {{ i18n.t('sidebar.achievements') }}
+    </button>
     <button class="btn-settings" type="button" (click)="openSettings()">
       <lucide-icon name="settings" [size]="18"></lucide-icon>
       {{ i18n.t('sidebar.settings') }}

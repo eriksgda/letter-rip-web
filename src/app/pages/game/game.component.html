@@ -3,6 +3,7 @@
     (newGameEvent)="startGame()"
     (newHistoryEvent)="getMatchHistory()"
     (leaderboardEvent)="openLeaderboard()"
+    (achievementsEvent)="openAchievements()"
     (settingsEvent)="openSettings()"
     (dailyEvent)="openToday()"
     [isGameStarted]="this.newGameButtonFLag"
@@ -30,6 +31,7 @@
               @case (ContentFlag.DAILY) { {{ i18n.t('game.today') }} }
               @case (ContentFlag.HISTORY) { {{ i18n.t('game.matchHistory') }} }
               @case (ContentFlag.LEADERBOARD) { {{ i18n.t('game.leaderboard') }} }
+              @case (ContentFlag.ACHIEVEMENTS) { {{ i18n.t('game.achievements') }} }
               @case (ContentFlag.SETTINGS) { {{ i18n.t('game.settings') }} }
               @default { {{ i18n.t('game.today') }} }
             }
@@ -308,6 +310,9 @@
               </div>
             }
           </div>
+        }
+        @case (ContentFlag.ACHIEVEMENTS) {
+          <app-achievements></app-achievements>
         }
         @case (ContentFlag.SETTINGS) {
           <app-account-settings (updated)="onAccountUpdated()"></app-account-settings>

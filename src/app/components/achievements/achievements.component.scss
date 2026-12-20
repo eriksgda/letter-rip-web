@@ -1,0 +1,289 @@
+@use "../../../styles/variables.scss" as var;
+
+:host {
+  display: block;
+  width: 100%;
+}
+
+.achievements-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 0.9rem;
+  max-width: 520px;
+  margin: 0 auto;
+  padding: 2.5rem 2rem;
+  border-radius: var.$radius-lg;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var.$border-color;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.3);
+
+  h3 {
+    font-size: clamp(1.3rem, 2.2vw, 1.7rem);
+    color: var.$text-color;
+  }
+
+  p {
+    color: var.$text-muted;
+    line-height: 1.6;
+    max-width: 420px;
+  }
+}
+
+.state-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 62px;
+  height: 62px;
+  border-radius: 18px;
+  color: #d9d0ff;
+  background: rgba(124, 92, 255, 0.16);
+  border: 1px solid rgba(124, 92, 255, 0.35);
+}
+
+.spinner {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 3px solid rgba(255, 255, 255, 0.12);
+  border-top-color: var.$primary-color;
+  animation: spin 0.8s linear infinite;
+}
+
+.btn-retry {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.7rem 1.2rem;
+  border-radius: 12px;
+  border: none;
+  cursor: pointer;
+  font-weight: 600;
+  color: #fff;
+  background: linear-gradient(135deg, var.$primary-color, var.$primary-hover);
+  box-shadow: 0 10px 24px rgba(124, 92, 255, 0.3);
+  transition: transform 0.2s ease;
+
+  &:hover {
+    transform: translateY(-1px);
+  }
+}
+
+.achievements-container {
+  width: min(920px, 100%);
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.achievements-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  padding: 1.1rem 1.25rem;
+  border-radius: var.$radius-lg;
+  background:
+    linear-gradient(135deg, rgba(124, 92, 255, 0.16), rgba(45, 212, 191, 0.08)),
+    rgba(255, 255, 255, 0.02);
+  border: 1px solid rgba(124, 92, 255, 0.3);
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.22);
+
+  .summary-copy {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+
+    p {
+      font-size: 0.84rem;
+      line-height: 1.5;
+      color: var.$text-muted;
+      margin-bottom: 0.2rem;
+    }
+
+    strong {
+      font-family: "Outfit", "Poppins", sans-serif;
+      font-size: 1rem;
+      color: #fde68a;
+      letter-spacing: 0.01em;
+    }
+  }
+
+  .summary-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 46px;
+    height: 46px;
+    border-radius: 14px;
+    color: #fde68a;
+    background: rgba(234, 179, 8, 0.14);
+    border: 1px solid rgba(234, 179, 8, 0.35);
+  }
+
+  .summary-progress {
+    height: 8px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.07);
+    overflow: hidden;
+  }
+
+  .summary-progress-fill {
+    height: 100%;
+    border-radius: inherit;
+    background: linear-gradient(90deg, #facc15, #fb923c);
+    box-shadow: 0 0 14px rgba(250, 204, 21, 0.35);
+    transition: width 0.4s ease;
+  }
+}
+
+.achievements-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 0.85rem;
+}
+
+.achievement-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  padding: 1.1rem 1.15rem;
+  border-radius: var.$radius-md;
+  background: rgba(255, 255, 255, 0.025);
+  border: 1px solid var.$border-color;
+  transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+
+  &:hover {
+    transform: translateY(-2px);
+  }
+
+  .card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.6rem;
+  }
+
+  .achievement-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 13px;
+    color: var.$text-muted;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    filter: grayscale(0.35);
+    transition: filter 0.2s ease, background 0.2s ease, color 0.2s ease;
+  }
+
+  .state-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.24rem 0.55rem;
+    border-radius: 999px;
+    font-size: 0.64rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var.$text-muted;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+
+    &.unlocked {
+      color: #fde68a;
+      background: rgba(234, 179, 8, 0.12);
+      border-color: rgba(234, 179, 8, 0.32);
+    }
+  }
+
+  h3 {
+    font-size: 1.02rem;
+    color: var.$text-color;
+    line-height: 1.25;
+  }
+
+  p {
+    flex: 1;
+    font-size: 0.82rem;
+    line-height: 1.5;
+    color: var.$text-muted;
+  }
+
+  &.unlocked {
+    background:
+      linear-gradient(160deg, rgba(234, 179, 8, 0.08), rgba(45, 212, 191, 0.04)),
+      rgba(255, 255, 255, 0.025);
+    border-color: rgba(234, 179, 8, 0.32);
+    box-shadow: 0 14px 34px rgba(0, 0, 0, 0.2);
+
+    .achievement-icon {
+      color: #fde68a;
+      background: rgba(234, 179, 8, 0.14);
+      border-color: rgba(234, 179, 8, 0.35);
+      filter: none;
+    }
+  }
+}
+
+.progress-block {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin-top: 0.15rem;
+}
+
+.progress-track {
+  height: 7px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  min-width: 0;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var.$primary-color, var.$primary-hover);
+  transition: width 0.35s ease;
+
+  .achievement-card.unlocked & {
+    background: linear-gradient(90deg, #facc15, #34d399);
+  }
+}
+
+.progress-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-size: 0.72rem;
+  color: var.$text-muted;
+  font-variant-numeric: tabular-nums;
+
+  time {
+    color: #fde68a;
+    font-weight: 600;
+  }
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (max-width: 640px) {
+  .achievements-summary .summary-copy {
+    align-items: flex-start;
+  }
+
+  .achievements-grid {
+    grid-template-columns: 1fr;
+  }
+}

@@ -18,6 +18,7 @@ import { LeaderboardService } from '../../services/leaderboard.service';
 import { AuthService } from '../../services/auth.service';
 import { AccountSettingsComponent } from '../../components/account-settings/account-settings.component';
 import { DailyHubComponent } from '../../components/daily-hub/daily-hub.component';
+import { AchievementsComponent } from '../../components/achievements/achievements.component';
 import { DailyOverviewDTO } from '../../types/dto/dailyDTO.type';
 import { GameLaunch } from '../../types/models/game-launch.type';
 
@@ -35,6 +36,7 @@ interface DistributionEntry {
     ModalComponent,
     AccountSettingsComponent,
     DailyHubComponent,
+    AchievementsComponent,
     LucideAngularModule,
     DatePipe
   ],
@@ -185,6 +187,11 @@ export class GameComponent implements OnInit {
     this.newGameButtonFLag = false;
     this.contentFlag = ContentFlag.LEADERBOARD;
     this.loadLeaderboard(0);
+  }
+
+  openAchievements() {
+    this.newGameButtonFLag = false;
+    this.contentFlag = ContentFlag.ACHIEVEMENTS;
   }
 
   openSettings() {
