@@ -578,12 +578,15 @@
   flex-direction: column;
   gap: 0.28rem;
   width: 100%;
+  overflow-x: auto;
+  padding-bottom: 2px;
 }
 
 .detail-guess-row {
   display: flex;
   gap: 0.28rem;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
+  width: max-content;
 }
 
 .detail-guess-tile {
@@ -627,5 +630,15 @@
 @media (prefers-reduced-motion: reduce) {
   .detail-spinner {
     animation: none;
+  }
+}
+
+@media (max-width: 520px) {
+  .content-container {
+    padding: 0.1rem 1.05rem 1.15rem;
+  }
+
+  .content-wrapper .result-actions .modal-action {
+    flex: 1 1 auto;
   }
 }

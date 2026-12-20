@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, EventEmitter, HostListener, Input, Output } from '@angular/core';
 import { LucideAngularModule } from 'lucide-angular';
 import { AuthService } from '../../services/auth.service';
 import { I18nService } from '../../services/i18n.service';
@@ -26,6 +26,8 @@ export class UserAsidebarComponent {
   @Input() activeContent?: ContentFlag;
   @Input() guestMode: boolean = false;
 
+  menuOpen: boolean = false;
+
   protected readonly ContentFlag = ContentFlag;
 
   constructor(
@@ -43,43 +45,73 @@ export class UserAsidebarComponent {
     return this.username.charAt(0).toUpperCase();
   }
 
+  toggleMenu(): void {
+    this.menuOpen = !this.menuOpen;
+  }
+
+  closeMenu(): void {
+    this.menuOpen = false;
+  }
+
+  @HostListener('document:keydown.escape')
+  onEscape(): void {
+    if (this.menuOpen) {
+      this.closeMenu();
+    }
+  }
+
   startGame(): void {
+    this.closeMenu();
     this.newGameEvent.emit();
   }
 
   openDaily(): void {
+    this.closeMenu();
     this.dailyEvent.emit();
   }
 
   viewMatchHistory(): void {
+    this.closeMenu();
     this.newHistoryEvent.emit();
   }
 
   openLeaderboard(): void {
+    this.closeMenu();
     this.leaderboardEvent.emit();
   }
 
   openAchievements(): void {
+    this.closeMenu();
     this.achievementsEvent.emit();
   }
 
   openSettings(): void {
+    this.closeMenu();
     this.settingsEvent.emit();
   }
 
   openLearn(): void {
+    this.closeMenu();
     this.learnEvent.emit();
   }
 
   openLogin(): void {
+    this.closeMenu();
     this.router.navigate(['/login']);
   }
 
   openSignup(): void {
+    this.closeMenu();
     this.router.navigate(['/signup']);
   }
 
+  toggleLanguage(): void {
+    this.i18n.toggleLanguage();
+    this.closeMenu();
+  }
+
   logout(): void {
+    this.closeMenu();
     this.authService.clearAuthToken();
   }
 }

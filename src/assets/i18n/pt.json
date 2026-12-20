@@ -59,6 +59,8 @@
   "sidebar.day": "dia",
   "sidebar.bestStreak": "Melhor sequência",
   "sidebar.daily": "Desafios de hoje",
+  "sidebar.openMenu": "Abrir menu",
+  "sidebar.closeMenu": "Fechar menu",
   "sidebar.guestLabel": "Convidado",
   "sidebar.guestName": "Jogando como convidado",
   "sidebar.guestNote": "O progresso de convidado não é salvo. Entre para ganhar pontos, conquistas e histórico.",

@@ -59,6 +59,8 @@
   "sidebar.day": "day",
   "sidebar.bestStreak": "Best streak",
   "sidebar.daily": "Today's challenges",
+  "sidebar.openMenu": "Open menu",
+  "sidebar.closeMenu": "Close menu",
   "sidebar.guestLabel": "Guest",
   "sidebar.guestName": "Playing as guest",
   "sidebar.guestNote": "Guest progress isn't saved. Sign in to earn points, achievements and history.",
