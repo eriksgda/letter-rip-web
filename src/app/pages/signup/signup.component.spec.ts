@@ -1,14 +1,26 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { SignupComponent } from './signup.component';
+import {
+  TEST_ICON_PROVIDERS,
+  TEST_TOASTR_PROVIDER,
+  provideTestHttp,
+  provideTestRouter
+} from '../../testing/test-providers';
 
-describe('LoginComponent', () => {
+describe('SignupComponent', () => {
   let component: SignupComponent;
   let fixture: ComponentFixture<SignupComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [SignupComponent]
+      imports: [SignupComponent],
+      providers: [
+        TEST_ICON_PROVIDERS,
+        TEST_TOASTR_PROVIDER,
+        provideTestRouter(),
+        ...provideTestHttp()
+      ]
     })
     .compileComponents();
 

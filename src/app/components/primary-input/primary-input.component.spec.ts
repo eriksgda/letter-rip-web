@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { PrimaryInputComponent } from './primary-input.component';
+import { TEST_ICON_PROVIDERS } from '../../testing/test-providers';
 
 describe('PrimaryInputComponent', () => {
   let component: PrimaryInputComponent;
@@ -8,7 +9,8 @@ describe('PrimaryInputComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [PrimaryInputComponent]
+      imports: [PrimaryInputComponent],
+      providers: [TEST_ICON_PROVIDERS]
     })
     .compileComponents();
 

@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { AuthLayoutComponent } from './auth-layout.component';
+import { TEST_ICON_PROVIDERS, TEST_TOASTR_PROVIDER, provideTestRouter } from '../../testing/test-providers';
 
 describe('AuthLayoutComponent', () => {
   let component: AuthLayoutComponent;
@@ -8,7 +9,8 @@ describe('AuthLayoutComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [AuthLayoutComponent]
+      imports: [AuthLayoutComponent],
+      providers: [TEST_ICON_PROVIDERS, TEST_TOASTR_PROVIDER, provideTestRouter()]
     })
     .compileComponents();
 

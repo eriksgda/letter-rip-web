@@ -57,6 +57,7 @@
               [launch]="gameLaunch"
               [challengeNumber]="dailyOverview?.challengeNumber"
               [guestMode]="isGuest"
+              [externalModalOpen]="isLearnModalOpen || isMatchDetailOpen"
               (gameFinished)="onGameFinished()"
               (newGameRequested)="startGame()"
               (historyRequested)="getMatchHistory()"
@@ -368,20 +369,16 @@
   </section>
 
   <app-modal
-    [class.open]="isLearnModalOpen"
+    [open]="isLearnModalOpen"
     [type]="ModalType.LEARN"
-    [attr.aria-hidden]="isLearnModalOpen ? null : 'true'"
-    [attr.inert]="isLearnModalOpen ? null : ''"
     (closed)="closeLearnModal()"
   ></app-modal>
   <app-modal
-    [class.open]="isMatchDetailOpen"
+    [open]="isMatchDetailOpen"
     [type]="ModalType.MATCH_DETAIL"
     [matchDetail]="selectedMatch"
     [matchDetailLoading]="isMatchDetailLoading"
     [matchDetailError]="matchDetailError"
-    [attr.aria-hidden]="isMatchDetailOpen ? null : 'true'"
-    [attr.inert]="isMatchDetailOpen ? null : ''"
     (closed)="closeMatchDetail()"
     (retryMatchDetail)="retryMatchDetail()"
   ></app-modal>

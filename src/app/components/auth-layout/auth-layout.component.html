@@ -104,10 +104,8 @@
   </div>
 
   <app-modal
-    [class.open]="isModalOpen"
+    [open]="isModalOpen"
     [type]="type"
-    [attr.aria-hidden]="isModalOpen ? null : 'true'"
-    [attr.inert]="isModalOpen ? null : ''"
     (closed)="toggleModal(ModalType.CLOSE)"
   ></app-modal>
   <div class="overlay" [class.open]="isModalOpen" (click)="toggleModal(ModalType.CLOSE)"></div>

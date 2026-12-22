@@ -51,6 +51,7 @@ export class GuessesComponent implements OnInit {
   @Input() launch: GameLaunch = { kind: 'FREE_NEW' };
   @Input() challengeNumber?: number | null;
   @Input() guestMode: boolean = false;
+  @Input() externalModalOpen: boolean = false;
 
   public possibleContent?: GameResponseDTO;
   public sessionMode: GameMode = 'FREE';
@@ -390,13 +391,7 @@ export class GuessesComponent implements OnInit {
   handleKeyboardEvent(event: KeyboardEvent) {
     if (event.ctrlKey || event.metaKey || event.altKey) return;
 
-    if (this.isModalOpen) {
-      if (event.key === 'Escape') {
-        event.preventDefault();
-        this.onModalClosed();
-      }
-      return;
-    }
+    if (this.externalModalOpen || this.isModalOpen) return;
 
     const key = event.key;
     const action = this.keyActionService.getKeyAction(key);

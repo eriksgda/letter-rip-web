@@ -1,5 +1,5 @@
 <div class="close-btn-wrapper">
-  <button type="button" (click)="onClose()" [attr.aria-label]="i18n.t('modal.closeAria')">
+  <button #closeButton type="button" (click)="onClose()" [attr.aria-label]="i18n.t('modal.closeAria')">
     <lucide-icon name="x" [size]="24"></lucide-icon>
   </button>
 </div>
@@ -8,7 +8,7 @@
     @switch (type) {
       @case (ModalType.LEARN) {
         <span class="modal-eyebrow">{{ i18n.t('modal.learn.eyebrow') }}</span>
-        <h2>{{ i18n.t('modal.learn.title') }}</h2>
+        <h2 [attr.id]="titleId">{{ i18n.t('modal.learn.title') }}</h2>
         <p>
           {{ i18n.t('modal.learn.introBefore') }}
           <strong>{{ i18n.t('modal.learn.introStrong') }}</strong>.
@@ -55,7 +55,7 @@
       }
       @case (ModalType.LANGUAGE) {
         <span class="modal-eyebrow">{{ i18n.t('modal.language.eyebrow') }}</span>
-        <h2>{{ i18n.t('modal.language.title') }}</h2>
+        <h2 [attr.id]="titleId">{{ i18n.t('modal.language.title') }}</h2>
         <p>{{ i18n.t('modal.language.body') }}</p>
         <div class="language-options">
           <button type="button" [class.active]="i18n.language() === 'en'" (click)="i18n.setLanguage('en')">
@@ -68,7 +68,7 @@
       }
       @case (ModalType.CONTACTS) {
         <span class="modal-eyebrow">{{ i18n.t('modal.contact.eyebrow') }}</span>
-        <h2>{{ i18n.t('modal.contact.title') }}</h2>
+        <h2 [attr.id]="titleId">{{ i18n.t('modal.contact.title') }}</h2>
         <p>{{ i18n.t('modal.contact.body') }}</p>
         <div class="contact-links">
           <a href="https://github.com/eriksgda/letter-rip-api" target="_blank" rel="noopener">
@@ -83,7 +83,7 @@
       }
       @case (ModalType.WIN) {
         <span class="modal-eyebrow success">{{ i18n.t('modal.win.eyebrow') }}</span>
-        <h2>{{ i18n.t('modal.win.title') }}</h2>
+        <h2 [attr.id]="titleId">{{ i18n.t('modal.win.title') }}</h2>
         @if (possibleContent) {
           <p>{{ i18n.t('modal.win.body') }}</p>
           <div class="result-word">
@@ -160,7 +160,7 @@
       }
       @case (ModalType.DEFEAT) {
         <span class="modal-eyebrow danger">{{ i18n.t(possibleContent?.status === 'GIVE_UP' ? 'modal.giveUp.eyebrow' : 'modal.defeat.eyebrow') }}</span>
-        <h2>{{ i18n.t(possibleContent?.status === 'GIVE_UP' ? 'modal.giveUp.title' : 'modal.defeat.title') }}</h2>
+        <h2 [attr.id]="titleId">{{ i18n.t(possibleContent?.status === 'GIVE_UP' ? 'modal.giveUp.title' : 'modal.defeat.title') }}</h2>
         @if (possibleContent) {
           <p>{{ i18n.t(possibleContent.status === 'GIVE_UP' ? 'modal.giveUp.body' : 'modal.defeat.body') }}</p>
           <div class="result-word">
@@ -236,10 +236,10 @@
       @case (ModalType.MATCH_DETAIL) {
         <span class="modal-eyebrow">{{ i18n.t('modal.matchDetail.eyebrow') }}</span>
         @if (matchDetailLoading) {
-          <h2>{{ i18n.t('modal.matchDetail.loading') }}</h2>
+          <h2 [attr.id]="titleId">{{ i18n.t('modal.matchDetail.loading') }}</h2>
           <div class="detail-loading"><div class="detail-spinner"></div></div>
         } @else if (matchDetailError) {
-          <h2>{{ i18n.t('modal.matchDetail.errorTitle') }}</h2>
+          <h2 [attr.id]="titleId">{{ i18n.t('modal.matchDetail.errorTitle') }}</h2>
           <p>{{ i18n.t('game.historyErrorBody') }}</p>
           <button class="modal-action" type="button" (click)="onRetryMatchDetail()">
             <lucide-icon name="rotate-ccw" [size]="16"></lucide-icon>
@@ -247,6 +247,7 @@
           </button>
         } @else if (matchDetail) {
           <h2
+            [attr.id]="titleId"
             class="detail-title"
             [class.win]="matchDetail.status === 'WIN'"
             [class.loss]="matchDetail.status === 'DEFEAT'"
@@ -302,7 +303,7 @@
       }
       @case (ModalType.CONFIRM_GIVE_UP) {
         <span class="modal-eyebrow danger">{{ i18n.t('modal.giveUpConfirm.eyebrow') }}</span>
-        <h2>{{ i18n.t('modal.giveUpConfirm.title') }}</h2>
+        <h2 [attr.id]="titleId">{{ i18n.t('modal.giveUpConfirm.title') }}</h2>
         <p>{{ i18n.t(sessionMode === 'DAILY' ? 'modal.giveUpConfirm.dailyBody' : 'modal.giveUpConfirm.body') }}</p>
         <div class="confirm-actions">
           <button class="btn-cancel" type="button" (click)="onClose()">{{ i18n.t('modal.giveUpConfirm.cancel') }}</button>
