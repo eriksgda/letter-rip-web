@@ -17,17 +17,17 @@ Players using the Angular client: signed-in players, guests, and anyone who open
 
 ## Acceptance criteria
 
-- [ ] A 401 from a public or guest endpoint, or from a framework error response, never refreshes tokens and never sends the user to `/login`.
-- [ ] A 401 on an authenticated request triggers exactly one refresh and one retry. If the retry also gets 401, tokens are cleared and the user goes to `/login` once, with no loop.
-- [ ] Concurrent 401s still share a single refresh call.
-- [ ] When the API rejects a refresh (401 or 403), tokens are cleared without a redirect. When the refresh fails because of a network error or a 5xx response, tokens are kept so the next request can retry.
-- [ ] Escape closes the learn, match-detail, give-up confirm and result modals.
-- [ ] While the learn or match-detail modal is open, letters, Backspace and Enter do not change or submit the board behind the overlay.
-- [ ] Modals expose `role="dialog"`, `aria-modal="true"` and an accessible name from their title. Focus moves into the modal on open and returns to the previously focused element on close.
-- [ ] Clicking the overlay still closes the open modal.
-- [ ] The Karma setup (FirefoxHeadless) is committed and `npm test -- --watch=false` passes.
-- [ ] `npm run build` passes.
-- [ ] No API repo change and no user-visible text change beyond existing translation keys.
+- [x] A 401 from a public or guest endpoint, or from a framework error response, never refreshes tokens and never sends the user to `/login`.
+- [x] A 401 on an authenticated request triggers exactly one refresh and one retry. If the retry also gets 401, tokens are cleared and the user goes to `/login` once, with no loop.
+- [x] Concurrent 401s still share a single refresh call.
+- [x] When the API rejects a refresh (401 or 403), tokens are cleared without a redirect. When the refresh fails because of a network error or a 5xx response, tokens are kept so the next request can retry.
+- [x] Escape closes the learn, match-detail, give-up confirm and result modals.
+- [x] While the learn or match-detail modal is open, letters, Backspace and Enter do not change or submit the board behind the overlay.
+- [x] Modals expose `role="dialog"`, `aria-modal="true"` and an accessible name from their title. Focus moves into the modal on open and returns to the previously focused element on close.
+- [x] Clicking the overlay still closes the open modal.
+- [x] The Karma setup (FirefoxHeadless) is committed and `npm test -- --watch=false` passes.
+- [x] `npm run build` passes.
+- [x] No API repo change and no user-visible text change beyond existing translation keys.
 
 ## Out of scope
 
