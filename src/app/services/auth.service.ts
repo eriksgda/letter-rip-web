@@ -41,9 +41,13 @@ export class AuthService {
     sessionStorage.setItem(this.AUTH_REFRESH_TOKEN_KEY, refresh_token);
   }
 
-  clearAuthToken(): void {
+  clearTokens(): void {
     sessionStorage.removeItem(this.AUTH_ACCESS_TOKEN_KEY);
     sessionStorage.removeItem(this.AUTH_REFRESH_TOKEN_KEY);
+  }
+
+  clearAuthToken(): void {
+    this.clearTokens();
     this.router.navigate(["/login"]);
   }
 

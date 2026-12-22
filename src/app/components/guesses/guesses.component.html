@@ -127,15 +127,13 @@
 }
 
 <app-modal
-  [class.open]="isModalOpen"
+  [open]="isModalOpen"
   [type]="type"
   [possibleContent]="possibleContent"
   [sessionMode]="sessionMode"
   [shareGrid]="shareGrid"
   [dailyChallengeNumber]="challengeNumber"
   [guestMode]="guestMode"
-  [attr.aria-hidden]="isModalOpen ? null : 'true'"
-  [attr.inert]="isModalOpen ? null : ''"
   (closed)="onModalClosed()"
   (confirmed)="confirmGiveUp()"
   (playAgain)="onPlayAgain()"
