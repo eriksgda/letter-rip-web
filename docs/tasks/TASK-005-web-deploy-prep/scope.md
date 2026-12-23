@@ -12,15 +12,15 @@ Players opening the hosted Angular app in a browser.
 
 ## Acceptance criteria
 
-- [ ] API base URL comes from Angular environment files: development `http://localhost:8080` (unchanged for local dev), production `https://letter-rip-api-production.up.railway.app`, wired through `fileReplacements` in the production build.
-- [ ] Services (game, user, leaderboard, login, signup) and `auth.interceptor.ts` read the base URL from the environment; no `http://localhost:8080` remains in application code.
-- [ ] Specs that hardcode `http://localhost:8080` use the environment value instead; `npm test -- --watch=false` passes.
-- [ ] `npm run build` passes and the production bundle contains `https://letter-rip-api-production.up.railway.app` and no `localhost:8080` in app code.
-- [ ] i18n error strings `guesses.errorBody` and `achievements.errorBody` (en + pt) no longer tell players to run the API on localhost:8080.
-- [ ] `vercel.json` sets build command `npm run build`, output directory `dist/letter-rip-web/browser`, and a SPA rewrite of every path to `/index.html` so deep links like `/game` work on reload.
-- [ ] `.nvmrc` pins Node 22 (Angular 19 supports `>= 22.0.0`).
-- [ ] `README.md` and `translations/README-ptBR.md` document environment files and the Vercel deploy steps.
-- [ ] No secrets, no new dependencies, no API repo code changes.
+- [x] API base URL comes from Angular environment files: development `http://localhost:8080` (unchanged for local dev), production `https://letter-rip-api-production.up.railway.app`, wired through `fileReplacements` in the production build.
+- [x] Services (game, user, leaderboard, login, signup) and `auth.interceptor.ts` read the base URL from the environment; no `http://localhost:8080` remains in application code.
+- [x] Specs that hardcode `http://localhost:8080` use the environment value instead; `npm test -- --watch=false` passes.
+- [x] `npm run build` passes and the production bundle contains `https://letter-rip-api-production.up.railway.app` and no `localhost:8080` in app code.
+- [x] i18n error strings `guesses.errorBody` and `achievements.errorBody` (en + pt) no longer tell players to run the API on localhost:8080.
+- [x] `vercel.json` sets build command `npm run build`, output directory `dist/letter-rip-web/browser`, and a SPA rewrite of every path to `/index.html` so deep links like `/game` work on reload.
+- [x] `.nvmrc` pins Node 22 (Angular 19 supports `>= 22.0.0`).
+- [x] `README.md` and `translations/README-ptBR.md` document environment files and the Vercel deploy steps.
+- [x] No secrets, no new dependencies, no API repo code changes.
 
 ## Out of scope
 
