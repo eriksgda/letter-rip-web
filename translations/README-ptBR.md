@@ -107,7 +107,7 @@ npm start
 
 A aplicação fica disponível em **http://localhost:4200**.
 
-> `/` redireciona para `/game`. Sem conta, o app inicia automaticamente uma partida livre de convidado. Login e cadastro ficam disponíveis pelo menu.
+> `/` redireciona para `/signup`. Convidados podem iniciar uma partida livre com “Jogar sem conta”. Login e cadastro ficam disponíveis pelo menu.
 
 ### Build de produção
 
@@ -150,7 +150,8 @@ A aplicação inicializa componentes standalone do Angular em `src/app/app.confi
 | `/game` | `GameComponent` | Público — funciona para convidados e autenticados |
 | `/login` | `LoginComponent` | Convidados; autenticados redirecionam para `/game` |
 | `/signup` | `SignupComponent` | Convidados; autenticados redirecionam para `/game` |
-| `/` e caminhos desconhecidos | Redirecionam para `/game` | Público |
+| `/` | Redireciona para `/signup` | Público |
+| Caminhos desconhecidos | Redirecionam para `/game` | Público |
 
 `GameComponent` alterna a tela interna com `ContentFlag` (`DAILY`, `GAME`, `HISTORY`, `LEADERBOARD`, `ACHIEVEMENTS`, `SETTINGS`) em vez de rotas separadas.
 
@@ -330,7 +331,7 @@ Passos de deploy:
 1. Crie uma conta Vercel Hobby com GitHub (sem cartão) e importe `eriksgda/letter-rip-web`, branch `main`. As configurações vêm do `vercel.json`; confirme que o Node 22 está sendo usado.
 2. Faça o deploy e copie a URL de produção (`https://<projeto>.vercel.app`).
 3. No serviço da API no Railway (`letter-rip-api`), defina `CORS_ALLOWED_ORIGINS` com a URL da Vercel. Separe várias origens por vírgula, sem espaços; URLs de preview continuam bloqueadas a menos que sejam adicionadas lá.
-4. Verifique: `/` redireciona para `/game`, modo convidado e cadastro/login funcionam, recarregar `/game` devolve o app e o preflight da API inclui `access-control-allow-origin` para a origem da Vercel.
+4. Verifique: `/` redireciona para `/signup`, caminhos desconhecidos redirecionam para `/game`, modo convidado e cadastro/login funcionam, recarregar `/game` devolve o app e o preflight da API inclui `access-control-allow-origin` para a origem da Vercel.
 
 Outras observações:
 
