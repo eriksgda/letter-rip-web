@@ -19,6 +19,6 @@ export const routes: Routes = [
         path:"game",
         component: GameComponent
     },
-    { path: "", redirectTo: "/game", pathMatch: "full" },
+    { path: "", redirectTo: "/signup", pathMatch: "full" },
     { path: "**", redirectTo: "/game" }
 ];

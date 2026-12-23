@@ -107,7 +107,7 @@ npm start
 
 The app is available at **http://localhost:4200**.
 
-> `/` redirects to `/game`. Without an account, the app starts a guest free game automatically. Login and signup are available from the menu.
+> `/` redirects to `/signup`. Guests can start a free game with “Play without an account”. Login and signup are available from the menu.
 
 ### Production build
 
@@ -150,7 +150,8 @@ The app bootstraps standalone Angular components from `src/app/app.config.ts`, r
 | `/game` | `GameComponent` | Public — works for guests and authenticated players |
 | `/login` | `LoginComponent` | Guests; authenticated users redirect to `/game` |
 | `/signup` | `SignupComponent` | Guests; authenticated users redirect to `/game` |
-| `/` and unknown paths | Redirect to `/game` | Public |
+| `/` | Redirect to `/signup` | Public |
+| Unknown paths | Redirect to `/game` | Public |
 
 `GameComponent` switches its internal view with `ContentFlag` (`DAILY`, `GAME`, `HISTORY`, `LEADERBOARD`, `ACHIEVEMENTS`, `SETTINGS`) instead of separate routes.
 
@@ -330,7 +331,7 @@ Deploy steps:
 1. Create a Vercel Hobby account with GitHub (no card) and import `eriksgda/letter-rip-web`, branch `main`. Settings come from `vercel.json`; confirm Node 22 is used.
 2. Deploy and copy the production URL (`https://<project>.vercel.app`).
 3. In the Railway API service (`letter-rip-api`), set `CORS_ALLOWED_ORIGINS` to the Vercel URL. Use commas with no spaces to list more than one origin; preview URLs stay blocked unless added there.
-4. Verify: `/` redirects to `/game`, guest play and register/login work, reloading `/game` returns the app, and the API preflight response includes `access-control-allow-origin` for the Vercel origin.
+4. Verify: `/` redirects to `/signup`, unknown paths redirect to `/game`, guest play and register/login work, reloading `/game` returns the app, and the API preflight response includes `access-control-allow-origin` for the Vercel origin.
 
 Other notes:
 
