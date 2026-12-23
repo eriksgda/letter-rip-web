@@ -121,18 +121,16 @@ O bundle de produção é gerado em `dist/letter-rip-web/browser`.
 
 ## Configuração
 
-A URL base da API está definida atualmente nos services do frontend (padrão de desenvolvimento `http://localhost:8080`):
+A URL base da API vem dos arquivos de environment do Angular:
 
-| Arquivo | Constante / endpoint |
-|---|---|
-| `src/app/services/game/game.service.ts` | `apiUrl = "http://localhost:8080/game"` |
-| `src/app/services/user.service.ts` | `apiUrl = "http://localhost:8080/user/account"` |
-| `src/app/services/leaderboard.service.ts` | `apiUrl = "http://localhost:8080/leaderboard"` |
-| `src/app/services/login.service.ts` | `http://localhost:8080/user/auth/login` |
-| `src/app/services/signup.service.ts` | `http://localhost:8080/user/auth/register` |
-| `src/app/interceptors/auth.interceptor.ts` | `API_BASE = 'http://localhost:8080'` |
+| Arquivo | `production` | `apiBaseUrl` | Usado por |
+|---|---|---|---|
+| `src/environments/environment.ts` | `false` | `http://localhost:8080` | `npm start`, `npm test`, builds de desenvolvimento |
+| `src/environments/environment.production.ts` | `true` | `https://letter-rip-api-production.up.railway.app` | `npm run build` (produção) |
 
-Para outro ambiente, atualize essas URLs (ou mova para arquivos de environment) e garanta que `CORS_ALLOWED_ORIGINS` da API inclua a origem do frontend.
+A configuração de produção no `angular.json` troca `environment.ts` por `environment.production.ts` com `fileReplacements`. Os services (game, user, leaderboard, login, signup) e o `auth.interceptor.ts` leem `environment.apiBaseUrl`, então nenhum host fica fixo no código da aplicação.
+
+Para outro ambiente, edite os arquivos de environment e garanta que `CORS_ALLOWED_ORIGINS` da API inclua a origem do frontend.
 
 ---
 
@@ -322,6 +320,19 @@ src/
 ---
 
 ## Notas de deploy
+
+### Vercel (grátis)
+
+O `vercel.json` define o comando de build (`npm run build`), o diretório de saída (`dist/letter-rip-web/browser`) e uma reescrita de todos os caminhos para `/index.html` (SPA), então links diretos como `/game` funcionam ao recarregar. O `.nvmrc` fixa o Node 22.
+
+Passos de deploy:
+
+1. Crie uma conta Vercel Hobby com GitHub (sem cartão) e importe `eriksgda/letter-rip-web`, branch `main`. As configurações vêm do `vercel.json`; confirme que o Node 22 está sendo usado.
+2. Faça o deploy e copie a URL de produção (`https://<projeto>.vercel.app`).
+3. No serviço da API no Railway (`letter-rip-api`), defina `CORS_ALLOWED_ORIGINS` com a URL da Vercel. Separe várias origens por vírgula, sem espaços; URLs de preview continuam bloqueadas a menos que sejam adicionadas lá.
+4. Verifique: `/` redireciona para `/game`, modo convidado e cadastro/login funcionam, recarregar `/game` devolve o app e o preflight da API inclui `access-control-allow-origin` para a origem da Vercel.
+
+Outras observações:
 
 - Gere com `npm run build` e sirva os arquivos estáticos de `dist/letter-rip-web/browser`.
 - Configure o servidor web para cair em `index.html` nas rotas da SPA (`/game`, `/login`, `/signup`).

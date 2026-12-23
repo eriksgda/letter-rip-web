@@ -11,8 +11,9 @@ import { inject } from '@angular/core';
 import { Observable, catchError, finalize, shareReplay, switchMap, throwError } from 'rxjs';
 import { AuthService } from '../services/auth.service';
 import { LoginResponse } from '../types/dto/login-responseDTO.type';
+import { environment } from '../../environments/environment';
 
-const API_BASE = 'http://localhost:8080';
+const API_BASE = environment.apiBaseUrl;
 const AUTH_PATHS = ['/user/auth/login', '/user/auth/register', '/user/auth/refresh'];
 
 let refreshRequest$: Observable<LoginResponse> | null = null;

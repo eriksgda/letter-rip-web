@@ -195,7 +195,7 @@
 
   "guesses.loading": "Finding a secret word...",
   "guesses.errorTitle": "Could not start a game",
-  "guesses.errorBody": "Make sure the API is running at localhost:8080 and try again.",
+  "guesses.errorBody": "Make sure the API is running and try again.",
   "guesses.retry": "Try again",
   "guesses.letters": "letters",
   "guesses.tries": "tries",
@@ -284,7 +284,7 @@
   "achievements.subtitle": "Badges you earn as you play. Locked badges show your progress.",
   "achievements.loading": "Loading achievements...",
   "achievements.errorTitle": "Could not load achievements",
-  "achievements.errorBody": "Make sure the API is running at localhost:8080 and try again.",
+  "achievements.errorBody": "Make sure the API is running and try again.",
   "achievements.unlockedSummary": "unlocked",
   "achievements.unlocked": "Unlocked",
   "achievements.locked": "Locked",

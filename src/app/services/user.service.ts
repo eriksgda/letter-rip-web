@@ -5,13 +5,14 @@ import { MatchDetailDTO, MatchHistoryDTO } from '../types/dto/match-historyDTO.t
 import { PlayerStatusDTO } from '../types/dto/player-statusDTO.type';
 import { DeleteAccountResponseDTO, UpdateAccountResponseDTO } from '../types/dto/accountDTO.type';
 import { AchievementsResponseDTO } from '../types/dto/achievementDTO.type';
+import { environment } from '../../environments/environment';
 
 @Injectable({
   providedIn: 'root'
 })
 export class UserService {
 
-  private apiUrl: string = "http://localhost:8080/user/account";
+  private apiUrl: string = `${environment.apiBaseUrl}/user/account`;
 
   constructor(private httpClient: HttpClient) { }
 

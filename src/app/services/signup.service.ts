@@ -3,13 +3,14 @@ import { Injectable } from '@angular/core';
 import { LoginResponse } from '../types/dto/login-responseDTO.type';
 import { tap } from 'rxjs';
 import { AuthService } from './auth.service';
+import { environment } from '../../environments/environment';
 
 @Injectable({
   providedIn: 'root'
 })
 export class SignupService {
 
-  private apiUrl: string = "http://localhost:8080/user/auth/register";
+  private apiUrl: string = `${environment.apiBaseUrl}/user/auth/register`;
 
   constructor(private httpClient: HttpClient, private authService: AuthService) { }
 

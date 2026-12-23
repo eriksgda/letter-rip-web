@@ -4,13 +4,14 @@ import { Observable } from 'rxjs';
 import { GameResponseDTO } from '../../types/dto/game-responseDTO.type';
 import { GameSessionDTO, GuessResultDTO } from '../../types/dto/game-sessionDTO.type';
 import { DailyOverviewDTO } from '../../types/dto/dailyDTO.type';
+import { environment } from '../../../environments/environment';
 
 @Injectable({
   providedIn: 'root'
 })
 export class GameService {
 
-  private apiUrl: string = "http://localhost:8080/game";
+  private apiUrl: string = `${environment.apiBaseUrl}/game`;
 
   constructor(private httpClient: HttpClient) { }
 
