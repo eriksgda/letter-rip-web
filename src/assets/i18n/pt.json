@@ -195,7 +195,7 @@
 
   "guesses.loading": "Escolhendo uma palavra secreta...",
   "guesses.errorTitle": "Não foi possível iniciar uma partida",
-  "guesses.errorBody": "Verifique se a API está rodando em localhost:8080 e tente novamente.",
+  "guesses.errorBody": "Verifique se a API está rodando e tente novamente.",
   "guesses.retry": "Tentar novamente",
   "guesses.letters": "letras",
   "guesses.tries": "tentativas",
@@ -284,7 +284,7 @@
   "achievements.subtitle": "Medalhas que você ganha jogando. As bloqueadas mostram seu progresso.",
   "achievements.loading": "Carregando conquistas...",
   "achievements.errorTitle": "Não foi possível carregar as conquistas",
-  "achievements.errorBody": "Verifique se a API está rodando em localhost:8080 e tente novamente.",
+  "achievements.errorBody": "Verifique se a API está rodando e tente novamente.",
   "achievements.unlockedSummary": "desbloqueadas",
   "achievements.unlocked": "Desbloqueada",
   "achievements.locked": "Bloqueada",

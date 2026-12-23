@@ -2,6 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { HttpTestingController } from '@angular/common/http/testing';
 
 import { GuessesComponent } from './guesses.component';
+import { environment } from '../../../environments/environment';
 import {
   TEST_ICON_PROVIDERS,
   TEST_TOASTR_PROVIDER,
@@ -31,7 +32,7 @@ describe('GuessesComponent', () => {
     fixture.detectChanges();
 
     httpMock = TestBed.inject(HttpTestingController);
-    const startRequest = httpMock.expectOne('http://localhost:8080/game/start');
+    const startRequest = httpMock.expectOne(`${environment.apiBaseUrl}/game/start`);
     startRequest.flush({
       sessionId: 'session-1',
       wordLength: 5,
@@ -61,7 +62,7 @@ describe('GuessesComponent', () => {
     fixture.detectChanges();
 
     expect(component.guesses[0].letters.every(letter => letter.char === '')).toBeTrue();
-    httpMock.expectNone('http://localhost:8080/game/sessions/session-1/guess');
+    httpMock.expectNone(`${environment.apiBaseUrl}/game/sessions/session-1/guess`);
   });
 
   it('should keep handling keyboard input when no modal is open', () => {

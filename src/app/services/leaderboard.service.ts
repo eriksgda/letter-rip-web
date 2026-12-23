@@ -2,13 +2,14 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { LeaderboardResponseDTO } from '../types/dto/leaderboardDTO.type';
+import { environment } from '../../environments/environment';
 
 @Injectable({
   providedIn: 'root'
 })
 export class LeaderboardService {
 
-  private apiUrl: string = "http://localhost:8080/leaderboard";
+  private apiUrl: string = `${environment.apiBaseUrl}/leaderboard`;
 
   constructor(private httpClient: HttpClient) { }
 
