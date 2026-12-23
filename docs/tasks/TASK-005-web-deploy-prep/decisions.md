@@ -21,5 +21,6 @@
 ## Approvals
 
 - [x] Scope and plan (Erik: "Alright, let's go", 23 Dec 2026)
-- [ ] Diff before commit
-- [ ] Push / PR / merge
+- [x] Diff before commit (Erik approved the diff, 23 Dec 2026)
+- [x] Push / PR (Erik: "Finished the task-005, just need the push and pr", 23 Dec 2026)
+- [ ] Merge (pending Erik's explicit OK)
