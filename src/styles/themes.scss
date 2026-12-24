@@ -1,0 +1,226 @@
+:root {
+  color-scheme: light;
+
+  --bg: #F7F2E8;
+  --bg-secondary: #EFE7D9;
+  --surface: #FFFDF9;
+  --surface-hover: #F5EDE1;
+  --text: #1D1B18;
+  --text-muted: #6B6258;
+  --primary: #D0482F;
+  --primary-hover: #B93D27;
+  --secondary: #B93D27;
+  --accent: #1B7F73;
+  --on-primary: #FFFFFF;
+  --on-danger: #FFFFFF;
+  --on-brand: #FFFFFF;
+  --brand-mark-ink: #B93D27;
+  --border: rgba(29, 27, 24, 0.12);
+  --border-strong: rgba(29, 27, 24, 0.22);
+
+  --success: #2F9E5B;
+  --warning: #D8A516;
+  --warning-hover: #C38F12;
+  --danger: #B91C1C;
+  --danger-hover: #991B1B;
+  --warning-ink: #2A2100;
+
+  --primary-soft: #A6331F;
+  --accent-soft: #126A60;
+  --success-soft: #166534;
+  --warning-soft: #8A5A00;
+  --danger-soft: #B91C1C;
+
+  --focus-ring: #B93D27;
+  --selection-bg: #B93D27;
+  --selection-text: #FFFFFF;
+  --overlay: rgba(29, 27, 24, 0.52);
+  --shadow-lg: 0 24px 60px rgba(29, 27, 24, 0.18);
+  --shadow-modal: 0 32px 80px rgba(29, 27, 24, 0.25);
+  --shadow-sidebar: 24px 0 60px rgba(29, 27, 24, 0.2);
+  --shadow-color: rgba(29, 27, 24, 0.18);
+  --scrollbar-thumb: rgba(29, 27, 24, 0.22);
+  --scrollbar-thumb-hover: rgba(29, 27, 24, 0.36);
+
+  --surface-subtle: rgba(29, 27, 24, 0.028);
+  --control-bg: rgba(29, 27, 24, 0.04);
+  --control-bg-hover: rgba(29, 27, 24, 0.08);
+  --spinner-track: rgba(29, 27, 24, 0.12);
+
+  --page-gradient:
+    radial-gradient(circle at 75% 8%, color-mix(in srgb, var(--primary) 12%, transparent), transparent 36%),
+    radial-gradient(circle at 20% 90%, color-mix(in srgb, var(--accent) 8%, transparent), transparent 38%),
+    var(--bg);
+  --sidebar-gradient:
+    radial-gradient(circle at 50% 0%, color-mix(in srgb, var(--primary) 12%, transparent), transparent 42%),
+    linear-gradient(180deg, var(--surface), var(--bg-secondary));
+  --surface-gradient: linear-gradient(180deg, var(--surface), var(--surface-hover));
+  --modal-gradient: linear-gradient(180deg, var(--surface), var(--surface-hover));
+  --hero-gradient:
+    radial-gradient(circle at 8% 0%, color-mix(in srgb, var(--primary) 16%, transparent), transparent 50%),
+    radial-gradient(circle at 92% 100%, color-mix(in srgb, var(--accent) 12%, transparent), transparent 42%),
+    linear-gradient(160deg, var(--surface), var(--bg-secondary));
+  --auth-gradient:
+    radial-gradient(circle at 10% 12%, color-mix(in srgb, var(--primary) 16%, transparent), transparent 42%),
+    radial-gradient(circle at 90% 88%, color-mix(in srgb, var(--accent) 10%, transparent), transparent 40%),
+    var(--bg);
+  --brand-gradient: linear-gradient(150deg, #BE422A 0%, #A93624 50%, #7E281B 100%);
+  --brand-border: #7E281B;
+
+  --keyboard-key-bg: #E8DECF;
+  --keyboard-key-hover: #DED2C0;
+  --keyboard-key-absent: #D8CCBA;
+  --keyboard-key-absent-text: #5F564C;
+  --keyboard-key-shadow: 0 2px 0 rgba(29, 27, 24, 0.18);
+
+  --tile-empty-bg: rgba(29, 27, 24, 0.025);
+  --tile-empty-border: rgba(29, 27, 24, 0.16);
+  --tile-filled-border: rgba(29, 27, 24, 0.36);
+  --tile-absent-bg: rgba(29, 27, 24, 0.045);
+  --tile-absent-border: rgba(29, 27, 24, 0.14);
+  --tile-absent-text: #6B6258;
+  --tile-correct-bg: #2F9E5B;
+  --tile-correct-border: #45B873;
+  --tile-correct-text: #FFFFFF;
+  --tile-present-bg: #D8A516;
+  --tile-present-border: #EFBD38;
+  --tile-present-text: #2A2100;
+
+  --toast-success-bg: #166534;
+  --toast-error-bg: #991B1B;
+  --toast-warning-bg: #854D0E;
+  --toast-text: #FFFFFF;
+  --brand-dot: #D8A516;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+
+  --bg: #14110F;
+  --bg-secondary: #1B1714;
+  --surface: #221D19;
+  --surface-hover: #2C2621;
+  --text: #F8F1E6;
+  --text-muted: #B3A695;
+  --primary: #FF6B4A;
+  --primary-hover: #FF8A6E;
+  --secondary: #FF8A6E;
+  --accent: #2A9D8F;
+  --on-primary: #1D1B18;
+  --on-danger: #FFFFFF;
+  --on-brand: #FFFFFF;
+  --brand-mark-ink: #D0482F;
+  --border: rgba(248, 241, 230, 0.10);
+  --border-strong: rgba(248, 241, 230, 0.18);
+
+  --success: #2F9E5B;
+  --warning: #D8A516;
+  --warning-hover: #C38F12;
+  --danger: #DC2626;
+  --danger-hover: #B91C1C;
+  --warning-ink: #2A2100;
+
+  --primary-soft: #FFB39F;
+  --accent-soft: #7ADDD0;
+  --success-soft: #86EFAC;
+  --warning-soft: #FDE68A;
+  --danger-soft: #FCA5A5;
+
+  --focus-ring: #FF8A6E;
+  --selection-bg: #FF6B4A;
+  --selection-text: #1D1B18;
+  --overlay: rgba(5, 6, 16, 0.72);
+  --shadow-lg: 0 24px 60px rgba(0, 0, 0, 0.38);
+  --shadow-modal: 0 32px 80px rgba(0, 0, 0, 0.55);
+  --shadow-sidebar: 24px 0 60px rgba(0, 0, 0, 0.45);
+  --shadow-color: rgba(0, 0, 0, 0.35);
+  --scrollbar-thumb: rgba(248, 241, 230, 0.14);
+  --scrollbar-thumb-hover: rgba(248, 241, 230, 0.24);
+
+  --surface-subtle: rgba(248, 241, 230, 0.025);
+  --control-bg: rgba(248, 241, 230, 0.04);
+  --control-bg-hover: rgba(248, 241, 230, 0.09);
+  --spinner-track: rgba(248, 241, 230, 0.10);
+
+  --page-gradient:
+    radial-gradient(circle at 75% 8%, color-mix(in srgb, var(--primary) 10%, transparent), transparent 36%),
+    radial-gradient(circle at 20% 90%, color-mix(in srgb, var(--accent) 6%, transparent), transparent 38%),
+    var(--bg);
+  --sidebar-gradient:
+    radial-gradient(circle at 50% 0%, color-mix(in srgb, var(--primary) 12%, transparent), transparent 42%),
+    linear-gradient(180deg, var(--surface), var(--bg));
+  --surface-gradient: linear-gradient(180deg, var(--surface), var(--bg));
+  --modal-gradient: linear-gradient(180deg, var(--surface), var(--bg-secondary));
+  --hero-gradient:
+    radial-gradient(circle at 8% 0%, color-mix(in srgb, var(--primary) 18%, transparent), transparent 50%),
+    radial-gradient(circle at 92% 100%, color-mix(in srgb, var(--accent) 10%, transparent), transparent 42%),
+    linear-gradient(160deg, var(--surface), var(--bg-secondary));
+  --auth-gradient:
+    radial-gradient(circle at 10% 12%, color-mix(in srgb, var(--primary) 14%, transparent), transparent 42%),
+    radial-gradient(circle at 90% 88%, color-mix(in srgb, var(--accent) 8%, transparent), transparent 40%),
+    var(--bg);
+  --brand-gradient: linear-gradient(150deg, #C6472E 0%, #A93624 50%, #7E281B 100%);
+  --brand-border: #7E281B;
+
+  --keyboard-key-bg: #2A2420;
+  --keyboard-key-hover: #352E28;
+  --keyboard-key-absent: #17130F;
+  --keyboard-key-absent-text: #968B7C;
+  --keyboard-key-shadow: 0 2px 0 rgba(0, 0, 0, 0.28);
+
+  --tile-empty-bg: rgba(248, 241, 230, 0.025);
+  --tile-empty-border: rgba(248, 241, 230, 0.12);
+  --tile-filled-border: rgba(248, 241, 230, 0.34);
+  --tile-absent-bg: rgba(248, 241, 230, 0.035);
+  --tile-absent-border: rgba(248, 241, 230, 0.13);
+  --tile-absent-text: #968B7C;
+  --tile-correct-bg: #2F9E5B;
+  --tile-correct-border: #45B873;
+  --tile-correct-text: #FFFFFF;
+  --tile-present-bg: #D8A516;
+  --tile-present-border: #EFBD38;
+  --tile-present-text: #2A2100;
+
+  --toast-success-bg: #166534;
+  --toast-error-bg: #991B1B;
+  --toast-warning-bg: #854D0E;
+  --toast-text: #FFFFFF;
+  --brand-dot: #D8A516;
+}
+
+/* Reusable alpha tints, resolved per active theme. */
+:root {
+  --p-5: color-mix(in srgb, var(--primary) 5%, transparent);
+  --p-7: color-mix(in srgb, var(--primary) 7%, transparent);
+  --p-8: color-mix(in srgb, var(--primary) 8%, transparent);
+  --p-9: color-mix(in srgb, var(--primary) 9%, transparent);
+  --p-10: color-mix(in srgb, var(--primary) 10%, transparent);
+  --p-12: color-mix(in srgb, var(--primary) 12%, transparent);
+  --p-14: color-mix(in srgb, var(--primary) 14%, transparent);
+  --p-16: color-mix(in srgb, var(--primary) 16%, transparent);
+  --p-18: color-mix(in srgb, var(--primary) 18%, transparent);
+  --p-20: color-mix(in srgb, var(--primary) 20%, transparent);
+  --p-22: color-mix(in srgb, var(--primary) 22%, transparent);
+  --p-26: color-mix(in srgb, var(--primary) 26%, transparent);
+  --p-28: color-mix(in srgb, var(--primary) 28%, transparent);
+  --p-30: color-mix(in srgb, var(--primary) 30%, transparent);
+  --p-32: color-mix(in srgb, var(--primary) 32%, transparent);
+  --p-36: color-mix(in srgb, var(--primary) 36%, transparent);
+  --p-42: color-mix(in srgb, var(--primary) 42%, transparent);
+  --p-45: color-mix(in srgb, var(--primary) 45%, transparent);
+  --a-10: color-mix(in srgb, var(--accent) 10%, transparent);
+  --a-18: color-mix(in srgb, var(--accent) 18%, transparent);
+  --a-28: color-mix(in srgb, var(--accent) 28%, transparent);
+  --a-34: color-mix(in srgb, var(--accent) 34%, transparent);
+  --w-9: color-mix(in srgb, var(--warning) 9%, transparent);
+  --w-12: color-mix(in srgb, var(--warning) 12%, transparent);
+  --w-13: color-mix(in srgb, var(--warning) 13%, transparent);
+  --w-28: color-mix(in srgb, var(--warning) 28%, transparent);
+  --s-9: color-mix(in srgb, var(--success) 9%, transparent);
+  --s-13: color-mix(in srgb, var(--success) 13%, transparent);
+  --s-28: color-mix(in srgb, var(--success) 28%, transparent);
+  --s-30: color-mix(in srgb, var(--success) 30%, transparent);
+  --d-12: color-mix(in srgb, var(--danger) 12%, transparent);
+  --d-26: color-mix(in srgb, var(--danger) 26%, transparent);
+  --d-28: color-mix(in srgb, var(--danger) 28%, transparent);
+}

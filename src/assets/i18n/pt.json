@@ -5,6 +5,12 @@
   "common.close": "Fechar",
   "common.or": "ou",
 
+  "theme.label": "Tema",
+  "theme.system": "Automático",
+  "theme.light": "Claro",
+  "theme.dark": "Escuro",
+  "theme.switchTo": "Alterar tema",
+
   "auth.eyebrow": "Jogo de adivinhação de palavras",
   "auth.headline": "Descubra a palavra antes que suas tentativas acabem.",
   "auth.description": "Cada palpite revela um pouco mais. Encontre a palavra secreta letra por letra.",

@@ -4,6 +4,7 @@ import { ModalComponent } from '../modal/modal.component';
 import { LucideAngularModule } from 'lucide-angular';
 import { I18nService } from '../../services/i18n.service';
 import { Router } from '@angular/router';
+import { ThemeService } from '../../services/theme.service';
 
 @Component({
   selector: 'app-auth-layout',
@@ -24,7 +25,7 @@ export class AuthLayoutComponent {
   @Output("submit") onSubmit = new EventEmitter();
   @Output("navigate") onNavigate = new EventEmitter();
 
-  constructor(public i18n: I18nService, private router: Router) { }
+  constructor(public i18n: I18nService, private router: Router, public theme: ThemeService) { }
 
   submit() {
     this.onSubmit.emit();
