@@ -219,6 +219,7 @@
   "guesses.completeWord": "Complete the word before submitting.",
   "guesses.submitError": "Error submitting game result.",
   "guesses.submitGuess": "Submit guess",
+  "guesses.enterKey": "ENTER",
   "guesses.deleteLetter": "Delete letter",
   "guesses.daily": "Daily",
   "guesses.guest": "Guest",

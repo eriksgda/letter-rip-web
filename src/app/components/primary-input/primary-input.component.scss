@@ -77,3 +77,13 @@
         }
     }
 }
+
+@media (max-width: 720px) {
+    .input-wrapper {
+        .input-content {
+            input {
+                font-size: 16px;
+            }
+        }
+    }
+}

@@ -43,7 +43,7 @@ Frontend for **Letter Rip**, a multi-length Portuguese word guessing game inspir
 - **Guest play** — open the game and play immediately without an account. Guest games are free mode only and are not saved.
 - **Free play** — a random secret word with as many attempts as letters; active free sessions resume after reload and are preserved when starting again.
 - **Daily hub** — today's 5/7/11/13-letter challenges with available / in-progress / finished states, daily bonuses and challenge number.
-- **Interactive board** — physical and on-screen keyboard, cursor movement, Backspace/Delete at cursor, animated tiles and dynamic tile sizing for long words.
+- **Interactive board** — physical and on-screen keyboard, tap/click the active row to place the cursor, Backspace/Delete at cursor, animated tiles and dynamic tile sizing for long words.
 - **Match history** — server-side pagination, aggregate stats, guess distribution, and a clickable detail modal with color-coded guesses.
 - **Leaderboards** — today / last 7 days / all-time tabs, combined/daily-length/free boards and pinned current-player row.
 - **Achievements** — progress cards, unlock summary and toast notifications when new achievements are earned.
@@ -199,7 +199,8 @@ When no tokens are present:
 1. `GuessesComponent` receives a `GameLaunch`:
    - `FREE_NEW`, `FREE_RESUME`, `GUEST_NEW`, `GUEST_RESUME`, or `DAILY` with length.
 2. The component starts/resumes the corresponding API session and restores submitted guesses and any partially typed row.
-3. Keyboard input:
+3. Keyboard and board input:
+   - tap/click a cell in the active row to move the cursor there;
    - letters fill the current cell;
    - `Space` / arrow keys move the cursor;
    - `Backspace` clears the current filled cell, otherwise the previous cell;
@@ -274,7 +275,8 @@ When no tokens are present:
   - off-canvas drawer with user/guest info, stats, all navigation, language and auth actions;
   - closes on backdrop click, Escape, or selecting an action;
   - hidden drawer uses `visibility: hidden` so its controls are not focusable while closed.
-- **Game board:** tile size and board width scale with word length to fit long words on narrow screens; the board scrolls vertically and the keyboard stays reachable.
+- **Game board:** tile size and board width scale with word length so 5, 7, 11 and 13-letter words fit on narrow screens; the board scrolls vertically and the keyboard stays reachable.
+- **Phone controls:** game keys and board cells use `touch-action: manipulation` and `user-select: none` to stop double-tap zoom and text selection while keeping page pinch zoom; phone keys are at least 44px high, Enter shows an `ENTER` label with a wider touch target, and form inputs use 16px text on small screens to avoid iOS focus zoom.
 - **Modals:** hidden modals use `aria-hidden` + `inert`; long guess rows in match details scroll horizontally.
 - **Reduced motion:** animations/transitions are disabled under `prefers-reduced-motion`.
 - **Accessibility details:** labels on icon buttons, `aria-label` on board cells/keys, `aria-expanded`/`aria-controls` on the menu toggle, keyboard-accessible history cards.

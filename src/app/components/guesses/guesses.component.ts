@@ -153,6 +153,18 @@ export class GuessesComponent implements OnInit {
       && letterIndex === this.currentLetterIndex;
   }
 
+  onCellClick(rowIndex: number, colIndex: number): void {
+    if (this.isGameFinished || this.isLoading || this.loadError || this.isSubmitting) return;
+    if (this.isModalOpen || this.externalModalOpen) return;
+    if (rowIndex !== this.currentLineIndex) return;
+
+    const row = this.guesses[rowIndex];
+    if (!row || colIndex < 0 || colIndex >= row.letters.length) return;
+
+    this.currentLetterIndex = colIndex;
+    this.savePartialRow();
+  }
+
   private initializeGame(): void {
     this.isLoading = true;
     this.loadError = false;
