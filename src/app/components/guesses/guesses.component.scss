@@ -187,6 +187,10 @@
 
   &.active-row {
     background: rgba(124, 92, 255, 0.06);
+
+    .letter-wrapper {
+      cursor: pointer;
+    }
   }
 
   &.shake {
@@ -206,8 +210,13 @@
     font-family: "Outfit", "Poppins", sans-serif;
     font-size: var(--tile-font);
     font-weight: 800;
+    line-height: 1;
     text-transform: uppercase;
     color: var.$text-color;
+    touch-action: manipulation;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
     transition: transform 0.15s ease, background 0.25s ease, border-color 0.25s ease, color 0.25s ease;
 
     &.filled {
@@ -294,6 +303,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: 0.18rem;
   flex: 1;
   max-width: 46px;
   height: 44px;
@@ -304,9 +314,14 @@
   font-family: "Outfit", "Poppins", sans-serif;
   font-size: 0.84rem;
   font-weight: 700;
+  line-height: 1;
   color: var.$text-color;
   background: #252d4e;
   box-shadow: 0 2px 0 rgba(0, 0, 0, 0.28);
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
   transition: transform 0.1s ease, background 0.2s ease, opacity 0.2s ease;
 
   &:hover {
@@ -342,6 +357,13 @@
     color: rgba(255, 255, 255, 0.28);
     box-shadow: none;
   }
+}
+
+.key-label {
+  font-size: 0.58rem;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  line-height: 1;
 }
 
 .overlay {
@@ -402,9 +424,22 @@
   }
 
   .key {
-    height: 40px;
-    font-size: 0.76rem;
+    min-height: 44px;
+    height: 48px;
+    font-size: 0.8rem;
     border-radius: 7px;
+  }
+
+  .key.key-wide {
+    flex: 2.2;
+    max-width: 86px;
+    padding: 0 0.12rem;
+    gap: 0.15rem;
+  }
+
+  .key-label {
+    font-size: 0.52rem;
+    letter-spacing: 0.02em;
   }
 
   .keyboard {
@@ -419,9 +454,23 @@
     padding: 0.45rem;
   }
 
+  .toolbar-chips {
+    min-width: 0;
+  }
+
   .toolbar-chip,
   .give-up-btn {
     font-size: 0.66rem;
     padding: 0.26rem 0.52rem;
+  }
+}
+
+@media (max-width: 360px) {
+  .keyboard-row {
+    gap: 0.16rem;
+  }
+
+  .keyboard {
+    gap: 0.24rem;
   }
 }

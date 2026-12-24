@@ -43,7 +43,10 @@ a {
     font: inherit;
 }
 
-button {
+button,
+a,
+[role="button"] {
+    touch-action: manipulation;
     -webkit-tap-highlight-color: transparent;
 }
 

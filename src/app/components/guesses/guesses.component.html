@@ -76,6 +76,7 @@
               [class.absent]="letter.state === LetterState.WRONG"
               [class.filled]="letter.char !== ''"
               [class.cursor]="isCursor(rowIndex, colIndex)"
+              (click)="onCellClick(rowIndex, colIndex)"
             >
               {{ letter.char }}
             </div>
@@ -99,8 +100,9 @@
     @for (row of keyboardRows; let rowIndex = $index; track rowIndex) {
       <div class="keyboard-row">
         @if (rowIndex === 2) {
-          <button class="key key-wide" type="button" (click)="onEnterClick()" [attr.aria-label]="i18n.t('guesses.submitGuess')">
+          <button class="key key-wide key-enter" type="button" (click)="onEnterClick()" [attr.aria-label]="i18n.t('guesses.submitGuess')">
             <lucide-icon name="corner-down-left" [size]="18"></lucide-icon>
+            <span class="key-label">{{ i18n.t('guesses.enterKey') }}</span>
           </button>
         }
         @for (key of row; track key) {
@@ -117,7 +119,7 @@
           </button>
         }
         @if (rowIndex === 2) {
-          <button class="key key-wide" type="button" (click)="onBackspaceClick()" [attr.aria-label]="i18n.t('guesses.deleteLetter')">
+          <button class="key key-wide key-delete" type="button" (click)="onBackspaceClick()" [attr.aria-label]="i18n.t('guesses.deleteLetter')">
             <lucide-icon name="delete" [size]="18"></lucide-icon>
           </button>
         }

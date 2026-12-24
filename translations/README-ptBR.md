@@ -42,7 +42,7 @@ Frontend do **Letter Rip**, um jogo de adivinhação de palavras em português c
 - **Modo convidado** — abra o jogo e jogue imediatamente sem conta. Partidas de convidado são apenas jogo livre e não são salvas.
 - **Jogo livre** — palavra secreta aleatória com tantas tentativas quantas letras; a sessão livre ativa continua após recarregar e é preservada ao iniciar de novo.
 - **Hub diário** — desafios de hoje de 5/7/11/13 letras com estados disponível / em andamento / concluído, bônus diários e número do desafio.
-- **Tabuleiro interativo** — teclado físico e na tela, movimentação de cursor, Backspace/Delete na posição do cursor, animações nas letras e tamanho dinâmico para palavras longas.
+- **Tabuleiro interativo** — teclado físico e na tela, toque/clique na linha ativa para posicionar o cursor, Backspace/Delete na posição do cursor, animações nas letras e tamanho dinâmico para palavras longas.
 - **Histórico de partidas** — paginação no servidor, estatísticas agregadas, distribuição de tentativas e modal de detalhes clicável com palpites coloridos.
 - **Rankings** — abas hoje / últimos 7 dias / todos os tempos, quadros combinado/tamanho diário/livre e linha do jogador atual fixada.
 - **Conquistas** — cartões de progresso, resumo de desbloqueios e toasts quando novas conquistas são ganhas.
@@ -185,7 +185,8 @@ Sem tokens:
 1. `GuessesComponent` recebe um `GameLaunch`:
    - `FREE_NEW`, `FREE_RESUME`, `GUEST_NEW`, `GUEST_RESUME` ou `DAILY` com tamanho.
 2. O componente inicia/retoma a sessão correspondente na API e restaura palpites enviados e linha parcialmente digitada.
-3. Entrada de teclado:
+3. Teclado e tabuleiro:
+   - toque/clique em uma célula da linha ativa para posicionar o cursor;
    - letras preenchem a célula atual;
    - `Space` / setas movem o cursor;
    - `Backspace` limpa a célula atual se preenchida, senão a anterior;
@@ -258,7 +259,8 @@ Sem tokens:
   - drawer off-canvas com usuário/convidado, estatísticas, navegação completa, idioma e ações de conta;
   - fecha ao clicar no backdrop, pressionar Escape ou selecionar uma ação;
   - drawer oculto usa `visibility: hidden` para que os controles não recebam foco quando fechado.
-- **Tabuleiro:** tamanho das letras e largura escalam com o tamanho da palavra para caber em telas estreitas; o tabuleiro rola verticalmente e o teclado permanece acessível.
+- **Tabuleiro:** tamanho das letras e largura escalam com o tamanho da palavra para caber em telas estreitas (5, 7, 11 e 13 letras); o tabuleiro rola verticalmente e o teclado permanece acessível.
+- **Controles no celular:** teclas do jogo e células do tabuleiro usam `touch-action: manipulation` e `user-select: none` para evitar zoom por toque duplo e seleção de texto sem bloquear o pinch zoom da página; as teclas têm pelo menos 44px de altura, Enter mostra o rótulo `ENTER` com área de toque maior e os campos de formulário usam 16px em telas pequenas para evitar o zoom do iOS ao focar.
 - **Modais:** modais ocultos usam `aria-hidden` + `inert`; linhas longas de palpites no detalhe da partida rolam horizontalmente.
 - **Movimento reduzido:** animações/transições são desativadas com `prefers-reduced-motion`.
 - **Acessibilidade:** rótulos em botões de ícone, `aria-label` em células/teclas, `aria-expanded`/`aria-controls` no botão de menu, cartões de histórico acessíveis por teclado.
