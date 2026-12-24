@@ -6,7 +6,10 @@ main {
     align-items: center;
     justify-content: center;
     min-height: 100dvh;
-    padding: clamp(1rem, 3vw, 2.5rem);
+    padding: calc(clamp(1rem, 3vw, 2.5rem) + env(safe-area-inset-top, 0px))
+        calc(clamp(1rem, 3vw, 2.5rem) + env(safe-area-inset-right, 0px))
+        calc(clamp(1rem, 3vw, 2.5rem) + env(safe-area-inset-bottom, 0px))
+        calc(clamp(1rem, 3vw, 2.5rem) + env(safe-area-inset-left, 0px));
     color: var.$text-color;
     overflow-y: auto;
     background: var(--auth-gradient);
@@ -241,6 +244,8 @@ main {
         background: color-mix(in srgb, var(--on-brand) 10%, transparent);
         color: var(--on-brand);
         cursor: pointer;
+        white-space: nowrap;
+        max-width: 100%;
         transition: background 0.2s ease, transform 0.2s ease;
 
         &:hover {
@@ -400,7 +405,10 @@ main {
 @media (max-width: 900px) {
     main {
         align-items: flex-start;
-        padding: 0.85rem;
+        padding: calc(0.85rem + env(safe-area-inset-top, 0px))
+            calc(0.85rem + env(safe-area-inset-right, 0px))
+            calc(0.85rem + env(safe-area-inset-bottom, 0px))
+            calc(0.85rem + env(safe-area-inset-left, 0px));
     }
 
     .auth-shell {
@@ -433,23 +441,133 @@ main {
     }
 
     .brand-actions {
+        gap: 0.4rem;
+
         .learn-btn {
             padding: 0.42rem 0.7rem;
             font-size: 0.76rem;
         }
 
-        .icon-btn {
+        .icon-btn:not(.lang-btn) {
             width: 44px;
             height: 44px;
         }
 
+        .lang-btn,
         .theme-btn {
+            width: auto;
+            min-width: 44px;
             height: 44px;
+            padding: 0 0.65rem;
         }
     }
 
     .form-section {
         gap: 1.15rem;
         padding: 1.35rem 1.25rem 1.5rem;
+    }
+}
+
+@media (max-width: 720px) {
+    .auth-shell {
+        border-radius: 18px;
+    }
+
+    .brand-section {
+        gap: 0.6rem;
+        padding: 0.85rem 1rem 0.75rem;
+    }
+
+    .brand-top .brand-mark {
+        width: 40px;
+        height: 40px;
+        border-radius: 12px;
+    }
+
+    .brand-copy h1 {
+        font-size: clamp(1.3rem, 5.6vw, 1.55rem);
+    }
+
+    .form-section {
+        gap: 0.95rem;
+        padding: 1.1rem 1rem 1.2rem;
+    }
+
+    .form-header {
+        gap: 0.3rem;
+
+        h2 {
+            font-size: clamp(1.35rem, 6vw, 1.55rem);
+        }
+
+        .subtitle {
+            font-size: 0.82rem;
+        }
+    }
+
+    .btn-wrapper {
+        gap: 0.7rem;
+
+        button {
+            min-height: 44px;
+            padding: 0.72rem 0.9rem;
+            font-size: 0.88rem;
+        }
+    }
+}
+
+@media (max-width: 720px) and (max-height: 700px) {
+    main {
+        padding-top: calc(0.55rem + env(safe-area-inset-top, 0px));
+        padding-bottom: calc(0.55rem + env(safe-area-inset-bottom, 0px));
+    }
+
+    .brand-section {
+        gap: 0.5rem;
+        padding: 0.65rem 0.9rem 0.6rem;
+    }
+
+    .brand-copy {
+        display: none;
+    }
+
+    .brand-actions {
+        .learn-btn {
+            padding: 0.36rem 0.62rem;
+            font-size: 0.72rem;
+        }
+
+        .lang-btn,
+        .theme-btn {
+            padding: 0 0.55rem;
+            font-size: 0.68rem;
+        }
+    }
+
+    .form-section {
+        gap: 0.75rem;
+        padding: 0.9rem 0.9rem 1rem;
+    }
+
+    .form-header {
+        .subtitle {
+            display: none;
+        }
+
+        h2 {
+            font-size: 1.3rem;
+        }
+    }
+
+    .btn-wrapper {
+        gap: 0.55rem;
+
+        .divider {
+            margin: -0.1rem 0;
+        }
+
+        button {
+            padding: 0.62rem 0.85rem;
+        }
     }
 }

@@ -11,6 +11,8 @@
 html {
     font-size: 16px;
     background-color: var(--bg);
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
 }
 
 html,
@@ -26,6 +28,7 @@ body {
     background-color: var(--bg);
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
+    overflow-wrap: break-word;
 }
 
 h1,
@@ -83,6 +86,11 @@ a,
     background-clip: content-box;
 }
 
+.toast-container {
+    padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px)
+        env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+}
+
 .toast-container .ngx-toastr {
     border-radius: 12px;
     padding: 14px 16px;
@@ -105,4 +113,56 @@ a,
 .toast-container .ngx-toastr.toast-warning {
     background-color: var(--toast-warning-bg);
     background-image: none;
+}
+
+@media (max-width: 720px) {
+    app-game .game-header.game-header {
+        gap: 0.5rem;
+        padding: 0.5rem calc(3.1rem + env(safe-area-inset-right, 0px)) 0.3rem calc(0.65rem + env(safe-area-inset-left, 0px));
+    }
+
+    app-game .content-area.content-area {
+        padding: 0.4rem calc(0.65rem + env(safe-area-inset-right, 0px))
+            calc(0.9rem + env(safe-area-inset-bottom, 0px))
+            calc(0.65rem + env(safe-area-inset-left, 0px));
+    }
+
+    app-game .content-area.game-mode.game-mode {
+        padding: 0.15rem calc(0.6rem + env(safe-area-inset-right, 0px))
+            calc(0.15rem + env(safe-area-inset-bottom, 0px))
+            calc(0.6rem + env(safe-area-inset-left, 0px));
+    }
+
+    app-game .learn-fab.learn-fab {
+        top: 0.35rem;
+        right: calc(0.55rem + env(safe-area-inset-right, 0px));
+    }
+
+    .give-up-btn,
+    .view-result-btn,
+    .btn-retry,
+    .btn-primary,
+    .period-tab,
+    .board-chip,
+    .pagination button,
+    .modal-action,
+    .confirm-actions button,
+    .language-options button,
+    .contact-links a,
+    .btn-save,
+    .btn-delete,
+    .btn-cancel,
+    .daily-action,
+    .btn-free {
+        min-height: 44px;
+    }
+
+    .period-tab,
+    .pagination button {
+        min-width: 44px;
+    }
+
+    .board-chip {
+        min-width: 44px !important;
+    }
 }

@@ -4,9 +4,11 @@ import {
   EventEmitter,
   HostListener,
   Input,
+  OnDestroy,
   OnInit,
   Output,
   QueryList,
+  ViewChild,
   ViewChildren
 } from '@angular/core';
 import { ToastrService } from 'ngx-toastr';
@@ -32,6 +34,7 @@ import {
   safeSessionSet
 } from '../../services/game/game-session-storage';
 import { achievementMeta } from '../../types/models/achievement-meta';
+import { computeBoardMetrics, scrollTopToRevealRow } from './board-metrics';
 
 export const GAME_LOAD_TIMEOUT_MS = 20_000;
 
@@ -53,7 +56,7 @@ interface Letter {
   templateUrl: './guesses.component.html',
   styleUrl: './guesses.component.scss'
 })
-export class GuessesComponent implements OnInit {
+export class GuessesComponent implements OnInit, OnDestroy {
   @Output() gameFinished = new EventEmitter<void>();
   @Output() newGameRequested = new EventEmitter<void>();
   @Output() historyRequested = new EventEmitter<void>();
@@ -86,6 +89,12 @@ export class GuessesComponent implements OnInit {
   private shakeTimeoutId: ReturnType<typeof setTimeout> | null = null;
 
   @ViewChildren('guessRow') guessRows!: QueryList<ElementRef<HTMLElement>>;
+  @ViewChild('boardScroll') boardScroll?: ElementRef<HTMLElement>;
+
+  private readonly viewportChangeListener = (): void => {
+    this.updateViewportSize();
+    this.scrollActiveRowIntoView();
+  };
 
   constructor(
     private keyActionService: KeyActionService,
@@ -95,7 +104,17 @@ export class GuessesComponent implements OnInit {
   ) { }
 
   ngOnInit(): void {
+    this.updateViewportSize();
+    window.visualViewport?.addEventListener('resize', this.viewportChangeListener);
     this.initializeGame();
+  }
+
+  ngOnDestroy(): void {
+    window.visualViewport?.removeEventListener('resize', this.viewportChangeListener);
+    if (this.shakeTimeoutId) {
+      clearTimeout(this.shakeTimeoutId);
+      this.shakeTimeoutId = null;
+    }
   }
 
   get wordLength(): number {
@@ -137,20 +156,46 @@ export class GuessesComponent implements OnInit {
     return !this.isGameFinished && !this.isLoading && !this.loadError && !this.isSubmitting;
   }
 
+  private viewportWidth: number = typeof window !== 'undefined' ? window.innerWidth : 1280;
+  private viewportHeight: number = typeof window !== 'undefined' ? window.innerHeight : 800;
+
+  @HostListener('window:resize')
+  onWindowResize(): void {
+    this.updateViewportSize();
+    this.scrollActiveRowIntoView();
+  }
+
+  @HostListener('window:orientationchange')
+  onOrientationChange(): void {
+    this.updateViewportSize();
+    this.scrollActiveRowIntoView();
+  }
+
+  private updateViewportSize(): void {
+    if (typeof window === 'undefined') return;
+    this.viewportWidth = window.innerWidth;
+    this.viewportHeight = window.visualViewport?.height ?? window.innerHeight;
+  }
+
+  private get boardMetrics() {
+    return computeBoardMetrics(
+      this.wordLength,
+      this.guesses.length || this.wordLength,
+      this.viewportWidth,
+      this.viewportHeight
+    );
+  }
+
   get tileSize(): string {
-    const size = Math.max(1.58, Math.min(3.25, 27 / Math.max(this.wordLength, 5)));
-    return `${size.toFixed(2)}rem`;
+    return `${this.boardMetrics.tileSizeRem.toFixed(2)}rem`;
   }
 
   get tileFontSize(): string {
-    const size = parseFloat(this.tileSize);
-    return `${Math.max(0.85, Math.min(1.55, size * 0.48)).toFixed(2)}rem`;
+    return `${this.boardMetrics.tileFontRem.toFixed(2)}rem`;
   }
 
   get boardWidth(): string {
-    const size = parseFloat(this.tileSize);
-    const gaps = Math.max(0, this.wordLength - 1) * 0.4;
-    return `${(this.wordLength * size + gaps + 1.15).toFixed(2)}rem`;
+    return `${this.boardMetrics.boardWidthRem.toFixed(2)}rem`;
   }
 
   isActiveRow(rowIndex: number): boolean {
@@ -555,6 +600,7 @@ export class GuessesComponent implements OnInit {
           this.possibleContent = response.result;
           this.clearStoredGame();
           this.openModal(response.result.status === 'WIN' ? ModalType.WIN : ModalType.DEFEAT);
+          this.scrollActiveRowIntoView();
           this.notifyNewAchievements(response.result);
         } else {
           this.currentLineIndex++;
@@ -591,14 +637,32 @@ export class GuessesComponent implements OnInit {
 
   private scrollActiveRowIntoView(): void {
     setTimeout(() => {
+      const container = this.boardScroll?.nativeElement;
       const rows = this.guessRows?.toArray();
-      if (!rows || rows.length === 0) return;
+      if (!container || !rows || rows.length === 0) return;
 
       const index = this.isGameFinished
         ? rows.length - 1
         : Math.min(this.currentLineIndex, rows.length - 1);
+      const rowElement = rows[index]?.nativeElement;
+      if (!rowElement) return;
 
-      rows[index]?.nativeElement.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      const containerRect = container.getBoundingClientRect();
+      const rowRect = rowElement.getBoundingClientRect();
+      const rowTop = rowRect.top - containerRect.top + container.scrollTop;
+      const rowBottom = rowTop + rowRect.height;
+      const target = scrollTopToRevealRow(
+        container.scrollTop,
+        container.clientHeight,
+        container.scrollHeight,
+        rowTop,
+        rowBottom,
+        4
+      );
+
+      if (target !== null) {
+        container.scrollTop = target;
+      }
     });
   }
 
@@ -664,6 +728,7 @@ export class GuessesComponent implements OnInit {
     const wasResult = this.type === ModalType.WIN || this.type === ModalType.DEFEAT;
     this.isModalOpen = false;
     if (wasResult) {
+      this.scrollActiveRowIntoView();
       this.gameFinished.emit();
       if (this.possibleContent?.mode === 'DAILY') {
         this.todayRequested.emit();
@@ -693,6 +758,7 @@ export class GuessesComponent implements OnInit {
         this.possibleContent = result;
         this.clearStoredGame();
         this.openModal(ModalType.DEFEAT);
+        this.scrollActiveRowIntoView();
         this.notifyNewAchievements(result);
       },
       error: () => {
