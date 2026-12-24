@@ -213,6 +213,7 @@
   "guesses.completeWord": "Complete a palavra antes de enviar.",
   "guesses.submitError": "Erro ao enviar o resultado da partida.",
   "guesses.submitGuess": "Enviar palpite",
+  "guesses.enterKey": "ENTER",
   "guesses.deleteLetter": "Apagar letra",
   "guesses.daily": "Diário",
   "guesses.guest": "Convidado",

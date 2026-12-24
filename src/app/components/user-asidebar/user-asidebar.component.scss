@@ -337,8 +337,8 @@
 .sidebar-panel .menu-close {
   display: grid;
   place-items: center;
-  width: 34px;
-  height: 34px;
+  width: 44px;
+  height: 44px;
   flex-shrink: 0;
   padding: 0;
   border-radius: 9px;
@@ -421,8 +421,8 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 38px;
-    height: 38px;
+    width: 44px;
+    height: 44px;
     padding: 0;
     border-radius: 10px;
     border: 1px solid var.$border-color;
@@ -473,6 +473,10 @@
     &.open {
       transform: translateX(0);
       visibility: visible;
+    }
+
+    button {
+      min-height: 44px;
     }
   }
 

@@ -634,6 +634,11 @@
 }
 
 @media (max-width: 520px) {
+  .close-btn-wrapper button {
+    width: 44px;
+    height: 44px;
+  }
+
   .content-container {
     padding: 0.1rem 1.05rem 1.15rem;
   }

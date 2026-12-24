@@ -294,7 +294,9 @@ main {
 
 .period-tabs {
   display: inline-flex;
+  flex-wrap: wrap;
   align-self: flex-start;
+  max-width: 100%;
   gap: 0.2rem;
   padding: 0.22rem;
   border-radius: 11px;
