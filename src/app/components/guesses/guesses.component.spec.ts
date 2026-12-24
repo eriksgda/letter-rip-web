@@ -2,6 +2,7 @@ import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testin
 import { HttpTestingController } from '@angular/common/http/testing';
 
 import { GAME_LOAD_TIMEOUT_MS, GuessesComponent } from './guesses.component';
+import { computeBoardMetrics, scrollTopToRevealRow } from './board-metrics';
 import { environment } from '../../../environments/environment';
 import {
   ACTIVE_SESSION_KEY,
@@ -14,6 +15,85 @@ import {
   provideTestHttp,
   provideTestRouter
 } from '../../testing/test-providers';
+
+describe('computeBoardMetrics', () => {
+  const phoneViewports: Array<[number, number]> = [
+    [320, 568],
+    [360, 740],
+    [390, 844],
+    [430, 932]
+  ];
+
+  it('keeps the existing desktop sizing above the phone breakpoint', () => {
+    expect(computeBoardMetrics(5, 5, 1280, 800)).toEqual({
+      tileSizeRem: 3.25,
+      tileFontRem: 1.55,
+      boardWidthRem: 19
+    });
+    expect(computeBoardMetrics(13, 13, 1280, 800)).toEqual({
+      tileSizeRem: 27 / 13,
+      tileFontRem: 0.48 * (27 / 13),
+      boardWidthRem: 13 * (27 / 13) + 12 * 0.4 + 1.15
+    });
+  });
+
+  it('fits 5, 7, 11 and 13-letter boards inside phone widths', () => {
+    for (const [width, height] of phoneViewports) {
+      for (const length of [5, 7, 11, 13]) {
+        const metrics = computeBoardMetrics(length, length, width, height);
+        expect(metrics.boardWidthRem * 16).toBeLessThanOrEqual(width);
+        expect(metrics.tileFontRem).toBeLessThanOrEqual(metrics.tileSizeRem * 0.55);
+        expect(metrics.tileSizeRem).toBeGreaterThanOrEqual(1);
+      }
+    }
+  });
+
+  it('uses available height on short phones for 5 and 7-letter games', () => {
+    const shortFive = computeBoardMetrics(5, 5, 320, 568);
+    const tallFive = computeBoardMetrics(5, 5, 390, 844);
+    const shortSeven = computeBoardMetrics(7, 7, 320, 568);
+    const shortThirteen = computeBoardMetrics(13, 13, 320, 568);
+
+    expect(shortFive.tileSizeRem).toBeLessThan(tallFive.tileSizeRem);
+    expect(shortSeven.tileSizeRem).toBeLessThan(shortFive.tileSizeRem);
+    expect(shortThirteen.tileSizeRem).toBeLessThan(shortSeven.tileSizeRem);
+  });
+
+  it('fits long-word boards without clipping on taller phones', () => {
+    for (const length of [5, 7, 11, 13]) {
+      const metrics = computeBoardMetrics(length, length, 390, 844);
+      const boardHeightPx = (length * metrics.tileSizeRem * 16)
+        + ((length - 1) * 0.22 * 16)
+        + (2 * 0.35 * 16)
+        + 2;
+      expect(boardHeightPx).toBeLessThanOrEqual(844 - 330);
+    }
+  });
+});
+
+describe('scrollTopToRevealRow', () => {
+  it('keeps the scroll position when the row is already visible', () => {
+    expect(scrollTopToRevealRow(20, 120, 400, 40, 60, 4)).toBeNull();
+  });
+
+  it('scrolls down just enough to reveal a row below the viewport', () => {
+    expect(scrollTopToRevealRow(0, 100, 400, 120, 140, 4)).toBe(44);
+  });
+
+  it('scrolls up to reveal a row above the viewport', () => {
+    expect(scrollTopToRevealRow(100, 100, 400, 90, 110, 4)).toBe(86);
+  });
+
+  it('clamps the target inside the scrollable range', () => {
+    expect(scrollTopToRevealRow(0, 100, 150, 120, 200, 4)).toBe(50);
+    expect(scrollTopToRevealRow(20, 100, 400, -40, -20, 4)).toBe(0);
+  });
+
+  it('ignores layouts with no measurable scroll area', () => {
+    expect(scrollTopToRevealRow(0, 0, 400, 20, 40)).toBeNull();
+    expect(scrollTopToRevealRow(0, 100, 0, 20, 40)).toBeNull();
+  });
+});
 
 describe('GuessesComponent', () => {
   let component: GuessesComponent;
@@ -82,6 +162,94 @@ describe('GuessesComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('re-scrolls the active row when the viewport size or orientation changes', () => {
+    const scrollSpy = spyOn(component as unknown as { scrollActiveRowIntoView: () => void }, 'scrollActiveRowIntoView');
+    const viewportListener = (component as unknown as { viewportChangeListener: () => void }).viewportChangeListener;
+
+    window.dispatchEvent(new Event('resize'));
+    expect(scrollSpy).toHaveBeenCalledTimes(1);
+
+    window.dispatchEvent(new Event('orientationchange'));
+    expect(scrollSpy).toHaveBeenCalledTimes(2);
+
+    viewportListener();
+    expect(scrollSpy).toHaveBeenCalledTimes(3);
+  });
+
+  it('scrolls the final row into view after finishing and closing the result modal', () => {
+    const scrollSpy = spyOn(component as unknown as { scrollActiveRowIntoView: () => void }, 'scrollActiveRowIntoView');
+
+    for (const key of 'abcde') pressKey(key);
+    submitCurrentGuess({
+      sessionId: 'session-1',
+      guess: 'abcde',
+      letters: ['CORRECT', 'CORRECT', 'CORRECT', 'CORRECT', 'CORRECT'],
+      finished: true,
+      result: {
+        id: 'game-1',
+        word: 'abcde',
+        points: 10,
+        status: 'WIN',
+        tries: 1,
+        guesses: ['abcde'],
+        playedIn: '2026-12-23T10:00:00'
+      }
+    });
+
+    expect(scrollSpy).toHaveBeenCalledTimes(1);
+    expect(component.isModalOpen).toBeTrue();
+
+    scrollSpy.calls.reset();
+    component.onModalClosed();
+
+    expect(scrollSpy).toHaveBeenCalledTimes(1);
+  });
+
+  it('scrolls the final row into view after giving up', () => {
+    const scrollSpy = spyOn(component as unknown as { scrollActiveRowIntoView: () => void }, 'scrollActiveRowIntoView');
+
+    component.openGiveUpConfirm();
+    component.confirmGiveUp();
+
+    const giveUp = httpMock.expectOne(`${environment.apiBaseUrl}/game/sessions/session-1/give-up`);
+    giveUp.flush({
+      id: 'game-2',
+      word: 'crane',
+      points: 0,
+      status: 'GIVE_UP',
+      tries: 0,
+      guesses: [],
+      playedIn: '2026-12-23T10:00:00'
+    });
+    fixture.detectChanges();
+
+    expect(scrollSpy).toHaveBeenCalledTimes(1);
+    expect(component.isModalOpen).toBeTrue();
+  });
+
+  it('updates the board tile size for the current viewport width', () => {
+    const originalWidth = window.innerWidth;
+    const originalHeight = window.innerHeight;
+
+    Object.defineProperty(window, 'innerWidth', { configurable: true, value: 1280 });
+    Object.defineProperty(window, 'innerHeight', { configurable: true, value: 800 });
+    component.onWindowResize();
+    fixture.detectChanges();
+    expect(component.tileSize).toBe('3.25rem');
+
+    Object.defineProperty(window, 'innerWidth', { configurable: true, value: 320 });
+    Object.defineProperty(window, 'innerHeight', { configurable: true, value: 568 });
+    component.onWindowResize();
+    fixture.detectChanges();
+
+    expect(component.tileSize).not.toBe('3.25rem');
+    expect(parseFloat(component.boardWidth) * 16).toBeLessThanOrEqual(320);
+
+    Object.defineProperty(window, 'innerWidth', { configurable: true, value: originalWidth });
+    Object.defineProperty(window, 'innerHeight', { configurable: true, value: originalHeight });
+    component.onWindowResize();
   });
 
   it('moves the cursor to a tapped active-row cell and saves the partial row', () => {

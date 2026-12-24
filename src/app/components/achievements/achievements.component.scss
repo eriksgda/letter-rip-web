@@ -296,3 +296,29 @@
     transition: none !important;
   }
 }
+
+@media (max-width: 640px) {
+  .achievements-state {
+    padding: 1.5rem 1rem;
+  }
+
+  .btn-retry {
+    min-height: 44px;
+  }
+
+  .achievements-container {
+    gap: 0.65rem;
+  }
+
+  .achievements-summary {
+    padding: 0.8rem 0.85rem;
+  }
+
+  .achievements-grid {
+    gap: 0.55rem;
+  }
+
+  .achievement-card {
+    padding: 0.8rem 0.85rem;
+  }
+}

@@ -473,29 +473,156 @@
 }
 
 @media (max-width: 680px) {
+  .daily-hub {
+    gap: 0.7rem;
+  }
+
   .daily-hero {
-    padding: 1rem;
+    gap: 0.65rem;
+    padding: 0.85rem;
+    border-radius: 14px;
+
+    .hero-copy {
+      min-width: 0;
+      gap: 0.2rem;
+
+      h2 {
+        font-size: 1.25rem;
+      }
+
+      p {
+        font-size: 0.78rem;
+        line-height: 1.4;
+      }
+    }
 
     .free-action {
       align-items: stretch;
+      gap: 0.25rem;
       width: 100%;
     }
 
+    .btn-free {
+      justify-content: center;
+      min-height: 44px;
+      padding: 0.55rem 0.8rem;
+      font-size: 0.8rem;
+    }
+
     .free-hint {
+      font-size: 0.64rem;
       text-align: left;
     }
   }
 
-  .daily-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .hub-state {
+    padding: 1.4rem 1rem;
   }
 
-  .bonus-panel .bonus-grid {
-    grid-template-columns: 1fr;
+  .btn-retry {
+    min-height: 44px;
+  }
+
+  .daily-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem;
+  }
+
+  .daily-card {
+    min-width: 0;
+    gap: 0.4rem;
+    padding: 0.65rem;
+    border-radius: 12px;
+
+    .length-badge {
+      min-width: 2rem;
+      height: 2rem;
+      font-size: 0.98rem;
+    }
+
+    .length-label {
+      font-size: 0.58rem;
+    }
+
+    .state-pill {
+      padding: 0.14rem 0.4rem;
+      font-size: 0.52rem;
+    }
+
+    .daily-card-body {
+      gap: 0.2rem;
+      min-height: 0;
+    }
+
+    .daily-hint {
+      font-size: 0.66rem;
+      line-height: 1.35;
+    }
+
+    .daily-result .points-earned {
+      font-size: 1.15rem;
+    }
+
+    .outcome-tag {
+      font-size: 0.68rem;
+    }
+
+    .daily-action {
+      min-height: 44px;
+      padding: 0.4rem 0.5rem;
+      font-size: 0.72rem;
+    }
+  }
+
+  .bonus-panel {
+    padding: 0.75rem 0.8rem;
+    border-radius: 12px;
+
+    .bonus-head {
+      gap: 0.4rem;
+      margin-bottom: 0.5rem;
+
+      h3 {
+        font-size: 0.85rem;
+      }
+
+      span {
+        font-size: 0.62rem;
+      }
+    }
+
+    .bonus-grid {
+      grid-template-columns: 1fr;
+      gap: 0.45rem;
+    }
+
+    .bonus-item {
+      gap: 0.45rem;
+      padding: 0.55rem 0.6rem;
+    }
+
+    .bonus-check {
+      width: 24px;
+      height: 24px;
+    }
+
+    .bonus-copy {
+      strong {
+        font-size: 0.74rem;
+      }
+
+      span {
+        font-size: 0.64rem;
+      }
+    }
+
+    .bonus-points {
+      font-size: 0.86rem;
+    }
   }
 }
 
-@media (max-width: 480px) {
+@media (max-width: 300px) {
   .daily-grid {
     grid-template-columns: 1fr;
   }
