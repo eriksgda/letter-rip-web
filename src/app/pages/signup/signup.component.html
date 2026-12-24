@@ -16,11 +16,13 @@
         autoComplete="username"
         [label]="i18n.t('signup.usernameLabel')"
         [placeholder]="i18n.t('signup.usernamePlaceholder')"
+        [invalid]="!!(signupForm.get('username')?.touched && signupForm.get('username')?.invalid)"
+        errorId="signup-username-error"
       >
         <lucide-icon name="user" [size]="18"></lucide-icon>
       </app-primary-input>
       @if (signupForm.get('username')?.touched && signupForm.get('username')?.invalid) {
-        <p class="field-error">{{ i18n.t('validation.username') }}</p>
+        <p class="field-error" id="signup-username-error" role="alert">{{ i18n.t('validation.username') }}</p>
       }
     </div>
 
@@ -32,11 +34,13 @@
         autoComplete="new-password"
         [label]="i18n.t('signup.passwordLabel')"
         [placeholder]="i18n.t('signup.passwordPlaceholder')"
+        [invalid]="!!(signupForm.get('password')?.touched && signupForm.get('password')?.invalid)"
+        errorId="signup-password-error"
       >
         <lucide-icon name="lock-keyhole" [size]="18"></lucide-icon>
       </app-primary-input>
       @if (signupForm.get('password')?.touched && signupForm.get('password')?.invalid) {
-        <p class="field-error">{{ i18n.t('validation.password') }}</p>
+        <p class="field-error" id="signup-password-error" role="alert">{{ i18n.t('validation.password') }}</p>
       }
     </div>
 
@@ -48,11 +52,21 @@
         autoComplete="new-password"
         [label]="i18n.t('signup.confirmLabel')"
         [placeholder]="i18n.t('signup.confirmPlaceholder')"
+        [invalid]="!!(signupForm.get('passwordConfirm')?.touched && (signupForm.get('passwordConfirm')?.invalid || (signupForm.get('passwordConfirm')?.valid && signupForm.hasError('passwordsMismatch'))))"
+        errorId="signup-password-confirm-error"
       >
         <lucide-icon name="lock-keyhole" [size]="18"></lucide-icon>
       </app-primary-input>
-      @if (signupForm.hasError('passwordsMismatch') && signupForm.get('passwordConfirm')?.touched) {
-        <p class="field-error">{{ i18n.t('validation.passwordMismatch') }}</p>
+      @if (signupForm.get('passwordConfirm')?.touched && (signupForm.get('passwordConfirm')?.invalid || (signupForm.get('passwordConfirm')?.valid && signupForm.hasError('passwordsMismatch')))) {
+        <p class="field-error" id="signup-password-confirm-error" role="alert">
+          @if (signupForm.get('passwordConfirm')?.hasError('required')) {
+            {{ i18n.t('validation.required') }}
+          } @else if (signupForm.get('passwordConfirm')?.hasError('minlength')) {
+            {{ i18n.t('validation.password') }}
+          } @else {
+            {{ i18n.t('validation.passwordMismatch') }}
+          }
+        </p>
       }
     </div>
   </form>

@@ -21,6 +21,12 @@ describe('ModalComponent', () => {
     fixture.detectChanges();
   });
 
+  afterEach(() => {
+    fixture.componentRef.setInput('open', false);
+    fixture.detectChanges();
+    fixture.destroy();
+  });
+
   it('should create', () => {
     expect(component).toBeTruthy();
   });
@@ -68,6 +74,7 @@ describe('ModalComponent', () => {
     expect(secondTitle).not.toBeNull();
     expect(firstTitle?.textContent?.trim()).toBe(component.i18n.t('modal.learn.title'));
     expect(secondTitle?.textContent?.trim()).toBe(secondComponent.i18n.t('modal.learn.title'));
+    secondFixture.destroy();
   });
 
   it('should be inert when closed', () => {
@@ -88,6 +95,50 @@ describe('ModalComponent', () => {
 
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
     expect(emitSpy).toHaveBeenCalledTimes(1);
+  });
+
+  it('traps Tab and Shift+Tab focus inside the open modal', () => {
+    fixture.componentRef.setInput('type', ModalType.LANGUAGE);
+    fixture.detectChanges();
+    fixture.componentRef.setInput('open', true);
+    fixture.detectChanges();
+
+    const host = fixture.nativeElement as HTMLElement;
+    const buttons = Array.from(host.querySelectorAll('button')) as HTMLButtonElement[];
+    expect(buttons.length).toBeGreaterThan(1);
+    const closeButton = buttons[0];
+    const lastButton = buttons[buttons.length - 1];
+    expect(document.activeElement).toBe(closeButton);
+
+    lastButton.focus();
+    const forwardTab = new KeyboardEvent('keydown', { key: 'Tab', bubbles: true, cancelable: true });
+    document.dispatchEvent(forwardTab);
+    expect(forwardTab.defaultPrevented).toBeTrue();
+    expect(document.activeElement).toBe(closeButton);
+
+    const backwardTab = new KeyboardEvent('keydown', { key: 'Tab', bubbles: true, cancelable: true, shiftKey: true });
+    document.dispatchEvent(backwardTab);
+    expect(backwardTab.defaultPrevented).toBeTrue();
+    expect(document.activeElement).toBe(lastButton);
+  });
+
+  it('marks background siblings inert while open and restores them on close', () => {
+    const host = fixture.nativeElement as HTMLElement;
+    const parent = host.parentElement as HTMLElement;
+    const background = document.createElement('div');
+    background.setAttribute('aria-hidden', 'false');
+    parent.insertBefore(background, host);
+
+    fixture.componentRef.setInput('open', true);
+    fixture.detectChanges();
+    expect(background.hasAttribute('inert')).toBeTrue();
+    expect(background.getAttribute('aria-hidden')).toBe('true');
+
+    fixture.componentRef.setInput('open', false);
+    fixture.detectChanges();
+    expect(background.hasAttribute('inert')).toBeFalse();
+    expect(background.getAttribute('aria-hidden')).toBe('false');
+    background.remove();
   });
 
   it('should move focus into the modal on open and restore it on close', () => {

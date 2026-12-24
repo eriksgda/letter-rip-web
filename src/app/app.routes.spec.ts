@@ -7,6 +7,7 @@ describe('app routes', () => {
   let router: Router;
 
   beforeEach(async () => {
+    localStorage.clear();
     sessionStorage.clear();
     await TestBed.configureTestingModule({
       providers: [provideRouter(routes)]
@@ -15,6 +16,7 @@ describe('app routes', () => {
   });
 
   afterEach(() => {
+    localStorage.clear();
     sessionStorage.clear();
   });
 

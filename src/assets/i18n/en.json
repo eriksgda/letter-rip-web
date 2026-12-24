@@ -22,6 +22,7 @@
 
   "validation.username": "Username needs at least 6 characters.",
   "validation.password": "Password needs at least 6 characters.",
+  "validation.required": "This field is required.",
   "validation.passwordMismatch": "Passwords do not match.",
 
   "login.title": "Welcome back",
@@ -181,7 +182,7 @@
   "daily.stateAvailable": "Available",
   "daily.stateInProgress": "In progress",
   "daily.stateFinished": "Done",
-  "daily.cardAvailableBody": "One try. Same word for every player.",
+  "daily.cardAvailableBody": "One try per letter. Same word for every player.",
   "daily.cardInProgressBody": "You already started this one. Continue where you left off.",
   "daily.play": "Play",
   "daily.continue": "Continue",

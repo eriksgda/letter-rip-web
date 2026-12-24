@@ -62,6 +62,7 @@ O app traz variantes clara e escura da paleta **Coral & Paper**, definidas como 
 - A preferência padrão é `system`: segue `prefers-color-scheme` e atualiza ao vivo quando a configuração do dispositivo muda.
 - O controle de tema fica no rodapé da sidebar/drawer (conectado e convidado) e nas ações da marca das páginas de autenticação. Um botão alterna Automático -> Claro -> Escuro, mostrando um ícone e o modo atual em inglês ou português.
 - A escolha fica salva em `localStorage` na chave `letter-rip-theme` (`system`, `light` ou `dark`). Valores inválidos voltam para Automático.
+- Mudanças feitas em outra aba sincronizam ao vivo pelo evento `storage` do navegador (valores inválidos e remoções são tratados com segurança).
 - Um pequeno script inline em `src/index.html` define `data-theme` e `meta[name="theme-color"]` antes do Angular carregar, evitando o flash do tema errado.
 - O favicon usa a paleta coral; as cores das letras corretas (`#2F9E5B`) e presentes (`#D8A516`) continuam iguais nos dois temas.
 
@@ -83,7 +84,7 @@ O app traz variantes clara e escura da paleta **Coral & Paper**, definidas como 
 
 ## Requisitos
 
-- **Node.js** `^18.19.1`, `^20.11.1` ou `>= 22.0.0` (Node 20 LTS recomendado)
+- **Node.js** `^18.19.1`, `^20.11.1` ou `>= 22.0.0` (Node 22 recomendado; `.nvmrc` fixa 22)
 - **npm**
 - **Letter Rip API** rodando em `http://localhost:8080` (veja [letter-rip-api](https://github.com/eriksgda/letter-rip-api))
 
@@ -171,14 +172,17 @@ A aplicação inicializa componentes standalone do Angular em `src/app/app.confi
 
 ### Autenticação e fluxo de refresh
 
-- Tokens ficam em `sessionStorage` (`auth-access-token`, `auth-refresh-token`).
+- Tokens ficam em `localStorage` (`auth-access-token`, `auth-refresh-token`) para as sessões sobreviverem ao fechamento de abas e reinício do navegador. Na inicialização, tokens antigos ainda em `sessionStorage` são migrados uma vez para `localStorage` (quando não existem lá) e as cópias em `sessionStorage` são removidas. `clearTokens()` remove as chaves de token dos dois armazenamentos; chaves de convidado e jogo continuam em `sessionStorage`.
 - `authInterceptor`:
   - ignora requisições de login/register/refresh;
   - envia `Authorization: Bearer <access_token>` quando disponível;
   - renova tokens proativamente quando o access token está expirado/próximo de expirar;
-  - em `401`, tenta refresh uma vez e repete a requisição;
-  - limpa tokens e redireciona para `/login` se o refresh falhar.
-- `AuthService` decodifica o payload do JWT para ler usuário e `exp`.
+  - em `401`, tenta refresh uma vez e repete a requisição; requisições concorrentes compartilham o mesmo refresh;
+  - se o refresh for rejeitado com `401`/`403`, limpa tokens dos dois armazenamentos e redireciona uma vez para `/login` (sem redirecionar se a sessão já foi limpa ou substituída);
+  - em erros de rede ou `5xx` no refresh, mantém os tokens e não redireciona para que a próxima requisição possa tentar de novo;
+  - descarta um refresh que resolver depois do logout ou depois que outro login substituiu a sessão, sem gravar tokens de volta nem repetir a requisição.
+- `AuthService` valida o formato do payload JWT e o `exp` numérico; tokens malformados ou sem `exp` são tratados como inválidos/expirados. `isAuthenticated()` e os guards rejeitam tokens ausentes, malformados ou expirados.
+- Acesso ao armazenamento é envolvido em try/catch para que armazenamento bloqueado não quebre login, refresh de token, início de partida, envio de palpite ou salvamento de linha parcial.
 - Formulários de login, cadastro e configurações aceitam envio com Enter e evitam envios duplicados.
 - Usuários autenticados que acessam `/login` ou `/signup` são redirecionados para `/game` pelo `reverseAuthguardGuard`.
 
@@ -214,8 +218,8 @@ Sem tokens:
 
 | Chave | Armazenamento | Finalidade |
 |---|---|---|
-| `auth-access-token` | `sessionStorage` | Token JWT de acesso |
-| `auth-refresh-token` | `sessionStorage` | Token JWT de refresh |
+| `auth-access-token` | `localStorage` | Token JWT de acesso (cópia legada de `sessionStorage` migrada uma vez e removida) |
+| `auth-refresh-token` | `localStorage` | Token JWT de refresh (cópia legada de `sessionStorage` migrada uma vez e removida) |
 | `letter-rip-session-id` | `sessionStorage` | Id da sessão autenticada ativa |
 | `letter-rip-guest-session-id` | `sessionStorage` | Id da sessão de convidado ativa |
 | `letter-rip-partial-row-<sessionId>` | `sessionStorage` | Linha parcialmente digitada e cursor |
@@ -248,11 +252,11 @@ Sem tokens:
 | `user.service.ts` | Status, histórico paginado, detalhe de partida, conquistas, atualizar/excluir conta |
 | `leaderboard.service.ts` | Parâmetros e paginação de ranking |
 | `login.service.ts` / `signup.service.ts` | Chamadas de autenticação e armazenamento de tokens |
-| `auth.service.ts` | Armazenamento de tokens, verificação de expiração, extração de usuário, logout |
-| `theme.service.ts` | Preferência de tema, escuta do tema claro/escuro do sistema, atualização de `data-theme` e `theme-color` |
-| `interceptors/auth.interceptor.ts` | Header Bearer, fluxo de refresh, tratamento de 401 |
+| `auth.service.ts` | Armazenamento de tokens (`localStorage` + migração única de `sessionStorage`), validação de JWT, verificação de expiração, extração de usuário, logout |
+| `theme.service.ts` | Preferência de tema, escuta do tema claro/escuro do sistema e de eventos `storage` entre abas, atualização de `data-theme` e `theme-color` |
+| `interceptors/auth.interceptor.ts` | Header Bearer, refresh único compartilhado, retry em 401 e tratamento de refresh rejeitado |
 | `services/game/key-action.service.ts` | Mapeamento de teclas para ações do jogo |
-| `services/game/game-session-storage.ts` | Helpers de chaves de sessão/linha parcial |
+| `services/game/game-session-storage.ts` | Chaves de sessão/linha parcial e helpers seguros de `sessionStorage` |
 | `share.service.ts` | Geração do texto de compartilhamento + Web Share/clipboard fallback |
 | `i18n.service.ts` | Troca de idioma com signal e busca de traduções |
 
@@ -277,9 +281,10 @@ Sem tokens:
   - drawer oculto usa `visibility: hidden` para que os controles não recebam foco quando fechado.
 - **Tabuleiro:** tamanho das letras e largura escalam com o tamanho da palavra para caber em telas estreitas (5, 7, 11 e 13 letras); o tabuleiro rola verticalmente e o teclado permanece acessível.
 - **Controles no celular:** teclas do jogo e células do tabuleiro usam `touch-action: manipulation` e `user-select: none` para evitar zoom por toque duplo e seleção de texto sem bloquear o pinch zoom da página; as teclas têm pelo menos 44px de altura, Enter mostra o rótulo `ENTER` com área de toque maior e os campos de formulário usam 16px em telas pequenas para evitar o zoom do iOS ao focar.
-- **Modais:** modais ocultos usam `aria-hidden` + `inert`; linhas longas de palpites no detalhe da partida rolam horizontalmente.
+- **Áreas de toque:** botões de tema/idioma nas telas de autenticação, botão Como jogar do jogo, botões de fechar modal em todas as larguras e botões de mostrar/ocultar senha têm pelo menos 44x44 CSS px.
+- **Modais:** modais ocultos usam `aria-hidden` + `inert`; modais abertos prendem o foco em Tab/Shift+Tab e deixam o conteúdo de fundo inerte até fechar, restaurando o foco ao fechar; linhas longas de palpites no detalhe da partida rolam horizontalmente.
 - **Movimento reduzido:** animações/transições são desativadas com `prefers-reduced-motion`.
-- **Acessibilidade:** rótulos em botões de ícone, `aria-label` em células/teclas, `aria-expanded`/`aria-controls` no botão de menu, cartões de histórico acessíveis por teclado.
+- **Acessibilidade:** rótulos em botões de ícone, `aria-label` em células/teclas, `aria-expanded`/`aria-controls` no botão de menu, cartões de histórico acessíveis por teclado, `aria-invalid`/`aria-describedby` com IDs únicos de erro nos campos de login/cadastro/configurações e abas de período do ranking ligadas ao `tabpanel` com `aria-controls`/`aria-labelledby`. Teclas corretas do teclado usam um verde mais escuro para o texto branco atingir pelo menos 4,5:1 nos dois temas; letras corretas e presentes do tabuleiro mantêm as cores aprovadas.
 
 ---
 
@@ -342,7 +347,7 @@ src/
 
 ### Vercel (grátis)
 
-O `vercel.json` define o comando de build (`npm run build`), o diretório de saída (`dist/letter-rip-web/browser`) e uma reescrita de todos os caminhos para `/index.html` (SPA), então links diretos como `/game` funcionam ao recarregar. O `.nvmrc` fixa o Node 22.
+O `vercel.json` define o comando de build (`npm run build`), o diretório de saída (`dist/letter-rip-web/browser`) e uma reescrita de todos os caminhos para `/index.html` (SPA), então links diretos como `/game` funcionam ao recarregar. Ele também envia headers de segurança em todas as rotas: `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy` (câmera, microfone e geolocalização desativados) e um Content-Security-Policy permitindo self, scripts/estilos inline necessários ao Angular e à inicialização do tema, Google Fonts e a origem de produção da API. O `.nvmrc` fixa o Node 22.
 
 Passos de deploy:
 

@@ -22,6 +22,7 @@
 
   "validation.username": "O usuário precisa ter pelo menos 6 caracteres.",
   "validation.password": "A senha precisa ter pelo menos 6 caracteres.",
+  "validation.required": "Este campo é obrigatório.",
   "validation.passwordMismatch": "As senhas não coincidem.",
 
   "login.title": "Bem-vindo de volta",
@@ -181,7 +182,7 @@
   "daily.stateAvailable": "Disponível",
   "daily.stateInProgress": "Em andamento",
   "daily.stateFinished": "Concluído",
-  "daily.cardAvailableBody": "Uma tentativa. A mesma palavra para todos os jogadores.",
+  "daily.cardAvailableBody": "Uma tentativa por letra. A mesma palavra para todos os jogadores.",
   "daily.cardInProgressBody": "Você já começou este desafio. Continue de onde parou.",
   "daily.play": "Jogar",
   "daily.continue": "Continuar",

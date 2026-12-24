@@ -7,6 +7,7 @@ import {
   HostListener,
   Input,
   OnChanges,
+  OnDestroy,
   Output,
   SimpleChanges,
   ViewChild
@@ -35,7 +36,7 @@ let nextModalId = 0;
   templateUrl: './modal.component.html',
   styleUrl: './modal.component.scss'
 })
-export class ModalComponent implements OnChanges, AfterViewChecked {
+export class ModalComponent implements OnChanges, AfterViewChecked, OnDestroy {
   @Input() type!: ModalType;
   @Input() open: boolean = false;
   @Output() closed = new EventEmitter();
@@ -59,6 +60,7 @@ export class ModalComponent implements OnChanges, AfterViewChecked {
 
   private previouslyFocusedElement: HTMLElement | null = null;
   private focusPending = false;
+  private inertedElements: { element: HTMLElement; ariaHidden: string | null }[] = [];
 
   readonly titleId = `modal-title-${++nextModalId}`;
 
@@ -78,7 +80,8 @@ export class ModalComponent implements OnChanges, AfterViewChecked {
     public i18n: I18nService,
     private shareService: ShareService,
     private toastrService: ToastrService,
-    private router: Router
+    private router: Router,
+    private hostElement: ElementRef<HTMLElement>
   ) { }
 
   ngOnChanges(changes: SimpleChanges): void {
@@ -87,9 +90,15 @@ export class ModalComponent implements OnChanges, AfterViewChecked {
 
     if (this.open && !openChange.previousValue) {
       this.rememberAndFocus();
+      this.inertBackground();
     } else if (!this.open && openChange.previousValue) {
+      this.restoreBackground();
       this.restoreFocus();
     }
+  }
+
+  ngOnDestroy(): void {
+    this.restoreBackground();
   }
 
   ngAfterViewChecked(): void {
@@ -103,6 +112,85 @@ export class ModalComponent implements OnChanges, AfterViewChecked {
     if (this.open) {
       this.closed.emit();
     }
+  }
+
+  @HostListener('document:keydown', ['$event'])
+  onDocumentKeydown(event: KeyboardEvent): void {
+    if (!this.open || event.key !== 'Tab') return;
+
+    const focusables = this.getFocusableElements();
+    if (focusables.length === 0) {
+      event.preventDefault();
+      this.closeButton?.nativeElement.focus();
+      return;
+    }
+
+    const first = focusables[0];
+    const last = focusables[focusables.length - 1];
+    const active = document.activeElement as HTMLElement | null;
+
+    if (!active || !focusables.includes(active)) {
+      event.preventDefault();
+      (event.shiftKey ? last : first).focus();
+      return;
+    }
+
+    if (event.shiftKey && active === first) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && active === last) {
+      event.preventDefault();
+      first.focus();
+    }
+  }
+
+  private getFocusableElements(): HTMLElement[] {
+    const host = this.hostElement.nativeElement;
+    const selector = 'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])';
+    return Array.from(host.querySelectorAll<HTMLElement>(selector)).filter((element) => {
+      return !element.hasAttribute('disabled')
+        && element.getAttribute('aria-hidden') !== 'true'
+        && element.tabIndex !== -1
+        && !element.closest('[inert]');
+    });
+  }
+
+  private inertBackground(): void {
+    if (typeof document === 'undefined') return;
+    this.restoreBackground();
+
+    let node: HTMLElement | null = this.hostElement.nativeElement;
+    while (node && node !== document.body) {
+      const parent: HTMLElement | null = node.parentElement;
+      if (!parent) break;
+      Array.from(parent.children).forEach((sibling) => {
+        if (!(sibling instanceof HTMLElement) || sibling === node) return;
+        if (sibling.hasAttribute('inert') || sibling.classList.contains('overlay')) return;
+        if (sibling.matches('app-modal.open') || sibling.matches('[role="dialog"]:not([inert])')) return;
+        if (['SCRIPT', 'STYLE', 'LINK', 'META'].includes(sibling.tagName)) return;
+
+        this.inertedElements.push({
+          element: sibling,
+          ariaHidden: sibling.getAttribute('aria-hidden')
+        });
+        sibling.setAttribute('inert', '');
+        sibling.setAttribute('aria-hidden', 'true');
+      });
+
+      node = parent;
+    }
+  }
+
+  private restoreBackground(): void {
+    this.inertedElements.forEach(({ element, ariaHidden }) => {
+      element.removeAttribute('inert');
+      if (ariaHidden === null) {
+        element.removeAttribute('aria-hidden');
+      } else {
+        element.setAttribute('aria-hidden', ariaHidden);
+      }
+    });
+    this.inertedElements = [];
   }
 
   private rememberAndFocus(): void {

@@ -11,6 +11,8 @@
             [autocomplete]="autoComplete"
             [placeholder]="placeholder"
             [value]="value"
+            [attr.aria-invalid]="invalid ? 'true' : null"
+            [attr.aria-describedby]="invalid && errorId ? errorId : null"
             (input)="onInput($event)"
             (blur)="onBlur()"
         >

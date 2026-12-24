@@ -1,4 +1,4 @@
-import { Injectable, signal } from '@angular/core';
+import { Injectable, OnDestroy, signal } from '@angular/core';
 
 export type ThemePreference = 'system' | 'light' | 'dark';
 export type ResolvedTheme = 'light' | 'dark';
@@ -13,7 +13,7 @@ const THEME_COLORS: Record<ResolvedTheme, string> = {
 @Injectable({
   providedIn: 'root'
 })
-export class ThemeService {
+export class ThemeService implements OnDestroy {
   readonly preference = signal<ThemePreference>(this.getInitialPreference());
   private readonly mediaQuery: MediaQueryList | null = this.getMediaQuery();
   readonly resolvedTheme = signal<ResolvedTheme>(this.resolveTheme(this.preference()));
@@ -22,10 +22,44 @@ export class ThemeService {
       this.applyTheme();
     }
   };
+  private readonly storageListener = (event: StorageEvent): void => {
+    if (event.key === null) {
+      this.preference.set('system');
+      this.applyTheme();
+      return;
+    }
+
+    if (event.key !== THEME_STORAGE_KEY) return;
+
+    if (event.newValue === null) {
+      this.preference.set('system');
+      this.applyTheme();
+      return;
+    }
+
+    if (event.newValue === 'system' || event.newValue === 'light' || event.newValue === 'dark') {
+      this.preference.set(event.newValue);
+      this.applyTheme();
+    }
+  };
 
   constructor() {
     this.applyTheme();
     this.listenForSystemChanges();
+    this.listenForStorageChanges();
+  }
+
+  ngOnDestroy(): void {
+    if (typeof window !== 'undefined' && typeof window.removeEventListener === 'function') {
+      window.removeEventListener('storage', this.storageListener);
+    }
+    if (this.mediaQuery) {
+      if (typeof this.mediaQuery.removeEventListener === 'function') {
+        this.mediaQuery.removeEventListener('change', this.mediaListener);
+      } else if (typeof this.mediaQuery.removeListener === 'function') {
+        this.mediaQuery.removeListener(this.mediaListener);
+      }
+    }
   }
 
   get modeKey(): string {
@@ -89,6 +123,12 @@ export class ThemeService {
       this.mediaQuery.addEventListener('change', this.mediaListener);
     } else if (typeof this.mediaQuery.addListener === 'function') {
       this.mediaQuery.addListener(this.mediaListener);
+    }
+  }
+
+  private listenForStorageChanges(): void {
+    if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+      window.addEventListener('storage', this.storageListener);
     }
   }
 

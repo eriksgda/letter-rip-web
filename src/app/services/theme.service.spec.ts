@@ -54,6 +54,7 @@ describe('ThemeService', () => {
   let originalMatchMedia: typeof window.matchMedia;
   let meta: HTMLMetaElement;
   let media: MockMediaQueryList;
+  let service: ThemeService | null = null;
 
   beforeEach(() => {
     localStorage.clear();
@@ -68,6 +69,9 @@ describe('ThemeService', () => {
   });
 
   afterEach(() => {
+    service?.ngOnDestroy();
+    service = null;
+    TestBed.resetTestingModule();
     window.matchMedia = originalMatchMedia;
     localStorage.clear();
     document.documentElement.removeAttribute('data-theme');
@@ -80,7 +84,8 @@ describe('ThemeService', () => {
       expect(query).toBe('(prefers-color-scheme: dark)');
       return media as unknown as MediaQueryList;
     }) as typeof window.matchMedia;
-    return TestBed.inject(ThemeService);
+    service = TestBed.inject(ThemeService);
+    return service;
   }
 
   function expectApplied(theme: 'light' | 'dark'): void {
@@ -190,6 +195,72 @@ describe('ThemeService', () => {
 
     media.setMatches(false);
     expect(service.resolvedTheme()).toBe('light');
+    expectApplied('light');
+  });
+
+  it('syncs valid theme changes from another tab and ignores invalid values', () => {
+    const theme = createService(false);
+
+    window.dispatchEvent(new StorageEvent('storage', {
+      key: THEME_STORAGE_KEY,
+      newValue: 'dark'
+    }));
+    expect(theme.preference()).toBe('dark');
+    expectApplied('dark');
+    expect(localStorage.getItem(THEME_STORAGE_KEY)).toBeNull();
+
+    window.dispatchEvent(new StorageEvent('storage', {
+      key: 'unrelated-key',
+      newValue: 'light'
+    }));
+    expect(theme.preference()).toBe('dark');
+    expectApplied('dark');
+
+    window.dispatchEvent(new StorageEvent('storage', {
+      key: THEME_STORAGE_KEY,
+      newValue: 'sepia'
+    }));
+    expect(theme.preference()).toBe('dark');
+    expectApplied('dark');
+
+    window.dispatchEvent(new StorageEvent('storage', {
+      key: THEME_STORAGE_KEY,
+      newValue: 'light'
+    }));
+    expect(theme.preference()).toBe('light');
+    expectApplied('light');
+  });
+
+  it('resets to system when another tab removes the theme preference', () => {
+    const theme = createService(false);
+
+    window.dispatchEvent(new StorageEvent('storage', {
+      key: THEME_STORAGE_KEY,
+      newValue: 'dark'
+    }));
+    expect(theme.preference()).toBe('dark');
+    expectApplied('dark');
+
+    window.dispatchEvent(new StorageEvent('storage', {
+      key: THEME_STORAGE_KEY,
+      newValue: null
+    }));
+    expect(theme.preference()).toBe('system');
+    expectApplied('light');
+  });
+
+  it('resets to system when another tab clears localStorage', () => {
+    const theme = createService(false);
+    theme.setPreference('dark');
+    expect(theme.preference()).toBe('dark');
+    expectApplied('dark');
+
+    window.dispatchEvent(new StorageEvent('storage', {
+      key: null,
+      newValue: null
+    }));
+
+    expect(theme.preference()).toBe('system');
     expectApplied('light');
   });
 

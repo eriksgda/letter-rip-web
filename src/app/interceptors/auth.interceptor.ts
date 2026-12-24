@@ -8,7 +8,7 @@ import {
   HttpRequest
 } from '@angular/common/http';
 import { inject } from '@angular/core';
-import { Observable, catchError, finalize, shareReplay, switchMap, throwError } from 'rxjs';
+import { Observable, catchError, finalize, of, shareReplay, switchMap, throwError } from 'rxjs';
 import { AuthService } from '../services/auth.service';
 import { LoginResponse } from '../types/dto/login-responseDTO.type';
 import { environment } from '../../environments/environment';
@@ -17,6 +17,7 @@ const API_BASE = environment.apiBaseUrl;
 const AUTH_PATHS = ['/user/auth/login', '/user/auth/register', '/user/auth/refresh'];
 
 let refreshRequest$: Observable<LoginResponse> | null = null;
+let refreshRequestToken: string | null = null;
 
 export const authInterceptor: HttpInterceptorFn = (request, next) => {
   const authService = inject(AuthService);
@@ -73,31 +74,17 @@ function refreshAndRetry(
   refreshToken: string
 ): Observable<HttpEvent<unknown>> {
   return refreshTokens(authService, backend, refreshToken).pipe(
-    catchError((refreshError) => {
-      // Clear tokens only when the API rejected the refresh session; keep them
-      // through network or 5xx errors so the next request can retry. No redirect
-      // in either case.
-      if (
-        refreshError instanceof HttpErrorResponse &&
-        (refreshError.status === 401 || refreshError.status === 403)
-      ) {
-        authService.clearTokens();
-      }
-      return throwError(() => refreshError);
-    }),
     switchMap((tokens) => {
-      authService.setAuthTokens(tokens.access_token, tokens.refresh_token);
-
       return next(withToken(request, tokens.access_token)).pipe(
         catchError((retryError: HttpErrorResponse) => {
           if (retryError.status === 401) {
-            // Navigate once after a retry 401; if a concurrent retry already
-            // cleared the session, clear storage without redirecting again.
-            const hadSession = !!(authService.getToken() || authService.getRefreshToken());
-            if (hadSession) {
+            // Clear and navigate once only while this retried session is still
+            // current. A late 401 after logout or a new login must not wipe or
+            // redirect the replacement session.
+            const sameSession = authService.getToken() === tokens.access_token
+              && authService.getRefreshToken() === tokens.refresh_token;
+            if (sameSession) {
               authService.clearAuthToken();
-            } else {
-              authService.clearTokens();
             }
           }
           return throwError(() => retryError);
@@ -116,17 +103,45 @@ function refreshTokens(
   backend: HttpBackend,
   refreshToken: string
 ): Observable<LoginResponse> {
-  if (!refreshRequest$) {
-    const http = new HttpClient(backend);
-    refreshRequest$ = http
-      .post<LoginResponse>(`${API_BASE}/user/auth/refresh`, { refresh_token: refreshToken })
-      .pipe(
-        finalize(() => {
-          refreshRequest$ = null;
-        }),
-        shareReplay(1)
-      );
+  if (refreshRequest$ && refreshRequestToken === refreshToken) {
+    return refreshRequest$;
   }
 
-  return refreshRequest$;
+  const http = new HttpClient(backend);
+  let shared$: Observable<LoginResponse>;
+  const source$ = http
+    .post<LoginResponse>(`${API_BASE}/user/auth/refresh`, { refresh_token: refreshToken })
+    .pipe(
+      catchError((refreshError) => {
+        // Clear only when the API rejected the current session and it has not
+        // already been replaced or cleared (for example by logout). Network or
+        // 5xx failures keep the tokens so the next request can retry.
+        if (
+          refreshError instanceof HttpErrorResponse &&
+          (refreshError.status === 401 || refreshError.status === 403) &&
+          authService.getRefreshToken() === refreshToken
+        ) {
+          authService.clearAuthToken();
+        }
+        return throwError(() => refreshError);
+      }),
+      switchMap((tokens) => {
+        if (authService.getRefreshToken() !== refreshToken) {
+          return throwError(() => new Error('Session changed during token refresh'));
+        }
+        authService.setAuthTokens(tokens.access_token, tokens.refresh_token);
+        return of(tokens);
+      }),
+      finalize(() => {
+        if (refreshRequest$ === shared$) {
+          refreshRequest$ = null;
+          refreshRequestToken = null;
+        }
+      }),
+      shareReplay(1)
+    );
+  shared$ = source$;
+  refreshRequest$ = shared$;
+  refreshRequestToken = refreshToken;
+  return shared$;
 }
