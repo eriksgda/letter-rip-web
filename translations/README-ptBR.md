@@ -9,13 +9,14 @@ Frontend do **Letter Rip**, um jogo de adivinhação de palavras em português c
 - jogo livre imediato **com ou sem conta**;
 - desafios diários e bônus diários;
 - rankings, conquistas e histórico de partidas;
-- compartilhamento de resultado, i18n (inglês / português) e layout responsivo para celulares e tablets.
+- compartilhamento de resultado, i18n (inglês / português), temas claro/escuro e layout responsivo para celulares e tablets.
 
 ---
 
 ## Índice
 
 - [Funcionalidades](#funcionalidades)
+- [Tema](#tema)
 - [Tecnologias](#tecnologias)
 - [Requisitos](#requisitos)
 - [Como executar](#como-executar)
@@ -49,7 +50,20 @@ Frontend do **Letter Rip**, um jogo de adivinhação de palavras em português c
 - **Configurações da conta** — alterar usuário/senha e excluir conta com confirmação.
 - **Compartilhar resultado** — Web Share API com fallback de clipboard, cabeçalho + grade de emojis + URL com espaçamento legível.
 - **Interface em inglês e português** — i18n baseado em JSON com paridade de chaves; palavras secretas continuam em português (pt-BR).
+- **Temas claro e escuro** — paleta Coral & Paper, segue a configuração do dispositivo por padrão e lembra Automático / Claro / Escuro.
 - **Layout responsivo** — sidebar no desktop acima de 1024px; barra superior + menu hambúrguer em celulares e tablets.
+
+---
+
+## Tema
+
+O app traz variantes clara e escura da paleta **Coral & Paper**, definidas como propriedades CSS em `src/styles/themes.scss` e mapeadas por `src/styles/variables.scss`.
+
+- A preferência padrão é `system`: segue `prefers-color-scheme` e atualiza ao vivo quando a configuração do dispositivo muda.
+- O controle de tema fica no rodapé da sidebar/drawer (conectado e convidado) e nas ações da marca das páginas de autenticação. Um botão alterna Automático -> Claro -> Escuro, mostrando um ícone e o modo atual em inglês ou português.
+- A escolha fica salva em `localStorage` na chave `letter-rip-theme` (`system`, `light` ou `dark`). Valores inválidos voltam para Automático.
+- Um pequeno script inline em `src/index.html` define `data-theme` e `meta[name="theme-color"]` antes do Angular carregar, evitando o flash do tema errado.
+- O favicon usa a paleta coral; as cores das letras corretas (`#2F9E5B`) e presentes (`#D8A516`) continuam iguais nos dois temas.
 
 ---
 
@@ -205,6 +219,7 @@ Sem tokens:
 | `letter-rip-guest-session-id` | `sessionStorage` | Id da sessão de convidado ativa |
 | `letter-rip-partial-row-<sessionId>` | `sessionStorage` | Linha parcialmente digitada e cursor |
 | `letter-rip-language` | `localStorage` | Idioma selecionado (`en` ou `pt`) |
+| `letter-rip-theme` | `localStorage` | Preferência de tema (`system`, `light` ou `dark`) |
 
 ---
 
@@ -215,7 +230,7 @@ Sem tokens:
 | Componente | Responsabilidade |
 |---|---|
 | `pages/game` | Shell principal: troca de conteúdo, paginação/detalhe do histórico, rankings, status/diários, modais |
-| `components/user-asidebar` | Sidebar desktop e barra superior + drawer hambúrguer em celular/tablet; navegação, estatísticas, idioma, ações de conta |
+| `components/user-asidebar` | Sidebar desktop e barra superior + drawer hambúrguer em celular/tablet; navegação, estatísticas, tema, idioma, ações de conta |
 | `components/daily-hub` | Cabeçalho de hoje, cartões diários, bônus e CTA de jogo livre |
 | `components/guesses` | Tabuleiro, teclado, lógica de cursor/edição, restauração de sessão, modal de resultado e grade de compartilhamento |
 | `components/modal` | Modal reutilizável: como jogar, idioma, contatos, confirmação de desistência, resultado, detalhe de partida |
@@ -233,6 +248,7 @@ Sem tokens:
 | `leaderboard.service.ts` | Parâmetros e paginação de ranking |
 | `login.service.ts` / `signup.service.ts` | Chamadas de autenticação e armazenamento de tokens |
 | `auth.service.ts` | Armazenamento de tokens, verificação de expiração, extração de usuário, logout |
+| `theme.service.ts` | Preferência de tema, escuta do tema claro/escuro do sistema, atualização de `data-theme` e `theme-color` |
 | `interceptors/auth.interceptor.ts` | Header Bearer, fluxo de refresh, tratamento de 401 |
 | `services/game/key-action.service.ts` | Mapeamento de teclas para ações do jogo |
 | `services/game/game-session-storage.ts` | Helpers de chaves de sessão/linha parcial |

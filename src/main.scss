@@ -1,3 +1,5 @@
+@use "./styles/themes.scss";
+
 *,
 *::before,
 *::after {
@@ -8,8 +10,7 @@
 
 html {
     font-size: 16px;
-    color-scheme: dark;
-    background-color: #090d1c;
+    background-color: var(--bg);
 }
 
 html,
@@ -21,8 +22,8 @@ body {
     font-family: "Poppins", sans-serif;
     font-size: 1rem;
     line-height: 1.5;
-    color: #f6f7ff;
-    background-color: #090d1c;
+    color: var(--text);
+    background-color: var(--bg);
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
 }
@@ -48,13 +49,13 @@ button {
 }
 
 :focus-visible {
-    outline: 2px solid #9c8bff;
+    outline: 2px solid var(--focus-ring);
     outline-offset: 2px;
 }
 
 ::selection {
-    background: rgba(124, 92, 255, 0.45);
-    color: #fff;
+    background: var(--selection-bg);
+    color: var(--selection-text);
 }
 
 ::-webkit-scrollbar {
@@ -67,14 +68,14 @@ button {
 }
 
 ::-webkit-scrollbar-thumb {
-    background: rgba(255, 255, 255, 0.14);
+    background: var(--scrollbar-thumb);
     border-radius: 999px;
     border: 2px solid transparent;
     background-clip: content-box;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-    background: rgba(255, 255, 255, 0.24);
+    background: var(--scrollbar-thumb-hover);
     border: 2px solid transparent;
     background-clip: content-box;
 }
@@ -83,21 +84,22 @@ button {
     border-radius: 12px;
     padding: 14px 16px;
     font-size: 0.88rem;
-    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
-    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: var(--toast-text);
+    box-shadow: var(--shadow-lg);
+    border: 1px solid var(--border);
 }
 
 .toast-container .ngx-toastr.toast-success {
-    background-color: #166534;
+    background-color: var(--toast-success-bg);
     background-image: none;
 }
 
 .toast-container .ngx-toastr.toast-error {
-    background-color: #991b1b;
+    background-color: var(--toast-error-bg);
     background-image: none;
 }
 
 .toast-container .ngx-toastr.toast-warning {
-    background-color: #854d0e;
+    background-color: var(--toast-warning-bg);
     background-image: none;
 }

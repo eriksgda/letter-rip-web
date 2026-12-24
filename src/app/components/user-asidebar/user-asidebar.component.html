@@ -178,6 +178,16 @@
 
     <div class="sidebar-footer">
       <button
+        class="btn-theme"
+        type="button"
+        (click)="theme.cycle()"
+        [attr.aria-label]="i18n.t('theme.switchTo') + ': ' + i18n.t(theme.modeKey)"
+        [title]="i18n.t('theme.label')"
+      >
+        <lucide-icon [name]="theme.iconName" [size]="17"></lucide-icon>
+        <span>{{ i18n.t('theme.label') }}: {{ i18n.t(theme.modeKey) }}</span>
+      </button>
+      <button
         class="btn-language"
         type="button"
         (click)="toggleLanguage()"

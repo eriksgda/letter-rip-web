@@ -9,13 +9,14 @@ Frontend for **Letter Rip**, a multi-length Portuguese word guessing game inspir
 - instant free play **with or without an account**;
 - daily challenges and daily bonuses;
 - leaderboards, achievements and match history;
-- result sharing, i18n (English / Portuguese) and responsive mobile/tablet layouts.
+- result sharing, i18n (English / Portuguese), light/dark themes and responsive mobile/tablet layouts.
 
 ---
 
 ## Table of contents
 
 - [Features](#features)
+- [Theme](#theme)
 - [Tech stack](#tech-stack)
 - [Requirements](#requirements)
 - [Getting started](#getting-started)
@@ -49,7 +50,20 @@ Frontend for **Letter Rip**, a multi-length Portuguese word guessing game inspir
 - **Account settings** — change username/password and delete account with confirmation.
 - **Share result** — Web Share API with clipboard fallback, header + emoji grid + URL with readable spacing.
 - **English and Portuguese UI** — JSON-based i18n with full key parity; secret words remain Portuguese (pt-BR).
+- **Light and dark themes** — Coral & Paper palette, follows the device setting by default and remembers Auto / Light / Dark.
 - **Responsive layout** — desktop sidebar above 1024px; top bar + hamburger drawer on phones and tablets.
+
+---
+
+## Theme
+
+The app ships with light and dark variants of the **Coral & Paper** palette, defined as CSS custom properties in `src/styles/themes.scss` and mapped through `src/styles/variables.scss`.
+
+- Default preference is `system`: it follows `prefers-color-scheme` and updates live when the device setting changes.
+- The theme control lives in the sidebar/drawer footer (signed-in and guest) and in the auth page brand actions. One button cycles Auto -> Light -> Dark, showing an icon and the current mode in English or Portuguese.
+- The choice is stored in `localStorage` under `letter-rip-theme` (`system`, `light`, or `dark`). Invalid stored values fall back to Auto.
+- A small inline script in `src/index.html` sets `data-theme` and `meta[name="theme-color"]` before Angular loads, preventing a wrong-theme flash.
+- The favicon uses the coral palette; correct (`#2F9E5B`) and present (`#D8A516`) tile colours stay the same in both themes.
 
 ---
 
@@ -205,6 +219,7 @@ When no tokens are present:
 | `letter-rip-guest-session-id` | `sessionStorage` | Active guest session id |
 | `letter-rip-partial-row-<sessionId>` | `sessionStorage` | Partially typed row and cursor |
 | `letter-rip-language` | `localStorage` | Selected UI language (`en` or `pt`) |
+| `letter-rip-theme` | `localStorage` | Theme preference (`system`, `light`, or `dark`) |
 
 ---
 
@@ -215,7 +230,7 @@ When no tokens are present:
 | Component | Responsibility |
 |---|---|
 | `pages/game` | Main shell: content switching, history pagination/detail, leaderboards, status/daily loading, modals |
-| `components/user-asidebar` | Desktop sidebar and mobile/tablet top bar + hamburger drawer; navigation, stats, language, auth actions |
+| `components/user-asidebar` | Desktop sidebar and mobile/tablet top bar + hamburger drawer; navigation, stats, theme, language, auth actions |
 | `components/daily-hub` | Today header, daily cards, bonuses and free-play resume CTA |
 | `components/guesses` | Game board, keyboard, cursor/edit logic, session restore, result modal and share grid |
 | `components/modal` | Reusable modal: how-to-play, language, contacts, give-up confirm, result, match detail |
@@ -233,6 +248,7 @@ When no tokens are present:
 | `leaderboard.service.ts` | Leaderboard query params and pagination |
 | `login.service.ts` / `signup.service.ts` | Auth calls and token storage |
 | `auth.service.ts` | Token storage, expiry checks, username extraction, logout |
+| `theme.service.ts` | Theme preference, system light/dark listener, `data-theme` and `theme-color` updates |
 | `interceptors/auth.interceptor.ts` | Bearer header, refresh flow, 401 handling |
 | `services/game/key-action.service.ts` | Keyboard key to game action mapping |
 | `services/game/game-session-storage.ts` | Session/partial-row storage key helpers |

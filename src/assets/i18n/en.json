@@ -5,6 +5,12 @@
   "common.close": "Close",
   "common.or": "or",
 
+  "theme.label": "Theme",
+  "theme.system": "Auto",
+  "theme.light": "Light",
+  "theme.dark": "Dark",
+  "theme.switchTo": "Change theme",
+
   "auth.eyebrow": "Word guessing game",
   "auth.headline": "Crack the word before your tries run out.",
   "auth.description": "Every guess reveals a little more. Find the secret word one letter at a time.",

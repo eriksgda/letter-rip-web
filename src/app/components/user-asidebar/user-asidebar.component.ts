@@ -5,6 +5,7 @@ import { I18nService } from '../../services/i18n.service';
 import { Router } from '@angular/router';
 import { PlayerStatusDTO } from '../../types/dto/player-statusDTO.type';
 import { ContentFlag } from '../../types/enums/content-flag.enum';
+import { ThemeService } from '../../services/theme.service';
 
 @Component({
   selector: 'app-user-asidebar',
@@ -33,7 +34,8 @@ export class UserAsidebarComponent {
   constructor(
     private authService: AuthService,
     private router: Router,
-    public i18n: I18nService
+    public i18n: I18nService,
+    public theme: ThemeService
   ) {
   }
 
