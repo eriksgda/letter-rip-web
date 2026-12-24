@@ -62,6 +62,7 @@ The app ships with light and dark variants of the **Coral & Paper** palette, def
 - Default preference is `system`: it follows `prefers-color-scheme` and updates live when the device setting changes.
 - The theme control lives in the sidebar/drawer footer (signed-in and guest) and in the auth page brand actions. One button cycles Auto -> Light -> Dark, showing an icon and the current mode in English or Portuguese.
 - The choice is stored in `localStorage` under `letter-rip-theme` (`system`, `light`, or `dark`). Invalid stored values fall back to Auto.
+- Changes made in another tab sync live through the browser `storage` event (invalid values and removals are handled safely).
 - A small inline script in `src/index.html` sets `data-theme` and `meta[name="theme-color"]` before Angular loads, preventing a wrong-theme flash.
 - The favicon uses the coral palette; correct (`#2F9E5B`) and present (`#D8A516`) tile colours stay the same in both themes.
 
@@ -83,7 +84,7 @@ The app ships with light and dark variants of the **Coral & Paper** palette, def
 
 ## Requirements
 
-- **Node.js** `^18.19.1`, `^20.11.1` or `>= 22.0.0` (Node 20 LTS recommended)
+- **Node.js** `^18.19.1`, `^20.11.1` or `>= 22.0.0` (Node 22 recommended; `.nvmrc` pins 22)
 - **npm**
 - **Letter Rip API** running at `http://localhost:8080` (see [letter-rip-api](https://github.com/eriksgda/letter-rip-api))
 
@@ -171,14 +172,17 @@ The app bootstraps standalone Angular components from `src/app/app.config.ts`, r
 
 ### Authentication and refresh flow
 
-- Tokens are stored in `sessionStorage` (`auth-access-token`, `auth-refresh-token`).
+- Tokens are stored in `localStorage` (`auth-access-token`, `auth-refresh-token`) so sessions survive tab closes and browser restarts. On startup, legacy tokens still in `sessionStorage` are migrated to `localStorage` once (when missing there) and the `sessionStorage` copies are removed. `clearTokens()` removes token keys from both storages; guest and game keys stay in `sessionStorage`.
 - `authInterceptor`:
   - bypasses login/register/refresh requests;
   - attaches `Authorization: Bearer <access_token>` when available;
   - refreshes tokens proactively when the access token is expired/near expiry;
-  - on `401`, refreshes once and retries the request;
-  - clears tokens and redirects to `/login` when refresh fails.
-- `AuthService` decodes the JWT payload to read the username and `exp`.
+  - on `401`, refreshes once and retries the request; concurrent requests share the single-flight refresh;
+  - on a refresh rejected with `401`/`403`, clears tokens from both storages and redirects once to `/login` (no redirect if the session was already cleared or replaced);
+  - on network or `5xx` refresh errors, keeps tokens and does not redirect so the next request can retry;
+  - discards a refresh that resolves after logout or after another login replaced the session, without writing tokens back or retrying.
+- `AuthService` validates JWT payload shape and numeric `exp`; malformed or exp-less tokens are treated as invalid/expired. `isAuthenticated()` and the route guards reject missing, malformed or expired tokens.
+- Storage access is wrapped in try/catch so blocked browser storage does not crash login, token refresh, game start, guess submission or partial-row saving.
 - Login, signup and account settings forms support Enter-key submission and prevent duplicate submissions.
 - Authenticated users visiting `/login` or `/signup` are redirected to `/game` by `reverseAuthguardGuard`.
 
@@ -214,8 +218,8 @@ When no tokens are present:
 
 | Key | Storage | Purpose |
 |---|---|---|
-| `auth-access-token` | `sessionStorage` | JWT access token |
-| `auth-refresh-token` | `sessionStorage` | JWT refresh token |
+| `auth-access-token` | `localStorage` | JWT access token (legacy `sessionStorage` copy migrated once and removed) |
+| `auth-refresh-token` | `localStorage` | JWT refresh token (legacy `sessionStorage` copy migrated once and removed) |
 | `letter-rip-session-id` | `sessionStorage` | Active authenticated session id |
 | `letter-rip-guest-session-id` | `sessionStorage` | Active guest session id |
 | `letter-rip-partial-row-<sessionId>` | `sessionStorage` | Partially typed row and cursor |
@@ -248,11 +252,11 @@ When no tokens are present:
 | `user.service.ts` | Status, paginated history, match detail, achievements, update/delete account |
 | `leaderboard.service.ts` | Leaderboard query params and pagination |
 | `login.service.ts` / `signup.service.ts` | Auth calls and token storage |
-| `auth.service.ts` | Token storage, expiry checks, username extraction, logout |
-| `theme.service.ts` | Theme preference, system light/dark listener, `data-theme` and `theme-color` updates |
-| `interceptors/auth.interceptor.ts` | Bearer header, refresh flow, 401 handling |
+| `auth.service.ts` | Token storage (`localStorage` + one-time `sessionStorage` migration), JWT validation, expiry checks, username extraction, logout |
+| `theme.service.ts` | Theme preference, system light/dark and cross-tab `storage` listeners, `data-theme` and `theme-color` updates |
+| `interceptors/auth.interceptor.ts` | Bearer header, single-flight refresh, 401 retry and refresh rejection handling |
 | `services/game/key-action.service.ts` | Keyboard key to game action mapping |
-| `services/game/game-session-storage.ts` | Session/partial-row storage key helpers |
+| `services/game/game-session-storage.ts` | Session/partial-row storage keys and safe `sessionStorage` helpers |
 | `share.service.ts` | Share result text generation + Web Share/clipboard fallback |
 | `i18n.service.ts` | Signal-based language switching and translation lookup |
 
@@ -277,9 +281,10 @@ When no tokens are present:
   - hidden drawer uses `visibility: hidden` so its controls are not focusable while closed.
 - **Game board:** tile size and board width scale with word length so 5, 7, 11 and 13-letter words fit on narrow screens; the board scrolls vertically and the keyboard stays reachable.
 - **Phone controls:** game keys and board cells use `touch-action: manipulation` and `user-select: none` to stop double-tap zoom and text selection while keeping page pinch zoom; phone keys are at least 44px high, Enter shows an `ENTER` label with a wider touch target, and form inputs use 16px text on small screens to avoid iOS focus zoom.
-- **Modals:** hidden modals use `aria-hidden` + `inert`; long guess rows in match details scroll horizontally.
+- **Tap targets:** auth theme/language buttons, the game Learn button, modal close buttons at all widths and password visibility toggles are at least 44x44 CSS px.
+- **Modals:** hidden modals use `aria-hidden` + `inert`; open modals trap Tab/Shift+Tab focus and make background content inert until closed, restoring focus on close; long guess rows in match details scroll horizontally.
 - **Reduced motion:** animations/transitions are disabled under `prefers-reduced-motion`.
-- **Accessibility details:** labels on icon buttons, `aria-label` on board cells/keys, `aria-expanded`/`aria-controls` on the menu toggle, keyboard-accessible history cards.
+- **Accessibility details:** labels on icon buttons, `aria-label` on board cells/keys, `aria-expanded`/`aria-controls` on the menu toggle, keyboard-accessible history cards, `aria-invalid`/`aria-describedby` with unique error IDs on login/signup/settings fields, and leaderboard period tabs linked to their `tabpanel` with `aria-controls`/`aria-labelledby`. Correct keyboard keys use a darker green token so white labels reach at least 4.5:1 contrast in both themes; correct and present tiles keep their approved colours.
 
 ---
 
@@ -342,7 +347,7 @@ src/
 
 ### Vercel (free)
 
-`vercel.json` sets the build command (`npm run build`), the output directory (`dist/letter-rip-web/browser`) and a SPA rewrite of every path to `/index.html`, so deep links like `/game` work on reload. `.nvmrc` pins Node 22.
+`vercel.json` sets the build command (`npm run build`), the output directory (`dist/letter-rip-web/browser`) and a SPA rewrite of every path to `/index.html`, so deep links like `/game` work on reload. It also sends security headers on all routes: `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy` (camera, microphone and geolocation disabled) and a Content-Security-Policy allowing self, inline scripts/styles needed by Angular and the theme init, Google Fonts and the production API origin. `.nvmrc` pins Node 22.
 
 Deploy steps:
 

@@ -16,11 +16,13 @@
         autoComplete="username"
         [label]="i18n.t('login.usernameLabel')"
         [placeholder]="i18n.t('login.usernamePlaceholder')"
+        [invalid]="!!(loginForm.get('username')?.touched && loginForm.get('username')?.invalid)"
+        errorId="login-username-error"
       >
         <lucide-icon name="user" [size]="18"></lucide-icon>
       </app-primary-input>
       @if (loginForm.get('username')?.touched && loginForm.get('username')?.invalid) {
-        <p class="field-error">{{ i18n.t('validation.username') }}</p>
+        <p class="field-error" id="login-username-error" role="alert">{{ i18n.t('validation.username') }}</p>
       }
     </div>
 
@@ -32,11 +34,13 @@
         autoComplete="current-password"
         [label]="i18n.t('login.passwordLabel')"
         [placeholder]="i18n.t('login.passwordPlaceholder')"
+        [invalid]="!!(loginForm.get('password')?.touched && loginForm.get('password')?.invalid)"
+        errorId="login-password-error"
       >
         <lucide-icon name="lock-keyhole" [size]="18"></lucide-icon>
       </app-primary-input>
       @if (loginForm.get('password')?.touched && loginForm.get('password')?.invalid) {
-        <p class="field-error">{{ i18n.t('validation.password') }}</p>
+        <p class="field-error" id="login-password-error" role="alert">{{ i18n.t('validation.password') }}</p>
       }
     </div>
   </form>

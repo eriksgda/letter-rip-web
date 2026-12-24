@@ -1,9 +1,13 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { HttpTestingController } from '@angular/common/http/testing';
 
-import { GuessesComponent } from './guesses.component';
+import { GAME_LOAD_TIMEOUT_MS, GuessesComponent } from './guesses.component';
 import { environment } from '../../../environments/environment';
-import { partialRowKey } from '../../services/game/game-session-storage';
+import {
+  ACTIVE_SESSION_KEY,
+  GUEST_ACTIVE_SESSION_KEY,
+  partialRowKey
+} from '../../services/game/game-session-storage';
 import {
   TEST_ICON_PROVIDERS,
   TEST_TOASTR_PROVIDER,
@@ -17,6 +21,9 @@ describe('GuessesComponent', () => {
   let httpMock: HttpTestingController;
 
   beforeEach(async () => {
+    localStorage.clear();
+    sessionStorage.clear();
+    document.documentElement.removeAttribute('data-theme');
     await TestBed.configureTestingModule({
       imports: [GuessesComponent],
       providers: [
@@ -46,7 +53,9 @@ describe('GuessesComponent', () => {
 
   afterEach(() => {
     httpMock.verify();
+    localStorage.clear();
     sessionStorage.clear();
+    document.documentElement.removeAttribute('data-theme');
   });
 
   function cells(rowIndex: number): HTMLElement[] {
@@ -200,5 +209,237 @@ describe('GuessesComponent', () => {
     fixture.detectChanges();
 
     expect(component.guesses[0].letters[0].char).toBe('a');
+  });
+
+  it('uses the darker keyboard correct token while leaving the correct tile colour unchanged', () => {
+    for (const key of 'abcde') pressKey(key);
+    submitCurrentGuess({
+      sessionId: 'session-1',
+      guess: 'abcde',
+      letters: ['CORRECT', 'CORRECT', 'CORRECT', 'CORRECT', 'CORRECT'],
+      finished: true,
+      result: {
+        id: 'game-1',
+        word: 'abcde',
+        points: 10,
+        status: 'WIN',
+        tries: 1,
+        guesses: ['abcde'],
+        playedIn: '2026-12-23T10:00:00'
+      }
+    });
+    component.isModalOpen = false;
+    fixture.detectChanges();
+
+    const key = fixture.nativeElement.querySelector('.key.correct') as HTMLElement;
+    const tile = fixture.nativeElement.querySelector('.letter-wrapper.correct') as HTMLElement;
+    expect(key).not.toBeNull();
+    expect(tile).not.toBeNull();
+    expect(getComputedStyle(key).backgroundColor).toBe('rgb(30, 122, 70)');
+    expect(getComputedStyle(key).color).toBe('rgb(255, 255, 255)');
+    expect(getComputedStyle(tile).backgroundColor).toBe('rgb(47, 158, 91)');
+  });
+
+  it('continues playing and saving partial rows when sessionStorage throws', () => {
+    spyOn(Storage.prototype, 'getItem').and.throwError('blocked');
+    spyOn(Storage.prototype, 'setItem').and.throwError('blocked');
+    spyOn(Storage.prototype, 'removeItem').and.throwError('blocked');
+
+    expect(() => {
+      cells(0)[2].click();
+      pressKey('c');
+    }).not.toThrow();
+    expect(component.guesses[0].letters[2].char).toBe('c');
+
+    cells(0)[0].click();
+    expect(() => {
+      for (const key of 'abcde') pressKey(key);
+    }).not.toThrow();
+    expect(component.guesses[0].letters.map(letter => letter.char).join('')).toBe('abcde');
+
+    pressKey('Enter');
+    const submit = httpMock.expectOne(`${environment.apiBaseUrl}/game/sessions/session-1/guess`);
+    expect(() => submit.flush({
+      sessionId: 'session-1',
+      guess: 'abcde',
+      letters: ['WRONG', 'WRONG', 'WRONG', 'WRONG', 'WRONG'],
+      finished: false,
+      result: null
+    })).not.toThrow();
+    fixture.detectChanges();
+
+    expect(component.isSubmitting).toBeFalse();
+    expect(component.guesses[1]).toBeTruthy();
+  });
+});
+
+describe('GuessesComponent load timeout and blocked storage', () => {
+  let fixture: ComponentFixture<GuessesComponent>;
+  let component: GuessesComponent;
+  let httpMock: HttpTestingController;
+  const api = environment.apiBaseUrl;
+
+  const sessionResponse = {
+    sessionId: 'session-timeout',
+    wordLength: 5,
+    attemptsTotal: 6,
+    guesses: [],
+    mode: 'FREE'
+  };
+
+  beforeEach(async () => {
+    localStorage.clear();
+    sessionStorage.clear();
+    document.documentElement.removeAttribute('data-theme');
+    await TestBed.configureTestingModule({
+      imports: [GuessesComponent],
+      providers: [
+        TEST_ICON_PROVIDERS,
+        TEST_TOASTR_PROVIDER,
+        provideTestRouter(),
+        ...provideTestHttp()
+      ]
+    })
+    .compileComponents();
+    httpMock = TestBed.inject(HttpTestingController);
+  });
+
+  afterEach(() => {
+    httpMock.verify();
+    localStorage.clear();
+    sessionStorage.clear();
+    document.documentElement.removeAttribute('data-theme');
+  });
+
+  it('times out a hung initial start request into the error screen and retries fresh', fakeAsync(() => {
+    fixture = TestBed.createComponent(GuessesComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+    const timedOutRequest = httpMock.expectOne(`${api}/game/start`);
+
+    tick(GAME_LOAD_TIMEOUT_MS - 1);
+    expect(component.isLoading).toBeTrue();
+
+    tick(1);
+    expect(timedOutRequest.cancelled).toBeTrue();
+    fixture.detectChanges();
+    expect(component.isLoading).toBeFalse();
+    expect(component.loadError).toBeTrue();
+    expect(fixture.nativeElement.textContent).toContain(component.i18n.t('guesses.errorTitle'));
+
+    const retryButton = fixture.nativeElement.querySelector('.btn-retry') as HTMLButtonElement;
+    expect(retryButton).not.toBeNull();
+    retryButton.click();
+    fixture.detectChanges();
+    expect(component.isLoading).toBeTrue();
+
+    const retryRequest = httpMock.expectOne(`${api}/game/start`);
+    retryRequest.flush(sessionResponse);
+    fixture.detectChanges();
+    tick();
+
+    expect(component.loadError).toBeFalse();
+    expect(component.isLoading).toBeFalse();
+    expect(component.wordLength).toBe(5);
+  }));
+
+  it('times out a hung active-session check without falling back to another request', fakeAsync(() => {
+    fixture = TestBed.createComponent(GuessesComponent);
+    component = fixture.componentInstance;
+    component.launch = { kind: 'FREE_RESUME' };
+    fixture.detectChanges();
+
+    const activeRequest = httpMock.expectOne(`${api}/game/active`);
+    tick(GAME_LOAD_TIMEOUT_MS);
+    expect(activeRequest.cancelled).toBeTrue();
+    fixture.detectChanges();
+
+    expect(component.loadError).toBeTrue();
+    httpMock.expectNone(`${api}/game/start`);
+
+    const retryButton = fixture.nativeElement.querySelector('.btn-retry') as HTMLButtonElement;
+    retryButton.click();
+    fixture.detectChanges();
+    const retryRequest = httpMock.expectOne(`${api}/game/start`);
+    retryRequest.flush(sessionResponse);
+    fixture.detectChanges();
+    tick();
+    expect(component.loadError).toBeFalse();
+  }));
+
+  it('keeps a guest session on timeout and retries the same guest session', fakeAsync(() => {
+    sessionStorage.setItem(GUEST_ACTIVE_SESSION_KEY, 'guest-session-1');
+    fixture = TestBed.createComponent(GuessesComponent);
+    component = fixture.componentInstance;
+    component.guestMode = true;
+    component.launch = { kind: 'GUEST_RESUME' };
+    fixture.detectChanges();
+
+    const guestRequest = httpMock.expectOne(`${api}/game/guest/sessions/guest-session-1`);
+    tick(GAME_LOAD_TIMEOUT_MS);
+    expect(guestRequest.cancelled).toBeTrue();
+    fixture.detectChanges();
+
+    expect(component.loadError).toBeTrue();
+    expect(sessionStorage.getItem(GUEST_ACTIVE_SESSION_KEY)).toBe('guest-session-1');
+
+    const retryButton = fixture.nativeElement.querySelector('.btn-retry') as HTMLButtonElement;
+    retryButton.click();
+    fixture.detectChanges();
+
+    const retryRequest = httpMock.expectOne(`${api}/game/guest/sessions/guest-session-1`);
+    httpMock.expectNone(`${api}/game/guest/start`);
+    retryRequest.flush({ ...sessionResponse, sessionId: 'guest-session-1' });
+    fixture.detectChanges();
+    tick();
+
+    expect(component.loadError).toBeFalse();
+    expect(component.wordLength).toBe(5);
+  }));
+
+  it('keeps the stored active session on timeout and retries the same session', fakeAsync(() => {
+    sessionStorage.setItem(ACTIVE_SESSION_KEY, 'session-timeout');
+    fixture = TestBed.createComponent(GuessesComponent);
+    component = fixture.componentInstance;
+    component.launch = { kind: 'FREE_RESUME' };
+    fixture.detectChanges();
+
+    const sessionRequest = httpMock.expectOne(`${api}/game/sessions/session-timeout`);
+    tick(GAME_LOAD_TIMEOUT_MS);
+    expect(sessionRequest.cancelled).toBeTrue();
+    fixture.detectChanges();
+
+    expect(component.loadError).toBeTrue();
+    expect(sessionStorage.getItem(ACTIVE_SESSION_KEY)).toBe('session-timeout');
+
+    const retryButton = fixture.nativeElement.querySelector('.btn-retry') as HTMLButtonElement;
+    retryButton.click();
+    fixture.detectChanges();
+
+    const retryRequest = httpMock.expectOne(`${api}/game/sessions/session-timeout`);
+    httpMock.expectNone(`${api}/game/start`);
+    retryRequest.flush(sessionResponse);
+    fixture.detectChanges();
+    tick();
+
+    expect(component.loadError).toBeFalse();
+    expect(component.wordLength).toBe(5);
+  }));
+
+  it('starts and prepares a game when sessionStorage throws', () => {
+    spyOn(Storage.prototype, 'getItem').and.throwError('blocked');
+    spyOn(Storage.prototype, 'setItem').and.throwError('blocked');
+    spyOn(Storage.prototype, 'removeItem').and.throwError('blocked');
+
+    expect(() => {
+      fixture = TestBed.createComponent(GuessesComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+    }).not.toThrow();
+
+    httpMock.expectOne(`${api}/game/start`).flush(sessionResponse);
+    expect(() => fixture.detectChanges()).not.toThrow();
+    expect(component.wordLength).toBe(5);
+    expect(component.loadError).toBeFalse();
   });
 });

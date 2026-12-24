@@ -27,6 +27,8 @@ export class PrimaryInputComponent implements ControlValueAccessor {
   @Input() placeholder: string = "";
   @Input() label: string = "";
   @Input() autoComplete: string = "";
+  @Input() invalid: boolean = false;
+  @Input() errorId: string = "";
 
   value: string = "";
   showPassword: boolean = false;

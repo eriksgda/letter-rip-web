@@ -226,6 +226,8 @@
                     class="period-tab"
                     type="button"
                     role="tab"
+                    [attr.id]="leaderboardTabId(period.value)"
+                    [attr.aria-controls]="leaderboardPanelId"
                     [class.active]="leaderboardPeriod === period.value"
                     [attr.aria-selected]="leaderboardPeriod === period.value"
                     (click)="selectLeaderboardPeriod(period.value)"
@@ -252,6 +254,12 @@
               <p class="leaderboard-hint">{{ leaderboardBoardHint }}</p>
             </div>
 
+            <div
+              class="leaderboard-panel"
+              role="tabpanel"
+              [attr.id]="leaderboardPanelId"
+              [attr.aria-labelledby]="activeLeaderboardTabId"
+            >
             @if (isLeaderboardLoading) {
               <div class="state-card">
                 <div class="spinner"></div>
@@ -345,6 +353,7 @@
                 </button>
               </div>
             }
+            </div>
           </div>
         }
         @case (ContentFlag.ACHIEVEMENTS) {

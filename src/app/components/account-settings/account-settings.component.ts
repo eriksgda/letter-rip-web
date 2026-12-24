@@ -49,7 +49,7 @@ export class AccountSettingsComponent {
         Validators.minLength(6),
         Validators.maxLength(80)
       ]),
-      passwordConfirm: new FormControl('', [Validators.required])
+      passwordConfirm: new FormControl('', [Validators.required, Validators.minLength(6)])
     }, { validators: passwordsMatchValidator });
   }
 

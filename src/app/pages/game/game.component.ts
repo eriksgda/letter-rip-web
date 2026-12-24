@@ -86,6 +86,7 @@ export class GameComponent implements OnInit {
     { value: 'WEEK', labelKey: 'leaderboard.periodWeek' },
     { value: 'ALL_TIME', labelKey: 'leaderboard.periodAllTime' }
   ];
+  public readonly leaderboardPanelId = 'leaderboard-panel';
   private readonly fallbackLeaderboardLengths: number[] = [5, 7, 11, 13];
   private leaderboardRequestId: number = 0;
 
@@ -268,6 +269,14 @@ export class GameComponent implements OnInit {
         this.toastrService.error(this.i18n.t('game.leaderboardError'));
       }
     });
+  }
+
+  leaderboardTabId(period: LeaderboardPeriod): string {
+    return `leaderboard-tab-${period.toLowerCase()}`;
+  }
+
+  get activeLeaderboardTabId(): string {
+    return this.leaderboardTabId(this.leaderboardPeriod);
   }
 
   selectLeaderboardPeriod(period: LeaderboardPeriod): void {

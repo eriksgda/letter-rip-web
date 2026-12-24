@@ -39,7 +39,7 @@ export class SignupComponent {
     this.signupForm = new FormGroup({
       username: new FormControl('', [Validators.required, Validators.minLength(6)]),
       password: new FormControl('', [Validators.required, Validators.minLength(6)]),
-      passwordConfirm: new FormControl('', [Validators.required])
+      passwordConfirm: new FormControl('', [Validators.required, Validators.minLength(6)])
     }, { validators: passwordsMatchValidator });
   }
 

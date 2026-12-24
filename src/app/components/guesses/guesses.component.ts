@@ -10,6 +10,7 @@ import {
   ViewChildren
 } from '@angular/core';
 import { ToastrService } from 'ngx-toastr';
+import { timeout } from 'rxjs';
 import { GameService } from '../../services/game/game.service';
 import { KeyActionService } from '../../services/game/key-action.service';
 import { KeyAction } from '../../types/enums/key-action.enum';
@@ -22,8 +23,17 @@ import { GameLaunch } from '../../types/models/game-launch.type';
 import { ModalComponent } from '../modal/modal.component';
 import { LucideAngularModule } from 'lucide-angular';
 import { I18nService } from '../../services/i18n.service';
-import { ACTIVE_SESSION_KEY, GUEST_ACTIVE_SESSION_KEY, partialRowKey } from '../../services/game/game-session-storage';
+import {
+  ACTIVE_SESSION_KEY,
+  GUEST_ACTIVE_SESSION_KEY,
+  partialRowKey,
+  safeSessionGet,
+  safeSessionRemove,
+  safeSessionSet
+} from '../../services/game/game-session-storage';
 import { achievementMeta } from '../../types/models/achievement-meta';
+
+export const GAME_LOAD_TIMEOUT_MS = 20_000;
 
 interface Guess {
   letters: Letter[];
@@ -195,30 +205,38 @@ export class GuessesComponent implements OnInit {
       return;
     }
 
-    const storedId = sessionStorage.getItem(ACTIVE_SESSION_KEY);
+    const storedId = safeSessionGet(ACTIVE_SESSION_KEY);
     if (storedId) {
-      this.gameService.getSession(storedId).subscribe({
-        next: (session) => {
-          if (session.mode === 'DAILY') {
-            sessionStorage.removeItem(ACTIVE_SESSION_KEY);
-            this.loadActiveOrStart();
-            return;
-          }
-          this.restoreSession(session);
-        },
-        error: () => {
-          sessionStorage.removeItem(ACTIVE_SESSION_KEY);
-          this.loadActiveOrStart();
-        }
-      });
+      this.resumeStoredGameRequest(storedId);
       return;
     }
 
     this.loadActiveOrStart();
   }
 
+  private resumeStoredGameRequest(storedId: string): void {
+    this.gameService.getSession(storedId).pipe(timeout({ each: GAME_LOAD_TIMEOUT_MS })).subscribe({
+      next: (session) => {
+        if (session.mode === 'DAILY') {
+          safeSessionRemove(ACTIVE_SESSION_KEY);
+          this.loadActiveOrStart();
+          return;
+        }
+        this.restoreSession(session);
+      },
+      error: (error) => {
+        if (this.isTimeoutError(error)) {
+          this.showLoadError();
+          return;
+        }
+        safeSessionRemove(ACTIVE_SESSION_KEY);
+        this.loadActiveOrStart();
+      }
+    });
+  }
+
   private loadActiveOrStart(): void {
-    this.gameService.getActiveSession().subscribe({
+    this.gameService.getActiveSession().pipe(timeout({ each: GAME_LOAD_TIMEOUT_MS })).subscribe({
       next: (session) => {
         if (session) {
           this.restoreSession(session);
@@ -226,50 +244,58 @@ export class GuessesComponent implements OnInit {
           this.startNewGameRequest();
         }
       },
-      error: () => this.startNewGameRequest()
+      error: (error) => {
+        if (this.isTimeoutError(error)) {
+          this.showLoadError();
+          return;
+        }
+        this.startNewGameRequest();
+      }
     });
   }
 
   private startNewGameRequest(): void {
-    this.gameService.startGame().subscribe({
+    this.gameService.startGame().pipe(timeout({ each: GAME_LOAD_TIMEOUT_MS })).subscribe({
       next: (session) => this.restoreSession(session),
-      error: () => {
-        this.isLoading = false;
-        this.loadError = true;
-      }
+      error: () => this.showLoadError()
     });
   }
 
   private startGuestNewRequest(): void {
-    this.gameService.startGuestGame().subscribe({
+    this.gameService.startGuestGame().pipe(timeout({ each: GAME_LOAD_TIMEOUT_MS })).subscribe({
       next: (session) => this.restoreSession(session),
-      error: () => {
-        this.isLoading = false;
-        this.loadError = true;
-      }
+      error: () => this.showLoadError()
     });
   }
 
   private resumeGuestGameRequest(): void {
-    const storedId = sessionStorage.getItem(GUEST_ACTIVE_SESSION_KEY);
+    const storedId = safeSessionGet(GUEST_ACTIVE_SESSION_KEY);
     if (!storedId) {
       this.startGuestNewRequest();
       return;
     }
 
-    this.gameService.getGuestSession(storedId).subscribe({
+    this.gameService.getGuestSession(storedId).pipe(timeout({ each: GAME_LOAD_TIMEOUT_MS })).subscribe({
       next: (session) => this.restoreSession(session),
-      error: () => {
-        sessionStorage.removeItem(GUEST_ACTIVE_SESSION_KEY);
+      error: (error) => {
+        if (this.isTimeoutError(error)) {
+          this.showLoadError();
+          return;
+        }
+        safeSessionRemove(GUEST_ACTIVE_SESSION_KEY);
         this.startGuestNewRequest();
       }
     });
   }
 
   private startDailyRequest(length: number): void {
-    this.gameService.startDailyChallenge(length).subscribe({
+    this.gameService.startDailyChallenge(length).pipe(timeout({ each: GAME_LOAD_TIMEOUT_MS })).subscribe({
       next: (session) => this.restoreSession(session),
       error: (error) => {
+        if (this.isTimeoutError(error)) {
+          this.showLoadError();
+          return;
+        }
         this.isLoading = false;
         if (error?.status === 409) {
           this.todayRequested.emit();
@@ -278,6 +304,17 @@ export class GuessesComponent implements OnInit {
         this.loadError = true;
       }
     });
+  }
+
+  private isTimeoutError(error: unknown): boolean {
+    return typeof error === 'object'
+      && error !== null
+      && (error as { name?: string }).name === 'TimeoutError';
+  }
+
+  private showLoadError(): void {
+    this.isLoading = false;
+    this.loadError = true;
   }
 
   retryStart(): void {
@@ -299,6 +336,13 @@ export class GuessesComponent implements OnInit {
       this.startGuestNewRequest();
       return;
     }
+    if (this.launch.kind === 'FREE_RESUME') {
+      const storedId = safeSessionGet(ACTIVE_SESSION_KEY);
+      if (storedId) {
+        this.resumeStoredGameRequest(storedId);
+        return;
+      }
+    }
     this.startNewGameRequest();
   }
 
@@ -307,9 +351,9 @@ export class GuessesComponent implements OnInit {
     this.sessionMode = session.mode ?? 'FREE';
 
     if (this.guestMode) {
-      sessionStorage.setItem(GUEST_ACTIVE_SESSION_KEY, session.sessionId);
+      safeSessionSet(GUEST_ACTIVE_SESSION_KEY, session.sessionId);
     } else if (this.sessionMode !== 'DAILY') {
-      sessionStorage.setItem(ACTIVE_SESSION_KEY, session.sessionId);
+      safeSessionSet(ACTIVE_SESSION_KEY, session.sessionId);
     }
 
     this.wordLengthValue = session.wordLength;
@@ -353,14 +397,14 @@ export class GuessesComponent implements OnInit {
 
   private restorePartialRow(sessionId: string, rowIndex: number): void {
     const key = partialRowKey(sessionId);
-    const raw = sessionStorage.getItem(key);
+    const raw = safeSessionGet(key);
     if (!raw) return;
 
     try {
       const data = JSON.parse(raw) as { chars?: string[]; cursor?: number };
       const row = this.guesses[rowIndex];
       if (!row || !Array.isArray(data.chars)) {
-        sessionStorage.removeItem(key);
+        safeSessionRemove(key);
         return;
       }
 
@@ -371,7 +415,7 @@ export class GuessesComponent implements OnInit {
       const cursor = typeof data.cursor === 'number' ? data.cursor : data.chars.length;
       this.currentLetterIndex = Math.max(0, Math.min(cursor, row.letters.length));
     } catch {
-      sessionStorage.removeItem(key);
+      safeSessionRemove(key);
     }
   }
 
@@ -381,7 +425,7 @@ export class GuessesComponent implements OnInit {
     const row = this.guesses[this.currentLineIndex];
     if (!row) return;
 
-    sessionStorage.setItem(partialRowKey(this.sessionId), JSON.stringify({
+    safeSessionSet(partialRowKey(this.sessionId), JSON.stringify({
       chars: row.letters.map(letter => letter.char),
       cursor: this.currentLetterIndex
     }));
@@ -389,10 +433,10 @@ export class GuessesComponent implements OnInit {
 
   private clearStoredGame(): void {
     if (this.sessionId) {
-      sessionStorage.removeItem(partialRowKey(this.sessionId));
+      safeSessionRemove(partialRowKey(this.sessionId));
       [ACTIVE_SESSION_KEY, GUEST_ACTIVE_SESSION_KEY].forEach((key) => {
-        if (sessionStorage.getItem(key) === this.sessionId) {
-          sessionStorage.removeItem(key);
+        if (safeSessionGet(key) === this.sessionId) {
+          safeSessionRemove(key);
         }
       });
     }
@@ -516,7 +560,7 @@ export class GuessesComponent implements OnInit {
           this.currentLineIndex++;
           this.currentLetterIndex = 0;
           if (this.sessionId) {
-            sessionStorage.removeItem(partialRowKey(this.sessionId));
+            safeSessionRemove(partialRowKey(this.sessionId));
           }
           this.scrollActiveRowIntoView();
         }

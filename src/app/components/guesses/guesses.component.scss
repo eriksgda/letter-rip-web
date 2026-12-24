@@ -339,8 +339,8 @@
   }
 
   &.correct {
-    background: var(--tile-correct-bg);
-    border-color: var(--tile-correct-border);
+    background: var(--keyboard-key-correct-bg);
+    border-color: var(--keyboard-key-correct-border);
     color: var(--tile-correct-text);
     box-shadow: none;
   }
